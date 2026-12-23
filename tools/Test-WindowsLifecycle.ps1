@@ -5,7 +5,13 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $projectDirectory = Split-Path -Parent $PSScriptRoot
-$bridgeRoot = Join-Path $env:LOCALAPPDATA 'JellyfinVlcBridge'
+# .NET uses the Windows known folder, even when LOCALAPPDATA is overridden.
+$localData = [Environment]::GetFolderPath('LocalApplicationData')
+if (!$localData -or !$env:LOCALAPPDATA -or
+    [IO.Path]::GetFullPath($env:LOCALAPPDATA).TrimEnd('\') -ne $localData.TrimEnd('\')) {
+    throw 'Profil Windows redirige. Utilisez une session de test vierge.'
+}
+$bridgeRoot = Join-Path $localData 'JellyfinVlcBridge'
 $applicationDirectory = Join-Path $bridgeRoot 'App'
 $uninstallRegistry = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\JellyfinVlcBridge'
 $runRegistry = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
@@ -37,6 +43,55 @@ function Invoke-WaitingProcess([string]$filePath, [string[]]$arguments, [int]$ti
         }
     } finally {
         $process.Dispose()
+    }
+}
+
+# Native messages record a heartbeat in the active Windows profile.
+# Exercise them only after the clean-profile check and the test installation.
+function Test-NativePing([string]$executable, [string]$extensionVersion, [bool]$health) {
+    $request = @{ type = 'ping'; extensionVersion = $extensionVersion }
+    if ($health) { $request.includeHealth = $true }
+    $payload = [Text.Encoding]::UTF8.GetBytes(($request | ConvertTo-Json -Compress))
+    $info = New-Object Diagnostics.ProcessStartInfo
+    $info.FileName = $executable
+    $info.Arguments = 'chrome-extension://hkjbodgdbjhignhlbecchiigcfigpidp/'
+    $info.UseShellExecute = $false
+    $info.CreateNoWindow = $true
+    $info.RedirectStandardInput = $true
+    $info.RedirectStandardOutput = $true
+    $process = [Diagnostics.Process]::Start($info)
+    $response = New-Object IO.MemoryStream
+    try {
+        $copy = $process.StandardOutput.BaseStream.CopyToAsync($response)
+        $stream = $process.StandardInput.BaseStream
+        $stream.Write([BitConverter]::GetBytes([int]$payload.Length), 0, 4)
+        $stream.Write($payload, 0, $payload.Length)
+        $process.StandardInput.Close()
+        if (!$process.WaitForExit(20000)) {
+            $process.Kill()
+            throw 'Delai de reponse du canal natif depasse.'
+        }
+        Assert-True ($process.ExitCode -eq 0 -and $copy.Wait(5000)) 'Echec du canal natif.'
+        $bytes = $response.ToArray()
+        Assert-True ($bytes.Length -gt 4 -and $bytes.Length -le 1048580 -and
+            [BitConverter]::ToInt32($bytes, 0) -eq ($bytes.Length - 4)) 'Trame native invalide.'
+        $pong = [Text.Encoding]::UTF8.GetString($bytes, 4, $bytes.Length - 4) | ConvertFrom-Json
+        Assert-True ($pong.accepted -eq $true -and $pong.type -eq 'pong' -and
+            $pong.bridgeVersion -eq $Version) 'Reponse native invalide.'
+        $fields = @('accepted', 'type', 'bridgeVersion')
+        if ($health) {
+            foreach ($flag in @('configured', 'jellyfinConnected', 'vlcReady', 'reconnect')) {
+                Assert-True ($pong.$flag -is [bool]) "Indicateur absent ou invalide : $flag"
+                $fields += $flag
+            }
+            Assert-True (!$pong.configured -and !$pong.jellyfinConnected) 'Profil deja connecte.'
+        }
+        foreach ($name in $pong.PSObject.Properties.Name) {
+            Assert-True ($fields -contains $name) "Champ natif inattendu : $name"
+        }
+    } finally {
+        $process.Dispose()
+        $response.Dispose()
     }
 }
 
@@ -131,6 +186,15 @@ try {
     Assert-True ($nativeConfiguration.allowed_origins -contains 'chrome-extension://hkjbodgdbjhignhlbecchiigcfigpidp/') 'Extension Chrome officielle absente du manifeste natif.'
     Assert-True (Test-Path -LiteralPath (Join-Path $startMenuDirectory 'Jellyfin VLC Bridge.lnk') -PathType Leaf) 'Raccourci principal absent du menu Demarrer.'
     Assert-True (Test-Path -LiteralPath (Join-Path $startMenuDirectory 'Desinstaller Jellyfin VLC Bridge.lnk') -PathType Leaf) 'Raccourci de desinstallation absent du menu Demarrer.'
+
+    $extensionManifest = Join-Path $projectDirectory 'browser-extension\manifest.json'
+    $extensionVersion = (Get-Content -LiteralPath $extensionManifest -Raw | ConvertFrom-Json).version
+    Test-NativePing $bridgeExecutable $extensionVersion $false
+    Test-NativePing $bridgeExecutable $extensionVersion $true
+    $status = & $bridgeExecutable status --json | ConvertFrom-Json
+    Assert-True ($LASTEXITCODE -eq 0 -and $status.version -eq $Version -and
+        $status.extensionVersion -eq $extensionVersion -and $status.extensionActive) 'Diagnostic du canal natif invalide.'
+    Write-Host 'OK  Signal Chrome, diagnostic du panneau et version du manifeste'
 
     Write-Host 'Reinstallation silencieuse pour valider le chemin de mise a niveau/reparation...'
     Invoke-WaitingProcess $SetupPath @('/quiet')

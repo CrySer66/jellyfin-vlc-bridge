@@ -250,6 +250,13 @@ enregistrée par Windows :
 .\tools\Test-WindowsLifecycle.ps1
 ```
 
+Le test envoie un signal Chrome simple, puis demande le diagnostic du panneau
+et contrôle les champs transmis. Il vérifie ensuite la version de l’extension
+dans le diagnostic Windows. Ces essais utilisent le profil Windows réel, car
+modifier la variable `LOCALAPPDATA` ne redirige pas le dossier connu de .NET.
+Ils sont donc réservés au cycle complet sur un profil vierge. Sur un PC déjà
+équipé, `Test-WindowsPackage.ps1` vérifie le paquet sans simuler ce contact.
+
 Le script refuse de démarrer lorsqu'une installation du Bridge existe déjà. Il
 est destiné à une VM propre ou au runner GitHub, sans serveur Jellyfin, jeton,
 navigateur ou VLC réel. Les interactions visuelles et Quick Connect restent des
