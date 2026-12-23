@@ -24,7 +24,7 @@ Jellyfin VLC Bridge ajoute le bouton **Lire avec VLC** dans votre navigateur. Vo
 **Il vous faut :** Windows 10 ou 11 en 64 bits (x64), [VLC](https://www.videolan.org/vlc/), Google Chrome et un serveur Jellyfin auquel vous avez accès, avec Quick Connect activé.
 
 <p align="center">
-  <img src="assets/preview-jellyfin-vlc-bridge.png" width="820" alt="Choisissez un média dans Jellyfin et regardez-le dans VLC sur votre PC">
+  <img src="site/public/assets/bridge-fr.png" width="820" alt="Vue d’ensemble du centre de contrôle Windows de Jellyfin VLC Bridge">
 </p>
 
 ## Pour commencer

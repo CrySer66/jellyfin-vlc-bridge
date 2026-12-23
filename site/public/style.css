@@ -171,16 +171,16 @@ dialog[open] { animation: reveal .2s ease-out }
 .frame { display: flex; flex-direction: column; min-height: 388px; padding: 34px; align-items: flex-start; justify-content: flex-end; gap: 14px }
 .frame>span { font-size: 14px; font-weight: 650; color: #e3e1ff }
 .frame h3 { font-size: 46px; font-weight: 750; letter-spacing: -.04em }
-.frame .button { background: #047da5; border: 1px solid #54d4ff55; min-height: 46px; padding: 10px 19px; border-radius: 10px; font-size: 14px }
-.frame .button:hover { background: #086c92 }
-form.frame { background: #151923f7; align-items: stretch; padding-block: 24px; justify-content: center; gap: 18px; font-size: 14px }
+.frame .button { background: linear-gradient(115deg,#8051e8,#6540dd); border: 1px solid #aa91ff; min-height: 46px; padding: 10px 19px; border-radius: 10px; font-size: 14px }
+.frame .button:hover { filter: brightness(1.12) }
+form.frame { background: linear-gradient(150deg,#241e3afc,#11111dfa 55%); align-items: stretch; padding-block: 24px; justify-content: center; gap: 18px; font-size: 14px }
 form.frame h3 { font-size: 25px }
 fieldset { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 0; border: 0; margin: 0; min-width: 0 }
 legend,.quality-label { font-weight: 700 }
 legend { padding: 0; margin-bottom: 8px }
-fieldset label,select { cursor: pointer; display: flex; align-items: center; gap: 7px; padding: 12px; background: #202734; border: 1px solid #ffffff24; border-radius: 9px }
-fieldset label:has(:checked) { background: #123143; border-color: #3cc5f1 }
-fieldset input { accent-color: #23c0f6; margin: 0 }
+fieldset label,select { cursor: pointer; display: flex; align-items: center; gap: 7px; padding: 12px; background: #1a1b2a; border: 1px solid #34344b; border-radius: 12px }
+fieldset label:has(:checked) { background: #312550; border-color: #a887ff }
+fieldset input { accent-color: #956bff; margin: 0 }
 select { width: 100%; margin-top: 8px; font-weight: 500 }
 .demo-actions { flex-wrap: wrap }
 .plain { display: flex; align-items: center; gap: 7px; font-size: 14px; font-weight: 650; min-height: 40px }

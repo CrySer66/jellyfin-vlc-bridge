@@ -1,5 +1,5 @@
 ﻿param(
-    [string]$Version = '1.22.0'
+    [string]$Version = '1.23.0'
 )
 
 $ErrorActionPreference = 'Stop'
@@ -77,6 +77,7 @@ try {
         'installer\Localization.ps1',
         'installer\UiTheme.ps1',
         'installer\DesktopTheme.xaml',
+        'installer\Horizon.jpg',
         'installer\WpfTheme.ps1',
         'installer\InstallWindow.xaml',
         'installer\UninstallWindow.xaml',

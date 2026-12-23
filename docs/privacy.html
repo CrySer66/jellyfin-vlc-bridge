@@ -6,31 +6,42 @@
   <meta name="description" content="Politique de confidentialité de l’extension Jellyfin VLC Bridge.">
   <title>Politique de confidentialité — Jellyfin VLC Bridge</title>
   <style>
-    :root { color-scheme: dark; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    :root { color-scheme: dark; font-family: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
     * { box-sizing: border-box; }
-    body { background: radial-gradient(circle at 15% 0%, #15374a 0, #0b1720 34rem, #081016 72%); color: #eaf5fa; line-height: 1.65; margin: 0; min-height: 100vh; }
+    body { background: radial-gradient(circle at 15% 0%, #231b3e 0, #11111d 34rem, #090a11 72%); color: #f8f8ff; line-height: 1.65; margin: 0; min-height: 100vh; }
     main { margin: 0 auto; max-width: 850px; padding: 64px 24px 80px; }
     header { align-items: center; display: flex; gap: 18px; margin-bottom: 42px; }
-    .logo { align-items: center; background: linear-gradient(145deg, #00a4dc, #075985); border-radius: 18px; display: flex; height: 72px; justify-content: center; width: 72px; }
+    .logo { align-items: center; background: linear-gradient(145deg,#332854,#161726); border: 1px solid #554777; border-radius: 19px; flex-shrink: 0; display: flex; height: 72px; justify-content: center; width: 72px; }
     .logo svg { height: 52px; width: 52px; }
     h1 { font-size: clamp(2rem, 5vw, 3.1rem); letter-spacing: -.035em; line-height: 1.08; margin: 0; }
-    .subtitle { color: #9cc4d5; margin: 7px 0 0; }
-    article { background: rgb(9 23 32 / 82%); border: 1px solid rgb(123 211 244 / 18%); border-radius: 20px; box-shadow: 0 28px 70px rgb(0 0 0 / 28%); padding: clamp(24px, 5vw, 48px); }
-    h2 { color: #7bd3f4; font-size: 1.25rem; margin: 2.1em 0 .55em; }
+    .subtitle { color: #bcbad5; margin: 7px 0 0; }
+    article { background: linear-gradient(130deg,#1a1b2af2,#13141ff2); border: 1px solid #343448; border-radius: 20px; box-shadow: 0 28px 70px rgb(0 0 0 / 28%); padding: clamp(24px, 5vw, 48px); }
+    h2 { color: #c1a8ff; font-size: 1.25rem; margin: 2.1em 0 .55em; }
     h2:first-child { margin-top: 0; }
-    p { color: #d5e4eb; margin: 0 0 1em; }
+    p { color: #e0dfee; margin: 0 0 1em; }
     strong { color: #fff; }
-    footer { color: #7495a4; font-size: .9rem; margin-top: 28px; text-align: center; }
+    footer { color: #b1aec5; font-size: .9rem; margin-top: 28px; text-align: center; }
+    footer a { color: #c1a8ff; text-underline-offset: .22em; }
+    @media (max-width: 550px) {
+      main { padding: 32px 16px 48px; }
+      header { align-items: flex-start; flex-direction: column; margin-bottom: 24px; }
+      h1 { font-size: clamp(1.65rem, 8vw, 2rem); }
+    }
   </style>
 </head>
 <body>
   <main>
     <header>
       <div class="logo" aria-hidden="true">
-        <svg viewBox="0 0 128 128" role="img">
-          <path fill="#f28c28" d="M64 16 32 98h64L64 16Z"/>
-          <path fill="#fff" d="m50 48-5 13h38l-5-13H50Zm-11 29-5 13h60l-5-13H39Z"/>
-          <rect fill="#f28c28" x="24" y="96" width="80" height="17" rx="6"/>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 56 52" fill="none">
+          <defs>
+            <linearGradient id="frame" x1="0" x2=".92" y1=".15" y2=".84"><stop stop-color="#ce78ff"/><stop offset=".5" stop-color="#8872ff"/><stop offset="1" stop-color="#33cffe"/></linearGradient>
+            <linearGradient id="cone" x2=".3" y2="1"><stop stop-color="#ffbf60"/><stop offset="1" stop-color="#ff792d"/></linearGradient>
+          </defs>
+          <path d="M25 5Q28 1 31 5C38 13 48 32 52 43Q53 47 49 48Q28 51 7 48Q3 47 4 43C8 32 18 13 25 5Z" fill="#121324" stroke="url(#frame)" stroke-width="5.3"/>
+          <path d="M26.6 16.8Q28 14.5 29.4 16.8L37 37H19Z" fill="url(#cone)"/>
+          <path d="M24.6 22H31.4L32.8 25.7H23.2ZM21.7 29.6H34.3L35.8 33.6H20.2Z" fill="#fff"/>
+          <rect x="16.5" y="36.2" width="23" height="4.3" rx="1.8" fill="#ff8727"/>
         </svg>
       </div>
       <div>
@@ -60,7 +71,7 @@
       <p>Cette politique sera mise à jour si le fonctionnement de l’extension ou son utilisation des données change.</p>
     </article>
 
-    <footer>Jellyfin VLC Bridge est un projet indépendant.</footer>
+    <footer><a href="https://cryser66.github.io/jellyfin-vlc-bridge/fr/">Jellyfin VLC Bridge</a> est un projet indépendant.</footer>
   </main>
 </body>
 </html>

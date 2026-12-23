@@ -1,5 +1,6 @@
 {
   "en": {
+    "WebsiteHelp": "Troubleshooting guide",
     "DesktopActionConnect": "Connect Jellyfin",
     "DesktopActionVlc": "Get VLC",
     "DesktopActionSettings": "Locate VLC",
@@ -13,7 +14,7 @@
     "DesktopHintVlc": "Install VLC on this computer, then click Check again. If it is already installed, check its location in Settings.",
     "DesktopHintRefresh": "Check that your Jellyfin server is running and reachable, then try again. You can reconnect from Settings if needed.",
     "DesktopHintRepair": "The browser cannot reach the Bridge yet. Repair its connection, then reload Jellyfin.",
-    "DesktopHintOpen": "Choose a movie or episode in Jellyfin, then Play with VLC → Launch in VLC.",
+    "DesktopHintOpen": "Play a movie or episode in VLC. Jellyfin saves your progress.",
     "DesktopHintExtension": "Open Jellyfin and reload the page to check the extension. If Play with VLC is missing, open the extension from Diagnostics.",
     "DesktopAutomaticSettings": "The recommended settings work automatically with VLC. Open advanced options only to choose a different player location or use shared network folders.",
     "DesktopAdvancedSettings": "Advanced options · VLC and network folders",
@@ -58,6 +59,7 @@
     "GuideKnown": "Configured locally. Open Jellyfin in Chrome to check the extension."
   },
   "fr": {
+    "WebsiteHelp": "Guide de dépannage",
     "DesktopActionConnect": "Connecter Jellyfin",
     "DesktopActionVlc": "Télécharger VLC",
     "DesktopActionSettings": "Retrouver VLC",
@@ -71,7 +73,7 @@
     "DesktopHintVlc": "Installez VLC sur cet ordinateur, puis cliquez sur Vérifier à nouveau. S’il est déjà installé, vérifiez son emplacement dans Réglages.",
     "DesktopHintRefresh": "Vérifiez que votre serveur Jellyfin fonctionne et reste accessible, puis réessayez. Au besoin, reconnectez-le depuis Réglages.",
     "DesktopHintRepair": "Le navigateur ne peut pas encore joindre le Bridge. Réparez la connexion, puis rechargez Jellyfin.",
-    "DesktopHintOpen": "Ouvrez un film ou un épisode dans Jellyfin, puis choisissez Lire avec VLC → Lancer dans VLC.",
+    "DesktopHintOpen": "Regardez vos vidéos dans VLC. Jellyfin garde votre progression.",
     "DesktopHintExtension": "Ouvrez Jellyfin et rechargez la page pour vérifier l’extension. Si Lire avec VLC est absent, retrouvez l’extension dans Diagnostic.",
     "DesktopAutomaticSettings": "Les réglages recommandés fonctionnent automatiquement avec VLC. Ouvrez les options avancées uniquement pour choisir un autre emplacement de VLC ou utiliser des dossiers réseau.",
     "DesktopAdvancedSettings": "Options avancées · VLC et dossiers réseau",

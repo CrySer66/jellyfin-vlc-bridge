@@ -14,8 +14,8 @@ using System.Windows.Markup;
 [assembly: AssemblyDescription("Installateur de Jellyfin VLC Bridge")]
 [assembly: AssemblyCompany("Jellyfin VLC Bridge Project")]
 [assembly: AssemblyProduct("Jellyfin VLC Bridge")]
-[assembly: AssemblyVersion("1.22.0.0")]
-[assembly: AssemblyFileVersion("1.22.0.0")]
+[assembly: AssemblyVersion("1.23.0.0")]
+[assembly: AssemblyFileVersion("1.23.0.0")]
 [assembly: TargetFramework(".NETFramework,Version=v4.8")]
 
 internal static class SetupBootstrap
@@ -38,7 +38,7 @@ internal static class SetupBootstrap
         const string xaml = @"
 <Window xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation'
         xmlns:x='http://schemas.microsoft.com/winfx/2006/xaml'
-        Width='620' SizeToContent='Height' MinHeight='350' MaxHeight='760'
+        Background='{StaticResource Canvas}' Foreground='{StaticResource Ink}' Width='620' SizeToContent='Height' MinHeight='350' MaxHeight='760'
         ResizeMode='NoResize' WindowStartupLocation='CenterScreen'>
   <Grid>
     <Grid.RowDefinitions><RowDefinition Height='Auto'/><RowDefinition Height='Auto'/></Grid.RowDefinitions>
@@ -47,16 +47,16 @@ internal static class SetupBootstrap
         <Image Source='{StaticResource ApplicationIcon}' Width='40' Height='40' Margin='0,0,14,0'/>
         <StackPanel VerticalAlignment='Center'>
           <TextBlock Text='Jellyfin VLC Bridge' Foreground='White' FontSize='20' FontWeight='SemiBold'/>
-          <TextBlock x:Name='SetupLabel' Foreground='#B9C9DA' FontSize='13' Margin='0,3,0,0'/>
+          <TextBlock x:Name='SetupLabel' Foreground='#BABBCF' FontSize='13' Margin='0,3,0,0'/>
         </StackPanel>
       </StackPanel>
     </Border>
     <StackPanel Grid.Row='1' Margin='28'>
       <TextBlock x:Name='FailureHeading' Style='{StaticResource SectionTitle}' Margin='0,0,0,10'/>
       <TextBlock x:Name='FailureHint' Style='{StaticResource Caption}' Margin='0,0,0,20'/>
-      <Border Style='{StaticResource Card}' Padding='18' Background='#FFF8F8' BorderBrush='#F0DADD'>
+      <Border Style='{StaticResource Card}' Padding='18' Background='#351D2B' BorderBrush='#834458'>
         <ScrollViewer MaxHeight='290' VerticalScrollBarVisibility='Auto' HorizontalScrollBarVisibility='Disabled'>
-          <TextBlock x:Name='FailureMessage' Foreground='#9E313B' LineHeight='21'/>
+          <TextBlock x:Name='FailureMessage' Foreground='#FFA6B5' LineHeight='21'/>
         </ScrollViewer>
       </Border>
       <Button x:Name='CloseButton' Style='{StaticResource PrimaryButton}' HorizontalAlignment='Right'

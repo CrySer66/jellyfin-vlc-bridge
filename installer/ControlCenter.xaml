@@ -2,20 +2,16 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         x:Name="Window" Title="{DynamicResource ControlCenterTitle}"
         Width="1100" Height="780" MinWidth="820" MinHeight="600"
-        WindowStartupLocation="CenterScreen" Background="#F5F7FB"
-        FontFamily="Segoe UI" FontSize="14" Foreground="#17283E"
+        WindowStartupLocation="CenterScreen" Background="{StaticResource Canvas}"
+        FontFamily="Segoe UI" FontSize="14" Foreground="{StaticResource Ink}"
         UseLayoutRounding="True" SnapsToDevicePixels="True"
-        TextOptions.TextFormattingMode="Display" TextOptions.TextRenderingMode="ClearType">
+        TextOptions.TextFormattingMode="Ideal" TextOptions.TextRenderingMode="ClearType">
   <Grid>
     <Grid.ColumnDefinitions><ColumnDefinition Width="218" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
-    <Border Background="{StaticResource Sidebar}" Padding="18,28,18,20">
+    <Border Background="{StaticResource Sidebar}" BorderThickness="0,0,1,0" BorderBrush="{StaticResource Line}" Padding="18,28,18,20">
       <Grid>
         <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="*" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
-        <StackPanel Margin="12,0,0,36">
-          <Image Source="{StaticResource ApplicationIcon}" Width="43" Height="43" HorizontalAlignment="Left" Margin="0,0,0,15" />
-          <TextBlock Text="Jellyfin" Foreground="White" FontSize="24" FontWeight="SemiBold" />
-          <TextBlock Text="VLC Bridge" Foreground="#A7BACF" FontSize="14" Margin="0,1,0,0" />
-        </StackPanel>
+        <Control Style="{StaticResource Wordmark}" Margin="7,0,0,42"/>
         <StackPanel Grid.Row="1">
           <Button x:Name="OverviewNav" Style="{StaticResource NavButton}" Tag="selected" AutomationProperties.Name="{DynamicResource DesktopOverviewTitle}">
             <StackPanel Orientation="Horizontal">
@@ -37,14 +33,20 @@
           </Button>
         </StackPanel>
         <StackPanel Grid.Row="3" Margin="10,24,10,0">
-          <Border Background="#2C3D54" Height="1" Margin="0,0,0,19" />
-          <TextBlock Text="{DynamicResource Language}" Foreground="#B9C9DA" FontSize="12" FontWeight="SemiBold" Margin="0,0,0,8" />
+          <Button x:Name="WebsiteButton" Padding="6,9" Margin="0,0,0,18" AutomationProperties.Name="{DynamicResource WebsiteHelp}">
+            <StackPanel Orientation="Horizontal">
+              <TextBlock Text="{DynamicResource WebsiteHelp}" FontSize="12" Foreground="{StaticResource Accent}"/>
+              <Path Data="M 2 10 L 10 2 M 3 2 H 10 V 9" Width="10" Height="10" Stretch="Uniform" Stroke="{StaticResource Accent}" StrokeThickness="1.4" Margin="8,2,0,0"/>
+            </StackPanel>
+          </Button>
+          <Border Background="{StaticResource Line}" Height="1" Margin="0,0,0,19" />
+          <TextBlock Text="{DynamicResource Language}" Foreground="{StaticResource Muted}" FontSize="12" FontWeight="SemiBold" Margin="0,0,0,8" />
           <ComboBox x:Name="LanguageBox" SelectedIndex="0" FontSize="13" AutomationProperties.Name="{DynamicResource Language}">
             <ComboBoxItem Tag="auto" Content="{DynamicResource LanguageAuto}" />
             <ComboBoxItem Tag="fr" Content="{DynamicResource LanguageFrench}" />
             <ComboBoxItem Tag="en" Content="{DynamicResource LanguageEnglish}" />
           </ComboBox>
-          <TextBlock x:Name="VersionLabel" Foreground="#91A7C0" FontSize="12" Margin="1,17,0,0" />
+          <TextBlock x:Name="VersionLabel" Foreground="{StaticResource Muted}" FontSize="12" Margin="1,17,0,0" />
         </StackPanel>
       </Grid>
     </Border>
@@ -58,29 +60,26 @@
         </StackPanel>
         <Button x:Name="RefreshButton" Grid.Column="1" VerticalAlignment="Top" Content="{DynamicResource TestLink}" Margin="0,4,0,0" />
       </Grid>
-      <ProgressBar x:Name="BusyBar" Grid.Row="1" Visibility="Collapsed" IsIndeterminate="True" Height="3" BorderThickness="0" Foreground="#087C73" Background="#DFE9ED" Margin="0,0,4,14" />
+      <ProgressBar x:Name="BusyBar" Grid.Row="1" Visibility="Collapsed" IsIndeterminate="True" Height="3" BorderThickness="0" Foreground="{StaticResource Accent}" Background="{StaticResource Line}" Margin="0,0,4,14" />
       <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="0,0,4,0" Focusable="False">
         <Grid>
           <Grid x:Name="OverviewPage" Visibility="Visible">
             <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
-            <Border Style="{StaticResource Card}" Padding="26" Margin="0,0,0,18">
-              <StackPanel>
-                <TextBlock Text="{DynamicResource DesktopYourSetup}" Foreground="#087C73" FontSize="12" FontWeight="Bold" Margin="0,0,0,17" />
-                <Grid>
-                  <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
-                  <Border Width="42" Height="42" CornerRadius="14" Background="#EFF5F6" VerticalAlignment="Top" Margin="0,1,15,0">
-                    <Ellipse x:Name="SummaryDot" Width="12" Height="12" Fill="#8C9CAF" />
-                  </Border>
-                  <StackPanel Grid.Column="1">
-                    <TextBlock x:Name="Summary" Text="{DynamicResource Checking}" FontSize="23" FontWeight="SemiBold" LineHeight="30" />
-                    <TextBlock x:Name="SummaryDetail" Text="{DynamicResource CheckInProgress}" Style="{StaticResource Caption}" Margin="0,7,0,0" />
-                  </StackPanel>
-                </Grid>
-                <Border x:Name="Guide" Margin="0,16,0,0" Background="#EBF6F4" CornerRadius="12" Padding="14" Visibility="Collapsed">
+            <Grid Margin="0,0,0,18">
+              <Grid.ColumnDefinitions><ColumnDefinition Width="0.68*"/><ColumnDefinition Width="0.32*"/></Grid.ColumnDefinitions>
+              <Control Grid.ColumnSpan="2" Style="{StaticResource Banner}"/>
+              <StackPanel Margin="26,24,8,24" VerticalAlignment="Center">
+                <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                  <Ellipse x:Name="SummaryDot" Width="9" Height="9" Fill="{StaticResource Muted}" Margin="0,1,9,0"/>
+                  <TextBlock Text="{DynamicResource DesktopYourSetup}" Foreground="{StaticResource Accent}" FontSize="12" FontWeight="Bold"/>
+                </StackPanel>
+                <TextBlock x:Name="Summary" Text="{DynamicResource Checking}" FontSize="25" FontWeight="SemiBold" LineHeight="33"/>
+                <TextBlock x:Name="SummaryDetail" Text="{DynamicResource CheckInProgress}" Style="{StaticResource Caption}" Margin="0,6,0,0"/>
+                <Border x:Name="Guide" Margin="0,16,0,0" Background="#D51B1A2F" CornerRadius="12" Padding="14" Visibility="Collapsed">
                   <StackPanel>
-                    <TextBlock Text="{DynamicResource GuideTitle}" Foreground="#14685F" FontWeight="SemiBold" />
+                    <TextBlock Text="{DynamicResource GuideTitle}" Foreground="{StaticResource Accent}" FontWeight="SemiBold" />
                     <TextBlock Text="{DynamicResource GuideSteps}" Style="{StaticResource Caption}" Margin="0,5,0,0" />
-                    <ProgressBar x:Name="GuideProgress" Height="5" Maximum="3" Margin="0,12,0,0" Foreground="#087C73" Background="#D1E6E3" BorderThickness="0" />
+                    <ProgressBar x:Name="GuideProgress" Height="5" Maximum="3" Margin="0,12,0,0" Foreground="{StaticResource Accent}" Background="#4D4467" BorderThickness="0" />
                   </StackPanel>
                 </Border>
                 <WrapPanel Margin="0,20,0,-6">
@@ -89,29 +88,33 @@
                   <Button x:Name="GoSettingsButton" Content="{DynamicResource PlaybackSettings}" Margin="0,0,0,6" />
                 </WrapPanel>
               </StackPanel>
-            </Border>
+            </Grid>
             <Grid Grid.Row="1" Margin="0,0,0,18">
               <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
               <Border Style="{StaticResource Card}" Padding="18,20" Margin="0,0,10,0">
                 <StackPanel>
                   <Grid Margin="0,0,0,20">
                     <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                    <Path Width="23" Height="23" HorizontalAlignment="Left" Stretch="Uniform" Data="M 2 1 H 20 V 9 H 2 Z M 2 14 H 20 V 22 H 2 Z M 6 5 H 7 M 6 18 H 7 M 11 5 H 17 M 11 18 H 17" Stroke="#60758D" StrokeThickness="1.4" />
-                    <Ellipse x:Name="JellyfinDot" Grid.Column="1" Width="9" Height="9" Fill="#8C9CAF" VerticalAlignment="Top" Margin="0,3,0,0" />
+                    <Border Background="#332854" Width="42" Height="42" CornerRadius="13" HorizontalAlignment="Left">
+                      <Path Width="23" Height="23" Stretch="Uniform" Data="M 2 1 H 20 V 9 H 2 Z M 2 14 H 20 V 22 H 2 Z M 6 5 H 7 M 6 18 H 7 M 11 5 H 17 M 11 18 H 17" Stroke="#CCA9FF" StrokeThickness="1.4" />
+                    </Border>
+                    <Ellipse x:Name="JellyfinDot" Grid.Column="1" Width="9" Height="9" Fill="{StaticResource Muted}" VerticalAlignment="Top" Margin="0,3,0,0" />
                   </Grid>
                   <TextBlock Text="{DynamicResource JellyfinServer}" FontWeight="SemiBold" />
                   <TextBlock x:Name="JellyfinState" Text="{DynamicResource Checking}" FontWeight="SemiBold" FontSize="13" Margin="0,9,0,0" />
                   <TextBlock x:Name="JellyfinUpgradeHint" Text="{DynamicResource JellyfinUpgrade}" Visibility="Collapsed" Style="{StaticResource Caption}" FontSize="12" Margin="0,5,0,0" />
                   <TextBlock x:Name="JellyfinDetail" Style="{StaticResource Caption}" FontSize="12" Margin="0,5,0,0" />
-                  <TextBlock x:Name="ServerValue" Text="{DynamicResource NotConfigured}" Foreground="#75849A" FontSize="11" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" Margin="0,11,0,0" />
+                  <TextBlock x:Name="ServerValue" Text="{DynamicResource NotConfigured}" Foreground="#A2A5C3" FontSize="11" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" Margin="0,11,0,0" />
                 </StackPanel>
               </Border>
               <Border Grid.Column="1" Style="{StaticResource Card}" Padding="18,20" Margin="0,0,10,0">
                 <StackPanel>
                   <Grid Margin="0,0,0,20">
                     <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                    <Path Width="24" Height="24" HorizontalAlignment="Left" Stretch="Uniform" Data="M 11 1 L 3 21 H 21 L 13 1 Z M 7 11 H 17 M 5 17 H 19 M 1 23 H 23" Stroke="#60758D" StrokeThickness="1.4" StrokeLineJoin="Round" />
-                    <Ellipse x:Name="VlcDot" Grid.Column="1" Width="9" Height="9" Fill="#8C9CAF" VerticalAlignment="Top" Margin="0,3,0,0" />
+                    <Border Background="#422B26" Width="42" Height="42" CornerRadius="13" HorizontalAlignment="Left">
+                      <Path Width="22" Height="22" Stretch="Uniform" Data="M 11 1 L 3 21 H 21 L 13 1 Z M 7 11 H 17 M 5 17 H 19 M 1 23 H 23" Stroke="#FFAC70" StrokeThickness="1.4" StrokeLineJoin="Round" />
+                    </Border>
+                    <Ellipse x:Name="VlcDot" Grid.Column="1" Width="9" Height="9" Fill="{StaticResource Muted}" VerticalAlignment="Top" Margin="0,3,0,0" />
                   </Grid>
                   <TextBlock Text="{DynamicResource VlcPlayer}" FontWeight="SemiBold" />
                   <TextBlock x:Name="VlcState" Text="{DynamicResource Checking}" FontWeight="SemiBold" FontSize="13" Margin="0,9,0,0" />
@@ -123,8 +126,10 @@
                 <StackPanel>
                   <Grid Margin="0,0,0,20">
                     <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                    <Path Width="24" Height="24" HorizontalAlignment="Left" Stretch="Uniform" Data="M 2 3 H 22 V 21 H 2 Z M 2 8 H 22 M 6 5.5 H 7 M 10 5.5 H 11 M 8 14 L 11 17 L 17 11" Stroke="#60758D" StrokeThickness="1.4" StrokeLineJoin="Round" />
-                    <Ellipse x:Name="BrowserDot" Grid.Column="1" Width="9" Height="9" Fill="#8C9CAF" VerticalAlignment="Top" Margin="0,3,0,0" />
+                    <Border Background="#1E334C" Width="42" Height="42" CornerRadius="13" HorizontalAlignment="Left">
+                      <Path Width="22" Height="22" Stretch="Uniform" Data="M 2 3 H 22 V 21 H 2 Z M 2 8 H 22 M 6 5.5 H 7 M 10 5.5 H 11 M 8 14 L 11 17 L 17 11" Stroke="#88CCFF" StrokeThickness="1.4" StrokeLineJoin="Round" />
+                    </Border>
+                    <Ellipse x:Name="BrowserDot" Grid.Column="1" Width="9" Height="9" Fill="{StaticResource Muted}" VerticalAlignment="Top" Margin="0,3,0,0" />
                   </Grid>
                   <TextBlock Text="{DynamicResource BrowserExtension}" FontWeight="SemiBold" />
                   <TextBlock x:Name="BrowserState" Text="{DynamicResource Checking}" FontWeight="SemiBold" FontSize="13" Margin="0,9,0,0" />
@@ -132,15 +137,15 @@
                 </StackPanel>
               </Border>
             </Grid>
-            <Border Grid.Row="2" Background="#E8F3F0" BorderBrush="#CEE5DE" BorderThickness="1" CornerRadius="16" Padding="20,18" Margin="0,0,0,2">
+            <Border Grid.Row="2" Background="#181729" BorderBrush="#332E4B" BorderThickness="1" CornerRadius="16" Padding="20,18" Margin="0,0,0,2">
               <Grid>
                 <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
-                <Border Width="32" Height="32" Background="#D0EADF" CornerRadius="10" Margin="0,0,14,0" VerticalAlignment="Top">
-                  <Path Data="M 0 0 L 8 5 L 0 10 Z" Fill="#087C73" Width="8" Height="10" />
+                <Border Width="32" Height="32" Background="#352952" CornerRadius="10" Margin="0,0,14,0" VerticalAlignment="Top">
+                  <Path Data="M 0 0 L 8 5 L 0 10 Z" Fill="{StaticResource Accent}" Width="8" Height="10" />
                 </Border>
                 <StackPanel Grid.Column="1">
-                  <TextBlock Text="{DynamicResource DesktopPlayHint}" Foreground="#17554D" FontWeight="SemiBold" />
-                  <TextBlock Text="{DynamicResource DesktopPlayHintDetail}" Foreground="#3E6C63" FontSize="12" LineHeight="19" Margin="0,5,0,0" />
+                  <TextBlock Text="{DynamicResource DesktopPlayHint}" Foreground="{StaticResource Ink}" FontWeight="SemiBold" />
+                  <TextBlock Text="{DynamicResource DesktopPlayHintDetail}" Foreground="{StaticResource Muted}" FontSize="12" LineHeight="19" Margin="0,5,0,0" />
                 </StackPanel>
               </Grid>
             </Border>
@@ -175,7 +180,7 @@
                   </Grid>
                   <TextBlock Text="{DynamicResource VlcHelpTip}" Style="{StaticResource Caption}" FontSize="12" Margin="0,9,0,0" />
                   <StackPanel x:Name="MappingPanel" Visibility="Collapsed" Margin="0,24,0,0">
-                    <Border Height="1" Background="#E5EAF1" Margin="0,0,0,22" />
+                    <Border Height="1" Background="{StaticResource Line}" Margin="0,0,0,22" />
                     <TextBlock Text="{DynamicResource DesktopNetworkFolders}" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,9" />
                     <TextBlock Text="{DynamicResource MappingHelpTip}" Style="{StaticResource Caption}" FontSize="12" Margin="0,0,0,18" />
                     <TextBlock Text="{DynamicResource JellyfinPath}" Style="{StaticResource FieldLabel}" />
@@ -184,7 +189,7 @@
                     <TextBox x:Name="ClientPathBox" AutomationProperties.Name="{DynamicResource ClientNetworkPath}" />
                     <TextBlock Text="{DynamicResource MappingExample}" Style="{StaticResource Caption}" FontSize="12" Margin="0,10,0,0" />
                   </StackPanel>
-                  <Border Height="1" Background="#E5EAF1" Margin="0,24,0,20" />
+                  <Border Height="1" Background="{StaticResource Line}" Margin="0,24,0,20" />
                   <Button x:Name="SaveButton" Style="{StaticResource PrimaryButton}" Content="{DynamicResource SaveSettings}" HorizontalAlignment="Left" />
                   </StackPanel>
                   </Expander>
@@ -214,8 +219,8 @@
                     <Button x:Name="LogsButton" Content="{DynamicResource ViewLogs}" Margin="0,0,10,8" />
                     <Button x:Name="HelpButton" Content="{DynamicResource HelpBug}" Margin="0,0,0,8" />
                   </WrapPanel>
-                  <Border Background="#F4F7FB" CornerRadius="10" Padding="13,11" Margin="0,18,0,0">
-                    <TextBlock Text="{DynamicResource PrivacyNote}" Foreground="#566A80" FontSize="12" LineHeight="19" />
+                  <Border Background="#10111B" CornerRadius="10" Padding="13,11" Margin="0,18,0,0">
+                    <TextBlock Text="{DynamicResource PrivacyNote}" Foreground="{StaticResource Muted}" FontSize="12" LineHeight="19" />
                   </Border>
                 </StackPanel>
               </Border>
@@ -230,7 +235,7 @@
           </Grid>
         </Grid>
       </ScrollViewer>
-      <Border Grid.Row="3" BorderBrush="#E1E7F0" BorderThickness="0,1,0,0" Margin="0,19,4,0" Padding="0,13,0,0">
+      <Border Grid.Row="3" BorderBrush="{StaticResource Line}" BorderThickness="0,1,0,0" Margin="0,19,4,0" Padding="0,13,0,0">
         <TextBlock x:Name="Footer" Text="{DynamicResource CheckInProgress}" Style="{StaticResource Caption}" FontSize="12" />
       </Border>
     </Grid>

@@ -213,7 +213,7 @@ assert.equal(nativePayloads.at(-1).extensionVersion, manifest.version);
 // Run the popup itself: a broken connection should offer Retry, not an
 // installation prompt; recovery must show a concrete Jellyfin playback step.
 const popupElements = new Map();
-for (const id of ['status', 'status-title', 'status-detail', 'version', 'retry', 'download', 'github', 'support',
+for (const id of ['status', 'status-title', 'status-detail', 'version', 'retry', 'download', 'website', 'github', 'support',
   'guide','guide-one','guide-two','guide-three','guide-title','bridge-check','server-check','player-check']) {
   popupElements.set(id, { hidden: false, listeners: {}, addEventListener(type, listener) { this.listeners[type] = listener; } });
 }
@@ -234,9 +234,11 @@ vm.runInNewContext(fs.readFileSync(path.join(__dirname, '..', 'browser-extension
   document: {
     documentElement: {},
     getElementById(id) { return popupElements.get(id); },
-    querySelectorAll() { return ['download', 'github', 'support'].map(id => popupElements.get(id)); }
+    querySelectorAll() { return ['download', 'website', 'github', 'support'].map(id => popupElements.get(id)); }
   }
 });
+assert.equal(popupElements.get('website').href, 'https://cryser66.github.io/jellyfin-vlc-bridge/en/#help');
+assert.equal(popupElements.get('website').rel, 'noopener noreferrer');
 assert.equal(popupElements.get('status').className, 'status status--unavailable');
 assert.equal(popupElements.get('download').hidden, true);
 assert.equal(popupElements.get('retry').hidden, false);

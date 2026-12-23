@@ -104,8 +104,8 @@ function Set-UninstallView([string]$state, [string]$message = '') {
             $window.FindName('ResultMessage').Text = $message
             $window.FindName('SettingsResultCard').Visibility = if ($success) { 'Visible' } else { 'Collapsed' }
             $window.FindName('SettingsResult').Text = T $(if ($script:uninstallPurgesSettings) { 'SettingsRemoved' } else { 'SettingsKept' })
-            $window.FindName('ResultIconBackground').Background = if ($success) { '#E2F3EC' } else { '#FBEAEA' }
-            $window.FindName('ResultIcon').Stroke = if ($success) { '#087C73' } else { '#B83232' }
+            $window.FindName('ResultIconBackground').Background = if ($success) { '#153533' } else { '#421F32' }
+            $window.FindName('ResultIcon').Stroke = if ($success) { '#66E3BD' } else { '#FF8DA0' }
             $window.FindName('ResultIcon').Data = if ($success) { 'M 2 10 L 8 16 L 20 3' } else { 'M 3 3 L 19 19 M 19 3 L 3 19' }
         }
     }
@@ -198,6 +198,12 @@ if (-not $TemporaryRun) {
     Copy-Item -LiteralPath $themeFile -Destination (Join-Path $temporaryDirectory 'WpfTheme.ps1') -Force
     foreach ($uiFile in @('DesktopTheme.xaml', 'UninstallWindow.xaml')) {
         Copy-Item -LiteralPath (Join-Path $scriptDirectory $uiFile) -Destination (Join-Path $temporaryDirectory $uiFile) -Force
+    }
+
+    $landscape = Join-Path $scriptDirectory 'Horizon.jpg'
+    if (Test-Path -LiteralPath $landscape -PathType Leaf) {
+        try { Copy-Item -LiteralPath $landscape -Destination $temporaryDirectory -Force }
+        catch { } # Optional artwork must never block removal.
     }
 
     # Le processus parent ne doit pas conserver App comme dossier de travail

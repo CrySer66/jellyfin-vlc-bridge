@@ -1,5 +1,16 @@
 # Historique des versions
 
+## 1.23.0 — Identité visuelle
+
+- Le centre de contrôle Windows et les assistants d’installation et de désinstallation reprennent le logo, les couleurs et le paysage du site.
+- Les cartes de diagnostic affichent un état et une couleur pour chaque connexion. Un raccourci donne accès au guide de dépannage du site.
+- L’illustration est intégrée à l’application. Le thème fonctionne sans connexion au site. La connexion Jellyfin et les préférences sont conservées.
+
+## Extension Chrome 1.11.0 — Identité visuelle
+
+- Nouveau panneau de connexion et nouvelle présentation du bouton et des options de lecture dans Jellyfin.
+- Le lien d’aide ouvre le guide du site en français, en anglais ou en espagnol. Aucune permission supplémentaire n’est demandée.
+
 ## 1.22.0 — 2026-12-23
 
 - Le Bridge intègre les correctifs de sécurité de .NET 10.0.16. Installez le nouveau Setup pour en bénéficier. La connexion et les réglages sont conservés.

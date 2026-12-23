@@ -151,6 +151,7 @@ try {
         (Join-Path $applicationDirectory 'jellyfin-vlc-bridge-control.exe.config'),
         (Join-Path $applicationDirectory 'WpfTheme.ps1'),
         (Join-Path $applicationDirectory 'DesktopTheme.xaml'),
+        (Join-Path $applicationDirectory 'Horizon.jpg'),
         (Join-Path $applicationDirectory 'InstallWindow.xaml'),
         (Join-Path $applicationDirectory 'UninstallWindow.xaml')
     )) {

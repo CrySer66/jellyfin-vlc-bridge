@@ -1,5 +1,5 @@
 param(
-    [string]$Version = '1.10.0'
+    [string]$Version = '1.11.0'
 )
 
 $ErrorActionPreference = 'Stop'
@@ -19,9 +19,15 @@ $requiredEntries = @(
     'popup.html',
     'popup.js',
     'popup.css',
+    'horizon.webp',
+    'plus-jakarta-sans-latin-wght-normal.woff2',
+    'Plus-Jakarta-Sans-OFL.txt',
     '_locales/en/messages.json',
     '_locales/es/messages.json',
     '_locales/fr/messages.json',
+    'icons/icon16.png',
+    'icons/icon32.png',
+    'icons/icon48.png',
     'icons/icon128.png'
 )
 

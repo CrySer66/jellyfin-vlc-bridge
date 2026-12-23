@@ -5,6 +5,7 @@
     globalThis.JellyfinVlcBridgeI18n?.t(key, substitutions) || key;
 
   const links = Object.freeze({
+    website: 'https://cryser66.github.io/jellyfin-vlc-bridge/',
     repository: 'https://github.com/CrySer66/jellyfin-vlc-bridge',
     latestRelease: 'https://github.com/CrySer66/jellyfin-vlc-bridge/releases/latest',
     support: 'https://github.com/CrySer66/jellyfin-vlc-bridge/issues/new/choose'
