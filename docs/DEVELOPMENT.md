@@ -260,3 +260,7 @@ vérifications manuelles avant publication.
 Le dépôt Git contient les sources et la documentation. Les fichiers compilés de `outputs/` sont exclus du dépôt et ajoutés séparément à GitHub Releases.
 
 Le projet utilise la licence MIT. Toute copie ou redistribution doit conserver le fichier `LICENSE` et l'avis de copyright.
+
+## Veille .NET
+
+Chaque mercredi, le workflow Correctifs .NET compare le SDK de `global.json` et le runtime autonome de `tools/Build-WindowsRelease.ps1` aux versions stables .NET 10 de Microsoft. Si un correctif est disponible, le contrôle échoue et indique les versions à examiner. Il ne modifie aucun fichier. Après vérification, mettez à jour les deux versions, refaites les tests et publiez une nouvelle version Windows. Exécution manuelle possible avec `./tools/Test-DotNetUpdates.ps1`.

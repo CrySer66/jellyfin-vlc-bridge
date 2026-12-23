@@ -30,7 +30,13 @@ public sealed record BridgeHealthStatus(
     string PlaybackMode,
     string LogPath,
     bool Ready,
-    IReadOnlyList<BridgeHealthFinding> Findings);
+    IReadOnlyList<BridgeHealthFinding> Findings)
+{
+    public string? JellyfinVersion { get; init; }
+    public bool JellyfinUpdateRecommended => BridgeDiagnostics.OlderThan(JellyfinVersion, new Version(12, 4, 0));
+    public bool VlcUpdateRecommended => BridgeDiagnostics.OlderThan(VlcVersion, new Version(3, 0, 24));
+    public bool ExtensionIdle => !ExtensionActive && ExtensionLastSeenUtc.HasValue && NativeMessagingReady && ProtocolReady;
+}
 
 public static class BridgeDiagnostics
 {
@@ -51,6 +57,7 @@ public static class BridgeDiagnostics
         var vlcReady = File.Exists(vlcPath) || !OperatingSystem.IsWindows();
         var vlcVersion = GetVlcVersion(vlcPath);
         var jellyfinConnected = false;
+        string? serverVersion = null;
         string? jellyfinUser = null;
         var jellyfinCode = secretReady ? "jellyfin.unreachable" : "jellyfin.connection-missing";
         var jellyfinMessage = secretReady
@@ -62,22 +69,13 @@ public static class BridgeDiagnostics
             using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(5) };
             (jellyfinConnected, jellyfinUser, jellyfinCode, jellyfinMessage) = await CheckJellyfinConnectionAsync(
                 new JellyfinClient(http, config.ServerUrl, token!, config.DeviceId), cancellationToken);
+            if (jellyfinConnected)
+                serverVersion = await ReadVersionAsync(http, config.ServerUrl, cancellationToken);
         }
 
-        var protocolReady = false;
-        var nativeMessagingReady = false;
+        var (protocolReady, nativeMessagingReady) = BrowserIntegration();
         var heartbeat = ExtensionHeartbeat.Read();
         var extensionActive = ExtensionHeartbeat.IsActive(heartbeat);
-        if (OperatingSystem.IsWindows())
-        {
-            using (var protocol = Registry.CurrentUser.OpenSubKey(@"Software\Classes\jellyfin-vlc\shell\open\command"))
-                protocolReady = !string.IsNullOrWhiteSpace(protocol?.GetValue(null)?.ToString());
-
-            using var host = Registry.CurrentUser.OpenSubKey(
-                @"Software\Google\Chrome\NativeMessagingHosts\local.jellyfin_vlc_bridge");
-            var manifestPath = host?.GetValue(null)?.ToString();
-            nativeMessagingReady = IsValidNativeManifest(manifestPath);
-        }
 
         var findings = new List<BridgeHealthFinding>();
         if (!secretReady)
@@ -122,7 +120,7 @@ public static class BridgeDiagnostics
                 "La connexion Windows avec le navigateur est incomplète.",
                 "Select Repair, then fully reload Jellyfin.",
                 "Cliquez sur Réparer, puis rechargez complètement Jellyfin."));
-        else if (!extensionActive)
+        else if (!extensionActive && heartbeat is null)
             findings.Add(Finding(
                 "browser", "browser.extension-inactive", "warning",
                 "The extension has not contacted the Bridge recently.",
@@ -131,12 +129,37 @@ public static class BridgeDiagnostics
                 "Ouvrez une page Jellyfin et rechargez-la, puis actualisez ce diagnostic."));
 
         var ready = jellyfinConnected && vlcReady && protocolReady &&
-            nativeMessagingReady && extensionActive;
+            nativeMessagingReady && (extensionActive || heartbeat is not null);
         return new BridgeHealthStatus(
             BridgeVersion.Current, BridgeConfig.DefaultPath, true, config.ServerUrl, secretReady,
             jellyfinConnected, jellyfinUser, jellyfinMessage, vlcReady, vlcPath, vlcVersion,
             protocolReady, nativeMessagingReady, extensionActive, heartbeat?.Version,
-            heartbeat?.LastSeenUtc, config.PlaybackMode, BridgeLog.FilePath, ready, findings);
+            heartbeat?.LastSeenUtc, config.PlaybackMode, BridgeLog.FilePath, ready, findings) { JellyfinVersion = serverVersion };
+    }
+
+    // Baselines shipped with the Bridge, not a network request to a third party.
+    internal static bool OlderThan(string? raw, Version baseline)
+    {
+        if (!Version.TryParse(raw?.Replace(',', '.'), out var version)) return false;
+        return new Version(version.Major, version.Minor, Math.Max(0, version.Build)) < baseline;
+    }
+
+    internal static async Task<string?> ReadVersionAsync(HttpClient http, string serverUrl, CancellationToken cancellationToken)
+    {
+        using var limit = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        limit.CancelAfter(TimeSpan.FromSeconds(2));
+        try
+        {
+            using var response = await http.GetAsync(serverUrl.TrimEnd('/') + "/System/Info/Public", limit.Token);
+            if (!response.IsSuccessStatusCode) return null;
+            using var doc = JsonDocument.Parse(await response.Content.ReadAsByteArrayAsync(limit.Token));
+            if (doc.RootElement.ValueKind == JsonValueKind.Object &&
+                doc.RootElement.TryGetProperty("Version", out var value) && value.ValueKind == JsonValueKind.String &&
+                Version.TryParse(value.GetString(), out var parsed)) return parsed.ToString();
+        }
+        catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested) { }
+        catch (Exception error) when (error is JsonException or HttpRequestException or IOException) { }
+        return null;
     }
 
     internal static async Task<(bool Connected, string? UserName, string Code, string Message)> CheckJellyfinConnectionAsync(
@@ -193,7 +216,7 @@ public static class BridgeDiagnostics
         try
         {
             var info = System.Diagnostics.FileVersionInfo.GetVersionInfo(path);
-            return string.IsNullOrWhiteSpace(info.ProductVersion) ? info.FileVersion : info.ProductVersion;
+            return string.IsNullOrWhiteSpace(info.ProductVersion) ? info.FileVersion : info.ProductVersion.Replace(',', '.');
         }
         catch { return null; }
     }
@@ -212,16 +235,40 @@ public static class BridgeDiagnostics
             UiLanguage.Text(englishMessage, frenchMessage),
             UiLanguage.Text(englishAction, frenchAction));
 
-    private static BridgeHealthStatus Empty(string message) => new(
-        BridgeVersion.Current, BridgeConfig.DefaultPath, false, null, false, false, null,
-        message, false, null, null, false, false, false, null, null, "http", BridgeLog.FilePath,
-        false,
-        [
-            Finding(
-                "configuration", "configuration.invalid", "error",
-                "The local configuration is missing or invalid.",
-                "La configuration locale est absente ou invalide.",
-                "Run the installer and complete Quick Connect again.",
-                "Relancez l’installateur et terminez de nouveau Quick Connect.")
-        ]);
+    private static (bool Protocol, bool Native) BrowserIntegration()
+    {
+        var protocolReady = false;
+        var nativeMessagingReady = false;
+        if (OperatingSystem.IsWindows())
+        {
+            using (var protocol = Registry.CurrentUser.OpenSubKey(@"Software\Classes\jellyfin-vlc\shell\open\command"))
+                protocolReady = !string.IsNullOrWhiteSpace(protocol?.GetValue(null)?.ToString());
+
+            using var host = Registry.CurrentUser.OpenSubKey(
+                @"Software\Google\Chrome\NativeMessagingHosts\local.jellyfin_vlc_bridge");
+            var manifestPath = host?.GetValue(null)?.ToString();
+            nativeMessagingReady = IsValidNativeManifest(manifestPath);
+        }
+
+        return (protocolReady, nativeMessagingReady);
+    }
+
+    private static BridgeHealthStatus Empty(string message)
+    {
+        var path = VlcLauncher.Resolve(null);
+        var (protocol, native) = BrowserIntegration();
+        var heartbeat = ExtensionHeartbeat.Read();
+        return new BridgeHealthStatus(
+            BridgeVersion.Current, BridgeConfig.DefaultPath, false, null, false, false, null,
+            message, File.Exists(path), path, GetVlcVersion(path), protocol, native, ExtensionHeartbeat.IsActive(heartbeat),
+            heartbeat?.Version, heartbeat?.LastSeenUtc, "http", BridgeLog.FilePath, false,
+            [
+                Finding(
+                    "configuration", "configuration.invalid", "error",
+                    "The local configuration is missing or invalid.",
+                    "La configuration locale est absente ou invalide.",
+                    "Open the Bridge and connect Jellyfin with Quick Connect.",
+                    "Ouvrez le Bridge et connectez Jellyfin avec Quick Connect.")
+            ]);
+    }
 }

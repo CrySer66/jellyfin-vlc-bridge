@@ -1,6 +1,6 @@
 # Politique de confidentialité — Jellyfin VLC Bridge
 
-Dernière mise à jour : 14 novembre 2026
+Dernière mise à jour : 23 décembre 2026
 
 ## Résumé
 
@@ -9,6 +9,8 @@ Jellyfin VLC Bridge traite uniquement les informations nécessaires à son fonct
 ## Informations traitées localement
 
 Lorsque l'utilisateur consulte une fiche vidéo Jellyfin, l'extension examine l'adresse de la page et la présence des commandes de lecture afin d'afficher le bouton « Lire avec VLC ». Après un clic explicite, elle transmet l'identifiant technique du média et les choix de lecture au programme Jellyfin VLC Bridge installé sur le même ordinateur, grâce à la messagerie native de Chrome. Le programme renvoie localement les titres, durées et positions de reprise nécessaires à l'aperçu de la liste de lecture.
+
+À partir de l’extension 1.10.0, l’ouverture du panneau dans Chrome demande au Bridge un diagnostic local. Le Bridge vérifie la connexion au serveur Jellyfin configuré et la présence de VLC. Seuls la version du Bridge et des indicateurs d’état retournent au panneau, sans adresse de serveur, nom de compte ni jeton.
 
 Si l'utilisateur active explicitement l'option « Retenir ces choix », l'application compagnon enregistre uniquement, sur cet ordinateur, le choix entre reprise et redémarrage ainsi que l'étendue préférée pour chaque type de contenu. Ces préférences ne contiennent ni jeton Jellyfin, ni historique de lecture, ni titre de média, et ne sont pas transmises au développeur.
 

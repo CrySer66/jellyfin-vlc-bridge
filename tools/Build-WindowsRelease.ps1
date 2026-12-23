@@ -1,5 +1,5 @@
 ﻿param(
-    [string]$Version = '1.21.0'
+    [string]$Version = '1.22.0'
 )
 
 $ErrorActionPreference = 'Stop'
@@ -11,7 +11,7 @@ $setupExe = Join-Path $outputsDirectory "JellyfinVlcBridge-$Version-Setup.exe"
 $workRoot = Join-Path $projectDirectory 'work'
 $buildDirectory = Join-Path $workRoot "release-$Version"
 $appIcon = Join-Path $projectDirectory 'assets\JellyfinVlcBridge.ico'
-$runtimeFrameworkVersion = '10.0.15'
+$runtimeFrameworkVersion = '10.0.16'
 $globalPackagesDirectory = if ([string]::IsNullOrWhiteSpace($env:NUGET_PACKAGES)) {
     Join-Path $env:USERPROFILE '.nuget\packages'
 } else { $env:NUGET_PACKAGES }
@@ -103,7 +103,8 @@ try {
 
     $payload = Join-Path $buildDirectory 'payload.zip'
     Compress-Archive -Path (Join-Path $releaseDirectory '*') -DestinationPath $payload -CompressionLevel Optimal -Force
-    & $compiler /nologo /target:winexe /codepage:65001 "/out:$setupExe" `
+    $stagedSetup = Join-Path $buildDirectory 'Setup.exe'
+    & $compiler /nologo /target:winexe /codepage:65001 "/out:$stagedSetup" `
         "/win32icon:$appIcon" `
         "/win32manifest:$(Join-Path $projectDirectory 'installer\ControlCenter.manifest')" `
         /reference:System.dll /reference:System.Core.dll /reference:System.Xaml.dll `
@@ -117,6 +118,10 @@ try {
         (Join-Path $projectDirectory 'installer\SetupBootstrap.cs')
     if ($LASTEXITCODE -ne 0) { throw "La création de l’installateur EXE a échoué." }
 
+    if ([Diagnostics.FileVersionInfo]::GetVersionInfo($stagedSetup).FileVersion -ne "$Version.0") {
+        throw 'Version du Setup absent ou incorrecte.'
+    }
+    Move-Item -LiteralPath $stagedSetup -Destination $setupExe -Force
     Write-Output $setupExe
     Write-Output $releaseZip
 } finally {

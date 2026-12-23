@@ -1,0 +1,18 @@
+Reproduce tus películas, episodios y colecciones de Jellyfin en VLC desde Chrome. Continúa donde lo dejaste o añade varios episodios a una misma lista de reproducción.
+
+Primeros pasos
+1. Instala VLC y la aplicación Jellyfin VLC Bridge en Windows 10 u 11 x64.
+2. Conecta tu servidor desde la aplicación con Quick Connect.
+3. Recarga Jellyfin en Chrome. Abre una película o un episodio y selecciona «Reproducir con VLC» y luego «Abrir en VLC».
+
+Esta extensión requiere la aplicación gratuita para Windows. Descárgala aquí
+https://github.com/CrySer66/jellyfin-vlc-bridge/releases/latest
+
+Con Bridge 1.22.0 o posterior, pulsa el icono de la extensión para comprobar por separado la aplicación, la conexión con Jellyfin y VLC. Una guía breve te indica el siguiente paso.
+
+Elige la versión del archivo, los episodios que quieres ver y tus preferencias de reproducción. Si activas la sincronización, Bridge guardará tu progreso en tu servidor Jellyfin.
+
+Extensión en español, francés e inglés. Aplicación para Windows en francés e inglés. Sin cuentas adicionales, publicidad ni telemetría.
+
+https://cryser66.github.io/jellyfin-vlc-bridge-privacy/
+Proyecto independiente, sin afiliación con Jellyfin, VideoLAN ni Google.

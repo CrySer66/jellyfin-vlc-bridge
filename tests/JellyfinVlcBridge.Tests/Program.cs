@@ -10,6 +10,7 @@ if (args.FirstOrDefault() == "--no-one-instance")
 
 var tests = new (string Name, Func<Task> Run)[]
 {
+    ("Versions de Jellyfin et VLC, contrôle facultatif sans identifiants", BridgeDiagnosticsTests.VersionAsync),
     ("Une configuration échouée préserve la connexion précédente", ConnectionSettingsTests.RunAsync),
     ("Une connexion Jellyfin révoquée propose une nouvelle authentification", BridgeDiagnosticsTests.RunAsync),
     ("La synchronisation désactivée est respectée pour film et playlist", CliPlaybackRegressionTests.WithoutSyncAsync),

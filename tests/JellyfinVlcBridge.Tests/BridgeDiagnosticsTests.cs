@@ -24,6 +24,31 @@ internal static class BridgeDiagnosticsTests
         }
     }
 
+    public static async Task VersionAsync()
+    {
+        foreach (var (json, expected) in new[] {
+            ("{\"Version\":\"12.4.0\"}", "12.4.0"), ("{}", null), ("not JSON", null), ("{\"Version\":55}", null)
+        })
+        {
+            using var http = new HttpClient(new VersionHandler(json));
+            if (await BridgeDiagnostics.ReadVersionAsync(http, "http://test.invalid/prefix/", default) != expected)
+                throw new InvalidOperationException("The optional server version was not handled correctly.");
+        }
+        foreach (var (raw, expected) in new[] { ("3,0,23,0", true), ("3,0,24,0", false), ("4.0", false), (null, false) })
+            if (BridgeDiagnostics.OlderThan(raw, new Version(3,0,24)) != expected)
+                throw new InvalidOperationException("Unexpected VLC upgrade recommendation.");
+    }
+
+    private sealed class VersionHandler(string json) : HttpMessageHandler
+    {
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            if (request.RequestUri!.AbsolutePath != "/prefix/System/Info/Public" || request.Headers.Authorization != null)
+                throw new InvalidOperationException("Unexpected version request.");
+            return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(json) });
+        }
+    }
+
     private sealed class DiagnosticHandler(HttpStatusCode status) : HttpMessageHandler
     {
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)

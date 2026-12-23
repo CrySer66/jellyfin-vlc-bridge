@@ -56,7 +56,7 @@
           <TextBlock x:Name="PageTitle" Text="{DynamicResource DesktopOverviewTitle}" FontSize="30" FontWeight="SemiBold" Margin="0,0,0,7" />
           <TextBlock x:Name="PageSubtitle" Text="{DynamicResource DesktopOverviewSubtitle}" Style="{StaticResource Caption}" />
         </StackPanel>
-        <Button x:Name="RefreshButton" Grid.Column="1" VerticalAlignment="Top" Content="{DynamicResource Refresh}" Margin="0,4,0,0" />
+        <Button x:Name="RefreshButton" Grid.Column="1" VerticalAlignment="Top" Content="{DynamicResource TestLink}" Margin="0,4,0,0" />
       </Grid>
       <ProgressBar x:Name="BusyBar" Grid.Row="1" Visibility="Collapsed" IsIndeterminate="True" Height="3" BorderThickness="0" Foreground="#087C73" Background="#DFE9ED" Margin="0,0,4,14" />
       <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="0,0,4,0" Focusable="False">
@@ -76,7 +76,15 @@
                     <TextBlock x:Name="SummaryDetail" Text="{DynamicResource CheckInProgress}" Style="{StaticResource Caption}" Margin="0,7,0,0" />
                   </StackPanel>
                 </Grid>
-                <WrapPanel Margin="0,23,0,-6">
+                <Border x:Name="Guide" Margin="0,16,0,0" Background="#EBF6F4" CornerRadius="12" Padding="14" Visibility="Collapsed">
+                  <StackPanel>
+                    <TextBlock Text="{DynamicResource GuideTitle}" Foreground="#14685F" FontWeight="SemiBold" />
+                    <TextBlock Text="{DynamicResource GuideSteps}" Style="{StaticResource Caption}" Margin="0,5,0,0" />
+                    <ProgressBar x:Name="GuideProgress" Height="5" Maximum="3" Margin="0,12,0,0" Foreground="#087C73" Background="#D1E6E3" BorderThickness="0" />
+                  </StackPanel>
+                </Border>
+                <WrapPanel Margin="0,20,0,-6">
+                  <Button x:Name="GetExtensionButton" Content="{DynamicResource GuideLink}" Visibility="Collapsed" Margin="0,0,10,6" />
                   <Button x:Name="OpenJellyfinButton" Style="{StaticResource PrimaryButton}" Content="{DynamicResource DesktopActionRefresh}" Margin="0,0,10,6" />
                   <Button x:Name="GoSettingsButton" Content="{DynamicResource PlaybackSettings}" Margin="0,0,0,6" />
                 </WrapPanel>
@@ -93,6 +101,7 @@
                   </Grid>
                   <TextBlock Text="{DynamicResource JellyfinServer}" FontWeight="SemiBold" />
                   <TextBlock x:Name="JellyfinState" Text="{DynamicResource Checking}" FontWeight="SemiBold" FontSize="13" Margin="0,9,0,0" />
+                  <TextBlock x:Name="JellyfinUpgradeHint" Text="{DynamicResource JellyfinUpgrade}" Visibility="Collapsed" Style="{StaticResource Caption}" FontSize="12" Margin="0,5,0,0" />
                   <TextBlock x:Name="JellyfinDetail" Style="{StaticResource Caption}" FontSize="12" Margin="0,5,0,0" />
                   <TextBlock x:Name="ServerValue" Text="{DynamicResource NotConfigured}" Foreground="#75849A" FontSize="11" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" Margin="0,11,0,0" />
                 </StackPanel>
@@ -106,6 +115,7 @@
                   </Grid>
                   <TextBlock Text="{DynamicResource VlcPlayer}" FontWeight="SemiBold" />
                   <TextBlock x:Name="VlcState" Text="{DynamicResource Checking}" FontWeight="SemiBold" FontSize="13" Margin="0,9,0,0" />
+                  <Button x:Name="VlcUpgradeButton" Content="{DynamicResource VlcUpgrade}" Visibility="Collapsed" HorizontalAlignment="Left" Margin="0,6,0,0" />
                   <TextBlock x:Name="VlcDetail" Style="{StaticResource Caption}" FontSize="12" Margin="0,5,0,0" />
                 </StackPanel>
               </Border>

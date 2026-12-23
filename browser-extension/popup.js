@@ -29,15 +29,47 @@
     link.rel = 'noopener noreferrer';
   }
 
-  function renderStatus(availability) {
+  const guide = document.getElementById('guide');
+  for (const [id, key] of Object.entries({
+    'guide-title': 'guideTitle', 'guide-one': 'guideOne',
+    'guide-two': 'guideTwo', 'guide-three': 'guideThree'
+  })) document.getElementById(id).textContent = t(key);
+
+  function row(id, value, state = '') {
+    const field = document.getElementById(id);
+    field.textContent = value;
+    field.className = state;
+  }
+
+  function renderStatus(availability, info = {}) {
+    const connected = availability === 'ready';
+    const details = connected && typeof info.jellyfinConnected === 'boolean' && typeof info.vlcReady === 'boolean';
+    const server = details && info.jellyfinConnected;
+    const player = details && info.vlcReady;
+    const needsConnection = info.configured === false || info.reconnect;
+    const unknown = t('popupNotChecked');
+    row('bridge-check', connected ? info.bridgeVersion || t('popupOK') :
+      t(availability === 'missing' ? 'popupNotFound' : 'popupCheck'), connected ? 'good' : 'warn');
+    row('server-check', !details ? unknown : server ? t('popupOK') :
+      t(needsConnection ? 'popupConnect' : 'popupOffline'), !details ? '' : server ? 'good' : 'warn');
+    row('player-check', !details ? unknown : t(player ? 'popupOK' : 'popupNotFound'),
+      !details ? '' : player ? 'good' : 'warn');
+    if (details && (!server || !player)) availability = 'attention';
+    guide.open = availability !== 'ready';
     status.className = `status status--${availability}`;
     retry.disabled = false;
-    retry.hidden = availability === 'ready';
+    retry.hidden = false;
+    retry.textContent = t(connected ? 'popupRetest' : 'retry');
     download.hidden = availability !== 'missing';
 
     if (availability === 'ready') {
       title.textContent = t('popupReadyTitle');
       detail.textContent = t('popupReadyDetail');
+      if (details) title.textContent = t('popupAllReady');
+      else detail.textContent += ' ' + t('popupOlder');
+    } else if (availability === 'attention') {
+      title.textContent = t('popupCheck');
+      detail.textContent = t(!server ? (needsConnection ? 'popupQuickConnect' : 'popupServerHelp') : 'popupPlayerHelp');
     } else if (availability === 'missing') {
       title.textContent = t('popupMissingTitle');
       detail.textContent = t('popupMissingDetail');
@@ -51,11 +83,12 @@
     retry.disabled = true;
     download.hidden = true;
     status.className = 'status status--checking';
+    for (const id of ['bridge-check', 'server-check', 'player-check']) row(id, t('checking'));
     title.textContent = t('popupCheckingTitle');
     detail.textContent = t('popupCheckingDetail');
     try {
-      chrome.runtime.sendMessage({ type: 'status' }, result => {
-        renderStatus(chrome.runtime.lastError ? 'unavailable' : bridge.availabilityFromResult(result));
+      chrome.runtime.sendMessage({ type: 'popup-health' }, result => {
+        renderStatus(chrome.runtime.lastError ? 'unavailable' : bridge.availabilityFromResult(result), result?.response);
       });
     } catch {
       renderStatus('unavailable');
