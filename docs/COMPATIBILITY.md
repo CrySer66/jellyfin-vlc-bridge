@@ -30,10 +30,7 @@ Cette liste ne remplace pas les essais du Bridge rapportés ci-dessous.
 - après une mise à jour de l’extension, rechargez les onglets Jellyfin déjà ouverts ;
 - seule la dernière version publiée du Bridge reçoit les correctifs.
 
-Le Bridge **1.21.0 utilise un moteur de lecture reposant sur**
-**.NET 10 LTS**, inclus dans l’application. Cette migration ne nécessite pas
-d’installer .NET séparément et conserve l’extension 1.9.0. La disponibilité
-publique se vérifie sur GitHub Releases ; un paquet local ne vaut pas publication.
+Le Bridge 1.22.0 inclut .NET 10.0.16. L’extension 1.10.0 ajoute les états de Jellyfin et de VLC avec ce Bridge. Sur un Bridge antérieur, elle indique uniquement si l’application répond. Les recommandations de mise à jour utilisent les références Jellyfin 12.4 et VLC 3.0.24. Elles ne bloquent pas les versions antérieures.
 
 ## Jellyfin 10.x et 12
 
@@ -113,10 +110,7 @@ with extension **1.9.0**, published on the Chrome Web Store on September 26, 202
 extension can still request standard playback but does not provide media-version
 selection. Reload existing Jellyfin tabs after an extension update.
 
-Bridge **1.21.0 uses a playback engine based on .NET 10 LTS**,
-included in the application. No separate .NET installation is needed, and the
-extension remains at 1.9.0. Check GitHub Releases for public availability;
-a local package does not constitute publication.
+Bridge 1.22.0 includes .NET 10.0.16. Extension 1.10.0 shows Jellyfin and VLC status with this Bridge. With older versions, it only confirms whether the app responds. The recommended baselines are Jellyfin 12.4 and VLC 3.0.24. Earlier versions are not blocked.
 
 ## Jellyfin 10.x and 12
 

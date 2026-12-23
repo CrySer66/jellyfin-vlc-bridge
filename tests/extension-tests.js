@@ -76,6 +76,13 @@ assert.equal(bridge.preferredStartMode(remembered, false, 'resume'), 'restart');
 const localesRoot = path.join(__dirname, '..', 'browser-extension', '_locales');
 const english = JSON.parse(fs.readFileSync(path.join(localesRoot, 'en', 'messages.json'), 'utf8'));
 const french = JSON.parse(fs.readFileSync(path.join(localesRoot, 'fr', 'messages.json'), 'utf8'));
+const spanish = JSON.parse(fs.readFileSync(path.join(localesRoot, 'es', 'messages.json'), 'utf8'));
+assert.deepEqual(Object.keys(spanish).sort(), Object.keys(english).sort());
+for (const [key, translation] of Object.entries(spanish)) {
+  assert.deepEqual(translation.placeholders, english[key].placeholders, key);
+  for (const name of Object.keys(translation.placeholders || {}))
+    assert.ok(translation.message.includes('$' + name.toUpperCase() + '$'), key);
+}
 assert.deepEqual(Object.keys(french).sort(), Object.keys(english).sort());
 assert.equal(english.playWithVlc.message, 'Play with VLC');
 assert.equal(french.playWithVlc.message, 'Lire avec VLC');
@@ -118,6 +125,7 @@ const timers = new Map();
 const nativePayloads = [];
 const runtime = {
   getManifest: () => manifest,
+  getURL: name => 'chrome-extension://test/' + name,
   onInstalled: { addListener() {} },
   onStartup: { addListener() {} },
   onMessage: { addListener(listener) { onMessage = listener; } },
@@ -152,6 +160,12 @@ function relay(message) {
   return result;
 }
 assert.equal(relay({ type: 'status' }).response.bridgeVersion, '1.18.1');
+assert.equal(nativePayloads.at(-1).includeHealth, undefined);
+assert.equal(onMessage({type:'popup-health'}, {url:'https://test.invalid/web/'}, () => {}), false);
+let healthReply;
+assert.equal(onMessage({type:'popup-health'}, {url:runtime.getURL('popup.html')}, r => { healthReply = r; }), true);
+assert.equal(nativePayloads.at(-1).includeHealth, true);
+assert.equal(healthReply.response.bridgeVersion, '1.18.1');
 assert.equal(timers.size, 0, 'Successful pings clear their timeout');
 transportError = { message: 'Specified native messaging host not found.' };
 assert.equal(relay({ type: 'status' }).errorCode, 'native_missing');
@@ -199,7 +213,8 @@ assert.equal(nativePayloads.at(-1).extensionVersion, manifest.version);
 // Run the popup itself: a broken connection should offer Retry, not an
 // installation prompt; recovery must show a concrete Jellyfin playback step.
 const popupElements = new Map();
-for (const id of ['status', 'status-title', 'status-detail', 'version', 'retry', 'download', 'github', 'support']) {
+for (const id of ['status', 'status-title', 'status-detail', 'version', 'retry', 'download', 'github', 'support',
+  'guide','guide-one','guide-two','guide-three','guide-title','bridge-check','server-check','player-check']) {
   popupElements.set(id, { hidden: false, listeners: {}, addEventListener(type, listener) { this.listeners[type] = listener; } });
 }
 let popupResponse = { ok: false, errorCode: 'native_transport' };
@@ -207,7 +222,7 @@ let popupThrows = false;
 const popupRuntime = {
   getManifest: () => manifest,
   sendMessage(message, callback) {
-    assert.equal(message.type, 'status');
+    assert.equal(message.type, 'popup-health');
     if (popupThrows) throw new Error('Disconnected extension');
     callback(popupResponse);
   }
@@ -235,7 +250,19 @@ popupElements.get('retry').listeners.click();
 assert.equal(popupElements.get('status-title').textContent, 'Application connected');
 assert.match(popupElements.get('status-detail').textContent, /Open a movie or episode/);
 assert.equal(popupElements.get('download').hidden, true);
-assert.equal(popupElements.get('retry').hidden, true);
+assert.equal(popupElements.get('retry').hidden, false);
+assert.equal(popupElements.get('server-check').textContent, 'Not checked');
+popupResponse = { ok:true, response:{bridgeVersion:'1.22.0',jellyfinConnected:true,vlcReady:false} };
+popupElements.get('retry').listeners.click();
+assert.match(popupElements.get('status-detail').textContent, /vlc.exe/);
+assert.equal(popupElements.get('server-check').textContent, 'Ready');
+popupResponse.response = {configured:false, jellyfinConnected:false,vlcReady:true};
+popupElements.get('retry').listeners.click();
+assert.match(popupElements.get('status-detail').textContent, /Quick Connect/);
+popupResponse.response = {jellyfinConnected:true,vlcReady:true};
+popupElements.get('retry').listeners.click();
+assert.equal(popupElements.get('status-title').textContent, 'Ready to play');
+assert.equal(popupElements.get('guide').open,false);
 popupThrows = true;
 popupElements.get('retry').listeners.click();
 assert.equal(popupElements.get('status').className, 'status status--unavailable');
@@ -281,4 +308,4 @@ statusCallbacks[2]({ ok: false, errorCode: 'native_transport' });
 assert.equal(pageButton.dataset.state, 'unavailable');
 assert.equal(pageLabel.textContent, 'Check the connection');
 
-console.log('OK  Extension Chrome bilingue avec choix de version du média');
+console.log('OK  Extension Chrome trilingue avec choix de version du média');

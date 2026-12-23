@@ -1,0 +1,16 @@
+name: Correctifs .NET
+on:
+  schedule:
+    - cron: '17 8 * * 3'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  maintenance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Comparer le SDK et le moteur embarqué aux correctifs Microsoft
+        shell: pwsh
+        run: ./tools/Test-DotNetUpdates.ps1

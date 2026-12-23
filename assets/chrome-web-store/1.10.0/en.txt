@@ -1,0 +1,18 @@
+Watch Jellyfin movies, episodes and collections in VLC from Chrome. Resume where you left off or queue several episodes in one playlist.
+
+Get started
+1. Install VLC and the Jellyfin VLC Bridge app on Windows 10 or 11 x64.
+2. Link your server in the app using Quick Connect.
+3. Reload Jellyfin in Chrome. Open a movie or episode, select “Play with VLC”, then “Launch in VLC”.
+
+This extension requires the free Windows app. Download it here
+https://github.com/CrySer66/jellyfin-vlc-bridge/releases/latest
+
+With Bridge 1.22.0 or later, click the extension icon to check the app, Jellyfin connection and VLC separately. A short guide helps you with the next step.
+
+Choose a file version, queue episodes and remember playback preferences. When sync is enabled, the Bridge saves your progress on your Jellyfin server.
+
+Extension available in English, French and Spanish. Windows app available in English and French. No extra account, ads or telemetry.
+
+https://cryser66.github.io/jellyfin-vlc-bridge-privacy/
+Independent project, unaffiliated with Jellyfin, VideoLAN or Google.

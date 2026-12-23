@@ -41,6 +41,12 @@ L'extension est disponible publiquement sur le Chrome Web Store et recevra autom
 
 Cliquez sur son icône dans la barre d'outils Chrome pour vérifier la liaison avec l'application Windows. Le statut **Application connectée** confirme cette liaison ; le centre de contrôle vérifie séparément Jellyfin et VLC. Si l'application est introuvable, utilisez le téléchargement proposé. En cas de problème temporaire de liaison, cliquez sur **Réessayer**.
 
+## Tester la connexion
+
+Ouvrez l’extension dans Chrome puis cliquez sur **Tester la connexion** dans le centre de contrôle. Le test vérifie l’accès au compte Jellyfin, la présence de VLC et la liaison avec Chrome sans lancer de vidéo. **En veille** signifie que l’extension a déjà répondu mais que son dernier contact remonte à plus de 50 secondes. Ouvrez à nouveau l’extension pour confirmer la liaison.
+
+Avec le Bridge 1.22.0 et l’extension 1.10.0, les trois états sont aussi visibles dans Chrome. Les versions antérieures de l’extension continuent à fonctionner. Les recommandations de mise à jour du serveur et de VLC utilisent les versions de référence fournies avec le Bridge. Sauvegardez le serveur avant sa mise à jour.
+
 ## Première lecture
 
 1. Rechargez la page Jellyfin.

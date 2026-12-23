@@ -303,10 +303,10 @@
       status.textContent = data.totalCount
         ? data.totalCount > 1 ? t('itemsReady', String(data.totalCount)) : t('itemReady')
         : t('noPlayableMedia');
-      startSection.hidden = !data.totalCount;
+      startSection.hidden = !data.totalCount || !data.hasResume;
       scopeSection.hidden = choices.length < 2;
-      preview.hidden = !data.totalCount;
-      remember.hidden = !data.totalCount || !preferencesSupported;
+      preview.hidden = !data.totalCount || (data.totalCount === 1 && choices.length === 1);
+      remember.hidden = !data.totalCount || !preferencesSupported || (!data.hasResume && choices.length < 2);
       if (!rememberInitialized) {
         rememberInput.checked = preferences.rememberChoices;
         rememberInitialized = true;
@@ -426,10 +426,10 @@
         return;
       }
       const startMode = dialog.overlay.querySelector('input[name="jvb-start"]:checked')?.value || 'resume';
-      if (preferencesSupported) {
+      if (preferencesSupported && !remember.hidden) {
         savePlaybackPreferences({
           rememberChoices: rememberInput.checked,
-          startMode,
+          startMode: startSection.hidden ? (preferences.startMode || 'resume') : startMode,
           itemType: selectedItemType,
           scope: selectedScope
         });
@@ -614,7 +614,7 @@
   window.addEventListener('hashchange', scheduleMount);
   window.addEventListener('popstate', scheduleMount);
   window.addEventListener('focus', () => checkBridgeAvailability(true));
-  window.setInterval(checkBridgeAvailability, 15000);
+  window.setInterval(() => { if (!document.hidden) checkBridgeAvailability(); }, 15000);
   checkBridgeAvailability(true);
   scheduleMount();
 })();

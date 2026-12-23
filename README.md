@@ -37,7 +37,7 @@ L’application et l’extension sont toutes les deux nécessaires. L’installa
 - Enchaînez les épisodes d’une saison ou les films d’une collection.
 - Choisissez la version du média, par exemple 1080p ou 4K, lorsqu’elle existe.
 
-L’application et l’extension sont disponibles en français et en anglais. Les pistes audio et les sous-titres se choisissent dans VLC.
+Le centre de contrôle Windows fonctionne en français et en anglais. L’extension ajoute l’espagnol à partir de la version 1.10.0. Les pistes audio et les sous-titres se choisissent dans VLC.
 
 ## Besoin d’aide ?
 

@@ -50,6 +50,12 @@ Jellyfin and VLC separately.
 If the application cannot be found, use the download offered. For a temporary
 connection problem, select **Retry**.
 
+## Test the connection
+
+Open the extension in Chrome, then select **Test connection** in the Control Center. This checks account access, VLC detection and recent contact with Chrome without starting playback. **On standby** means that the extension has responded before but its last contact was over 50 seconds ago. Open it again to confirm the connection.
+
+With Bridge 1.22.0 and extension 1.10.0, Chrome also displays all three results. Older extensions continue to work. Jellyfin and VLC update recommendations use reference versions shipped with the Bridge. Back up the server before updating it.
+
 ## First playback
 
 1. Reload the Jellyfin page.

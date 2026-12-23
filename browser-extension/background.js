@@ -50,6 +50,12 @@ chrome.runtime.onInstalled.addListener(() => sendHeartbeat());
 chrome.runtime.onStartup.addListener(() => sendHeartbeat());
 
 chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
+  if (message?.type === 'popup-health') {
+    // Older hosts ignore includeHealth and return a regular pong.
+    if (_sender.url !== chrome.runtime.getURL('popup.html')) return false;
+    sendNative({ type: 'ping', includeHealth: true }, sendResponse);
+    return true;
+  }
   if (message?.type === 'heartbeat' || message?.type === 'status') {
     sendHeartbeat(sendResponse);
     return true;

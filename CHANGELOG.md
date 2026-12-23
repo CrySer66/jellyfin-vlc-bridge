@@ -1,5 +1,19 @@
 # Historique des versions
 
+## 1.22.0 — 2026-12-23
+
+- Le Bridge intègre les correctifs de sécurité de .NET 10.0.16. Installez le nouveau Setup pour en bénéficier. La connexion et les réglages sont conservés.
+- L’accueil guide la première lecture et propose un test de connexion. Il distingue une extension au repos d’une liaison Windows à réparer.
+- Le diagnostic indique les versions de Jellyfin et de VLC et signale les versions anciennes. Une notification discrète indique les nouvelles versions du Bridge.
+- Le projet utilise le SDK 10.0.405 et vérifie chaque semaine les correctifs .NET disponibles.
+
+L’extension 1.9.0 reste compatible. La version 1.10.0 est distribuée séparément via le Chrome Web Store après validation par Google.
+
+## Extension Chrome 1.10.0 — 2026-12-23
+
+- Préparation pour le Chrome Web Store. Le panneau affiche séparément les états du Bridge, de Jellyfin et de VLC avec le Bridge 1.22.0. Les anciens Bridge gardent leur contrôle de liaison.
+- Guide de première lecture, choix de lecture simplifiés et traduction espagnole. Aucune nouvelle permission.
+
 ## 1.21.0 — 2026-11-14
 
 - migre le moteur du Bridge vers .NET 10 LTS et embarque le runtime 10.0.15 ; aucun runtime à installer séparément pour l’utilisateur ;

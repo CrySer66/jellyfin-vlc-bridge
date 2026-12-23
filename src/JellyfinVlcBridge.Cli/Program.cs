@@ -906,6 +906,19 @@ static async Task<int> HandleNativeMessageAsync(string[] args, Func<Task> onStar
 
     if (messageType == "ping")
     {
+        // Periodic tab heartbeats stay local. Only the extension popup requests these flags.
+        if (document.RootElement.TryGetProperty("includeHealth", out var flag) &&
+            flag.ValueKind == System.Text.Json.JsonValueKind.True)
+        {
+            var health = await BridgeDiagnostics.CheckAsync();
+            await WriteNativeResponseAsync(new {
+                accepted = true, type = "pong", bridgeVersion = BridgeVersion.Current,
+                jellyfinConnected = health.JellyfinConnected, vlcReady = health.VlcReady,
+                configured = health.Configured, reconnect = health.Findings.Any(f =>
+                    f.Code is "jellyfin.authentication-required" or "jellyfin.connection-missing")
+            });
+            return 0;
+        }
         await WriteNativeResponseAsync(new { accepted = true, type = "pong", bridgeVersion = BridgeVersion.Current });
         return 0;
     }

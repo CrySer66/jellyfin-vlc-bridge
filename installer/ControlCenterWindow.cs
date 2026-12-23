@@ -33,7 +33,7 @@ internal sealed class ControlCenterWindow : IDisposable
     private readonly string version = Assembly.GetExecutingAssembly().GetName().Version.ToString(3);
     private static readonly Brush Green = Brush("#16856D"), Orange = Brush("#A65F13"), Red = Brush("#BC3D53");
     private static readonly string[] ActionNames = {
-        "RefreshButton", "SaveButton", "ChangeServerButton", "RepairButton", "SupportButton",
+        "GetExtensionButton", "VlcUpgradeButton", "RefreshButton", "SaveButton", "ChangeServerButton", "RepairButton", "SupportButton",
         "UpdateButton", "CopyButton", "OpenJellyfinButton", "ExtensionButton", "HelpButton"
     };
 
@@ -125,7 +125,14 @@ internal sealed class ControlCenterWindow : IDisposable
         Click("SettingsNav", delegate { Navigate("Settings"); });
         Click("DiagnosticsNav", delegate { Navigate("Diagnostics"); });
         Click("GoSettingsButton", delegate { Navigate("Settings"); });
-        AsyncClick("RefreshButton", Refresh);
+        AsyncClick("GetExtensionButton", delegate { return Command("open-extension"); });
+        Click("VlcUpgradeButton", delegate { if (!preview) Open("https://www.videolan.org/vlc/"); });
+        AsyncClick("RefreshButton", async delegate {
+            await Refresh();
+            if (suggestedAction == "open")
+                Text("Footer", T(DesktopBridge.Flag(health, "extensionActive") ? "TestPassed" : "WaitingChrome") +
+                    (dirty ? " · " + T("DesktopUnsaved") : ""));
+        });
         AsyncClick("OpenJellyfinButton", NextStep);
         AsyncClick("RepairButton", async delegate {
             if (preview) { await PreviewAction(); return; }
@@ -301,6 +308,32 @@ internal sealed class ControlCenterWindow : IDisposable
         SetCard("Browser", registered && active, T("ExtensionActive"), T(registered ? "ExtensionUnconfirmed" : "RepairRequired"),
             registered && active ? T("ExtensionContact", DesktopBridge.Text(health, "extensionVersion")) :
             FindingDetail("browser", T(registered ? "ExtensionOpenHint" : "BrowserConnectionMissing")));
+        bool idle = DesktopBridge.Flag(health, "extensionIdle");
+        if (idle) {
+            SetCard("Browser", false, "", T("IdleStatus"), T("IdleDetail"));
+            Get<TextBlock>("BrowserState").Foreground = Brush("#466681");
+            Get<System.Windows.Shapes.Ellipse>("BrowserDot").Fill = Brush("#7698AF");
+            if (ready) {
+                Text("Summary", T("IdleSummary"));
+                Text("SummaryDetail", T("GuideKnown"));
+                Get<System.Windows.Shapes.Ellipse>("SummaryDot").Fill = Brush("#7698AF");
+            }
+        }
+        bool serverOk = DesktopBridge.Flag(health, "jellyfinConnected");
+        bool playerOk = DesktopBridge.Flag(health, "vlcReady");
+        Get<FrameworkElement>("Guide").Visibility = ready ? Visibility.Collapsed : Visibility.Visible;
+        Get<ProgressBar>("GuideProgress").Value = (serverOk ? 1 : 0) + (playerOk ? 1 : 0) + (registered && active ? 1 : 0);
+        Get<Button>("GetExtensionButton").Visibility = registered && !active && !idle ? Visibility.Visible : Visibility.Collapsed;
+        string serverVersion = DesktopBridge.Text(health, "jellyfinVersion");
+        string playerVersion = DesktopBridge.Text(health, "vlcVersion");
+        bool oldServer = DesktopBridge.Flag(health, "jellyfinUpdateRecommended");
+        bool oldPlayer = DesktopBridge.Flag(health, "vlcUpdateRecommended");
+        if (serverOk && !String.IsNullOrEmpty(serverVersion))
+            Text("JellyfinDetail", oldServer ? T("CheckVersion", serverVersion) : serverVersion);
+        if (playerOk && !String.IsNullOrEmpty(playerVersion))
+            Text("VlcDetail", oldPlayer ? T("CheckVersion", playerVersion) : playerVersion);
+        Get<FrameworkElement>("JellyfinUpgradeHint").Visibility = oldServer ? Visibility.Visible : Visibility.Collapsed;
+        Get<Button>("VlcUpgradeButton").Visibility = oldPlayer ? Visibility.Visible : Visibility.Collapsed;
         string server = DesktopBridge.Text(health, "serverUrl");
         Text("ServerValue", string.IsNullOrWhiteSpace(server) ? T("NotConfigured") : server);
         Get<TextBlock>("ServerValue").ToolTip = server;
@@ -377,6 +410,8 @@ internal sealed class ControlCenterWindow : IDisposable
         Text("Footer", T("SettingsSaved"));
     }
 
+    private string notifiedVersion;
+    private readonly DispatcherTimer updateTimer = new DispatcherTimer { Interval = TimeSpan.FromHours(24) };
     private async Task CheckUpdate()
     {
         if (preview) return;
@@ -385,6 +420,12 @@ internal sealed class ControlCenterWindow : IDisposable
         {
             var result = await bridge.RunJson(new[] { "check-update", "--json" }, 35);
             updateAvailable = DesktopBridge.Flag(result, "updateAvailable");
+            string latest = DesktopBridge.Text(result, "latestVersion");
+            if (updateAvailable && tray != null && latest != notifiedVersion && !disposed)
+            {
+                notifiedVersion = latest;
+                tray.ShowBalloonTip(4500, "Jellyfin VLC Bridge", T("NewVersion", latest), Forms.ToolTipIcon.Info);
+            }
             Text("UpdateStatus", updateAvailable ? T("NewVersion", DesktopBridge.Text(result, "latestVersion")) : T("UpToDate"));
             Get<Button>("UpdateButton").Content = updateAvailable ? T("InstallVersion", DesktopBridge.Text(result, "latestVersion")) : T("CheckNow");
         }
@@ -505,6 +546,9 @@ internal sealed class ControlCenterWindow : IDisposable
                 Icon = System.Drawing.Icon.ExtractAssociatedIcon(Assembly.GetExecutingAssembly().Location),
                 ContextMenuStrip = trayMenu, Visible = true
             };
+            tray.BalloonTipClicked += delegate { Show(); Navigate("Diagnostics"); };
+            updateTimer.Tick += async delegate { await Guard(CheckUpdate); };
+            updateTimer.Start();
             tray.DoubleClick += delegate { Show(); };
         }
         if (!startInTray || preview) Show();
@@ -543,9 +587,9 @@ internal sealed class ControlCenterWindow : IDisposable
     {
         return new Dictionary<string, object> {
             { "version", version }, { "ready", true }, { "configured", true }, { "secretReady", true }, { "jellyfinConnected", true },
-            { "jellyfinMessage", T("FindingJellyfinReady") }, { "vlcReady", true }, { "vlcVersion", "3.0.23" },
+            { "jellyfinMessage", T("FindingJellyfinReady") }, { "vlcReady", true }, { "vlcVersion", "3.0.24" },
             { "protocolReady", true }, { "nativeMessagingReady", true }, { "extensionActive", true },
-            { "extensionVersion", "1.8.1" }, { "serverUrl", "http://jellyfin.local:8096" }, { "playbackMode", "http" }
+            { "extensionVersion", "1.10.0" }, { "jellyfinVersion", "12.4.0" }, { "serverUrl", "http://jellyfin.local:8096" }, { "playbackMode", "http" }
         };
     }
     private void LoadPreviewSettings()
@@ -627,6 +671,7 @@ internal sealed class ControlCenterWindow : IDisposable
     }
     public void Dispose()
     {
+        updateTimer.Stop();
         disposed = true;
         bridge.Dispose();
         if (tray != null) { tray.Visible = false; var icon = tray.Icon; tray.Dispose(); if (icon != null) icon.Dispose(); }
