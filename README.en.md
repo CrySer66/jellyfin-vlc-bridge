@@ -27,6 +27,8 @@ Jellyfin VLC Bridge adds a **Play with VLC** button to your browser. Choose a mo
   <img src="site/public/assets/bridge-en.png" width="820" alt="Jellyfin VLC Bridge Control Center for Windows">
 </p>
 
+[View screenshots of Chrome extension 1.11.0](assets/chrome-web-store/1.11.0/)
+
 ## Get started
 
 1. **Install the Windows application.** On the download page above, open the file ending in **`-Setup.exe`** and follow the setup wizard.
