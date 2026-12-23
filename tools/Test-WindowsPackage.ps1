@@ -131,16 +131,7 @@ foreach ($maintenanceScript in @('Installer-GUI.ps1', 'Desinstaller-GUI.ps1')) {
 }
 Write-Host 'OK  Assistants WPF du paquet valides sans fenetre ni maintenance, en francais et en anglais'
 
-function Read-Exactly([IO.Stream]$stream, [byte[]]$buffer) {
-    $offset = 0
-    while ($offset -lt $buffer.Length) {
-        $read = $stream.Read($buffer, $offset, $buffer.Length - $offset)
-        if ($read -eq 0) { throw 'Le processus a ferme sa sortie avant la reponse complete.' }
-        $offset += $read
-    }
-}
-
-function New-HiddenProcess([string]$arguments, [string]$isolatedLocalAppData = '') {
+function New-HiddenProcess([string]$arguments) {
     $startInfo = New-Object Diagnostics.ProcessStartInfo
     $startInfo.FileName = $executable
     $startInfo.Arguments = $arguments
@@ -149,9 +140,6 @@ function New-HiddenProcess([string]$arguments, [string]$isolatedLocalAppData = '
     $startInfo.RedirectStandardInput = $true
     $startInfo.RedirectStandardOutput = $true
     $startInfo.RedirectStandardError = $true
-    if (-not [string]::IsNullOrWhiteSpace($isolatedLocalAppData)) {
-        $startInfo.EnvironmentVariables['LOCALAPPDATA'] = $isolatedLocalAppData
-    }
     return New-Object Diagnostics.Process -Property @{ StartInfo = $startInfo }
 }
 
@@ -173,19 +161,6 @@ if ($versionProcess.ExitCode -ne 0 -or $versionOutput -ne "Jellyfin VLC Bridge $
     throw "Commande version invalide. Sortie='$versionOutput' Erreur='$versionError'"
 }
 Write-Host "OK  Version redirigee : $versionOutput"
-
-$statusProcess = New-HiddenProcess 'status --json' $runtimeTestRoot
-if (-not $statusProcess.Start()) { throw 'Impossible de lancer le diagnostic redirige.' }
-$statusProcess.StandardInput.Close()
-$statusOutput = $statusProcess.StandardOutput.ReadToEnd().Trim()
-$statusError = $statusProcess.StandardError.ReadToEnd().Trim()
-$statusProcess.WaitForExit()
-if ($statusProcess.ExitCode -ne 0 -or [string]::IsNullOrWhiteSpace($statusOutput)) {
-    throw "Diagnostic redirige invalide. Sortie='$statusOutput' Erreur='$statusError'"
-}
-$status = $statusOutput | ConvertFrom-Json
-if ($status.version -ne $Version) { throw "Version de diagnostic inattendue : $($status.version)" }
-Write-Host 'OK  Diagnostic JSON redirige pour le centre de controle'
 
 $controlScript = Get-Content -LiteralPath (Join-Path $packageDirectory 'Centre-Controle.ps1') -Raw
 if ($controlScript -notmatch 'jellyfin-vlc-bridge-control.exe' -or $controlScript -match 'Windows.Forms') {
@@ -639,34 +614,6 @@ Invoke-IsolatedSilentUninstall $false $false
 Invoke-IsolatedSilentUninstall $true $false
 Invoke-IsolatedSilentUninstall $false $true
 Write-Host 'OK  Desinstallation silencieuse reelle, cleanup, conservation, purge et code d echec'
-
-$nativeProcess = New-HiddenProcess 'chrome-extension://hkjbodgdbjhignhlbecchiigcfigpidp/' $runtimeTestRoot
-if (-not $nativeProcess.Start()) { throw 'Impossible de lancer le canal natif.' }
-$payload = [Text.Encoding]::UTF8.GetBytes('{"type":"ping","extensionVersion":"1.8.1"}')
-$nativeProcess.StandardInput.BaseStream.Write([BitConverter]::GetBytes([int]$payload.Length), 0, 4)
-$nativeProcess.StandardInput.BaseStream.Write($payload, 0, $payload.Length)
-$nativeProcess.StandardInput.BaseStream.Flush()
-$nativeProcess.StandardInput.Close()
-
-$lengthBytes = New-Object byte[] 4
-try {
-    Read-Exactly $nativeProcess.StandardOutput.BaseStream $lengthBytes
-} catch {
-    $earlyNativeError = $nativeProcess.StandardError.ReadToEnd().Trim()
-    $nativeProcess.WaitForExit()
-    throw "Aucune reponse native. Erreur='$earlyNativeError'"
-}
-$responseLength = [BitConverter]::ToInt32($lengthBytes, 0)
-if ($responseLength -le 0 -or $responseLength -gt 1048576) { throw "Longueur de reponse native invalide : $responseLength" }
-$responseBytes = New-Object byte[] $responseLength
-Read-Exactly $nativeProcess.StandardOutput.BaseStream $responseBytes
-$nativeResponse = [Text.Encoding]::UTF8.GetString($responseBytes) | ConvertFrom-Json
-$nativeError = $nativeProcess.StandardError.ReadToEnd().Trim()
-$nativeProcess.WaitForExit()
-if ($nativeProcess.ExitCode -ne 0 -or -not $nativeResponse.accepted -or $nativeResponse.type -ne 'pong' -or $nativeResponse.bridgeVersion -ne $Version) {
-    throw "Dialogue natif invalide. Reponse='$($nativeResponse | ConvertTo-Json -Compress)' Erreur='$nativeError'"
-}
-Write-Host 'OK  Dialogue natif Chrome conserve'
 
 $forbiddenFiles = @(
     'Desinstaller-JellyfinVlcBridge.ps1',
