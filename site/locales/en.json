@@ -1,0 +1,121 @@
+{
+  "lang": "English",
+  "title": "Jellyfin VLC Bridge — Play your Jellyfin movies in VLC",
+  "skip": "Skip to content",
+  "language": "Choose language",
+  "nav": "Main navigation",
+  "menu": "Menu",
+  "features": "Features",
+  "install": "Installation",
+  "faq": "FAQ",
+  "support": "Troubleshooting",
+  "version": "Version",
+  "headline": "Your <span>Jellyfin</span> movies,<br>in <em>VLC</em>.",
+  "description": "Play movies and shows from Jellyfin Web in VLC. Keep your progress and watched episodes in Jellyfin.",
+  "download": "Download for Windows",
+  "chrome": "Add to Chrome",
+  "requirements": "Windows 10 and 11 (64-bit)",
+  "free": "Free and open source",
+  "demo": "Try the demo",
+  "benefits": [
+    [
+      "Resume playback",
+      "Pick up where you left off or start again from the beginning."
+    ],
+    [
+      "Play back to back",
+      "Queue episodes from a season or movies from a collection."
+    ],
+    [
+      "Choose your version",
+      "More than one file? Pick 1080p, 4K or another available version."
+    ]
+  ],
+  "stepsTitle": "Ready in three steps.",
+  "before": "Install the app and the Chrome extension on the same Windows x64 PC. You’ll also need {vlc} and access to a Jellyfin server with Quick Connect enabled.",
+  "steps": [
+    [
+      "Install the Windows app",
+      "{setup}, then run the file ending in <strong>Setup.exe</strong>. You don’t need administrator rights to install the Bridge."
+    ],
+    [
+      "Connect your server",
+      "Enter your server address in the installer. In Jellyfin, open <strong>Settings → Quick Connect</strong> and approve the code shown by the Bridge."
+    ],
+    [
+      "Add the Chrome extension",
+      "{store}, then reload Jellyfin. Open a movie or episode, select <strong>Play with VLC</strong> and confirm with <strong>Launch in VLC</strong>."
+    ]
+  ],
+  "setup": "Download the installer",
+  "store": "Install the extension",
+  "capture": "Windows Control Center",
+  "alt": "Preview of the Bridge with Jellyfin connected, VLC detected and the extension active.",
+  "enlarge": "Enlarge screenshot",
+  "guide": "Full guide",
+  "verify": "Verify the download",
+  "updates": "Release notes",
+  "help": "Frequently asked questions",
+  "moreHelp": "Still need help?",
+  "issue": "Report a problem",
+  "questions": [
+    [
+      "Do I need both the app and the extension?",
+      "Yes. The extension adds a <strong>Play with VLC</strong> button in Chrome. The Windows app receives your selection and opens VLC on this PC. Your Jellyfin server can run on a different device."
+    ],
+    [
+      "Will Jellyfin save my progress?",
+      "Yes, if sync is enabled in the Bridge playback settings. Your playback position and watched episodes are saved on your own Jellyfin server."
+    ],
+    [
+      "Where do I select audio and subtitles?",
+      "While playing a video, open VLC’s <strong>Audio</strong> and <strong>Subtitle</strong> menus. You can choose the file version in the Bridge when more than one is available."
+    ],
+    [
+      "How do I update the Bridge?",
+      "Install the latest Windows release over your current version. Your connection and settings are preserved. Chrome updates the extension separately through the Chrome Web Store."
+    ],
+    [
+      "Does the project collect my data?",
+      "The Bridge is free, with no ads or telemetry. It communicates with your Jellyfin server and checks GitHub for updates. {privacy}."
+    ]
+  ],
+  "problems": [
+    [
+      "The Play with VLC button is missing",
+      "Check that the extension is enabled in <code>chrome://extensions</code>. Reload Jellyfin with <kbd>Ctrl + Shift + R</kbd> and open the details page for a movie or episode you can play."
+    ],
+    [
+      "I see the button but VLC won’t open",
+      "Confirm with <strong>Launch in VLC</strong>. Open <strong>Jellyfin VLC Bridge</strong> from the Start menu and click <strong>Test connection</strong>. Check that VLC is detected. If the Chrome connection is incomplete, open <strong>Diagnostics → Repair browser</strong> and reload Jellyfin."
+    ],
+    [
+      "Quick Connect isn’t working",
+      "Open your server address in a browser on this PC. Ask the server administrator to enable Quick Connect if necessary. Enter a fresh code in the settings of the correct Jellyfin account."
+    ],
+    [
+      "Windows shows a SmartScreen warning",
+      "The installer is not yet signed for Windows. Verify the source and file checksum with the project guide before running it. If you have doubts, do not run the file. {verify}."
+    ]
+  ],
+  "privacy": "Privacy policy",
+  "source": "Source code",
+  "top": "Back to top",
+  "independent": "Independent project, unaffiliated with Jellyfin, VideoLAN, Google or Microsoft.",
+  "close": "Close",
+  "demoTitle": "Interactive demo",
+  "demoNote": "Local simulation. No app will open.",
+  "demoStep": "Step",
+  "movie": "Science fiction",
+  "play": "Play with VLC",
+  "start": "Starting point",
+  "resume": "Resume at 24 min",
+  "restart": "Play from the beginning",
+  "quality": "Media version",
+  "launch": "Launch in VLC",
+  "result": "VLC takes over",
+  "resultInfo": "On your PC, VLC opens the selected version. Jellyfin saves your playback position when sync is enabled.",
+  "again": "Replay demo",
+  "back": "Back",
+  "finish": "See installation steps"
+}

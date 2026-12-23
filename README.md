@@ -12,7 +12,12 @@
   <a href="https://chromewebstore.google.com/detail/hkjbodgdbjhignhlbecchiigcfigpidp"><strong>2. Ajouter l’extension Chrome</strong></a>
 </p>
 
-<p align="center"><a href="README.en.md">English</a></p>
+<p align="center">
+  <a href="https://cryser66.github.io/jellyfin-vlc-bridge/fr/">Site officiel et démo interactive</a>
+  · <a href="https://cryser66.github.io/jellyfin-vlc-bridge/fr/#help">Dépannage</a>
+  · <a href="README.en.md">English</a>
+  · <a href="https://cryser66.github.io/jellyfin-vlc-bridge/es/">Español</a>
+</p>
 
 Jellyfin VLC Bridge ajoute le bouton **Lire avec VLC** dans votre navigateur. Vous choisissez un film ou une série sur Jellyfin, puis regardez la vidéo dans VLC sur votre PC. Votre progression est enregistrée dans Jellyfin.
 
