@@ -24,7 +24,7 @@ Cette liste ne remplace pas les essais du Bridge rapportés ci-dessous.
 
 ## Combinaisons de versions
 
-- utilisez la [dernière version Windows publiée](https://github.com/CrySer66/jellyfin-vlc-bridge/releases/latest) avec l’extension **1.9.0**, publiée sur le Chrome Web Store le 26 septembre 2026 ;
+- utilisez la [dernière version Windows publiée](https://github.com/CrySer66/jellyfin-vlc-bridge/releases/latest) avec l’extension proposée sur le [Chrome Web Store](https://chromewebstore.google.com/detail/hkjbodgdbjhignhlbecchiigcfigpidp).
 - une extension plus ancienne peut continuer à lancer une lecture standard, sans
   le choix d’une version 1080p ou 4K ;
 - après une mise à jour de l’extension, rechargez les onglets Jellyfin déjà ouverts ;
@@ -53,6 +53,7 @@ versions, sans changer la configuration d’authentification du serveur.
 | Tests de l’extension hors ligne | Couvrent les erreurs de préparation et le lancement simplifié avec un ancien Bridge ; ne remplacent pas une vérification dans Chrome. |
 | Essai réel Jellyfin 12.0.0, Bridge 1.18.1, extension 1.8.0 (10 septembre 2026) | Connexion existante conservée, aperçu complet, lancement depuis Chrome, vidéo décodée dans VLC, flux HTTP 206 et session Jellyfin en Direct Play à 50 secondes avec pause synchronisée. |
 | Jellyfin 10.x ; séries, reprise et versions multiples sur serveur réel | Authentification vérifiée dans les sources et comportements couverts par les tests hors ligne. Pas d’essai réel de ces combinaisons pendant cette validation. |
+| Jellyfin 12.4.0, Bridge 1.23.0, VLC 3.0.24 et extension 1.10.0 | Dans Chrome, le bouton « Lire avec VLC » a affiché les épisodes et la position de reprise. Un essai distinct du relais HTTP a confirmé la lecture dans VLC, avec la synchronisation désactivée pour ce test. |
 | Essai réel isolé Jellyfin 12.4.0, Bridge 1.21.0 sous .NET 10.0.15, VLC 3.0.24 (14 novembre 2026) | Deux lectures d’une vidéo synthétique par la boucle de lecture réelle du Bridge, décodage vidéo confirmé ; progression enregistrée à 9 secondes, reprise à 9 secondes puis progression enregistrée à 21 secondes. |
 
 L’essai du 14 novembre utilise un serveur, un compte et un profil VLC de test
@@ -106,7 +107,7 @@ depends on the edition and its support lifecycle. See the
 That list does not replace the Bridge tests reported below.
 
 Use the [latest published Windows release](https://github.com/CrySer66/jellyfin-vlc-bridge/releases/latest)
-with extension **1.9.0**, published on the Chrome Web Store on September 26, 2026. An older
+with the extension available on the [Chrome Web Store](https://chromewebstore.google.com/detail/hkjbodgdbjhignhlbecchiigcfigpidp). An older
 extension can still request standard playback but does not provide media-version
 selection. Reload existing Jellyfin tabs after an extension update.
 
@@ -132,6 +133,7 @@ the server authentication settings.
 | Offline extension tests | Cover preparation errors and simplified playback with an older Bridge; do not replace a check in Chrome. |
 | Live Jellyfin 12.0.0, Bridge 1.18.1, extension 1.8.0 (10 September 2026) | Existing connection preserved; full preview; launch from Chrome; decoded video in VLC; HTTP 206 stream; Jellyfin Direct Play session at 50 seconds with synchronized pause. |
 | Jellyfin 10.x; series, resume and multiple versions on a real server | Authentication checked in upstream source and behavior covered by offline tests. These combinations were not tested live during this validation. |
+| Jellyfin 12.4.0, Bridge 1.23.0, VLC 3.0.24 and extension 1.10.0 | In Chrome, “Play with VLC” displayed the episode list and resume position. A separate HTTP relay test confirmed playback in VLC with progress sync disabled for that test. |
 | Isolated live Jellyfin 12.4.0, Bridge 1.21.0 on .NET 10.0.15, VLC 3.0.24 (14 November 2026) | Two plays of a synthetic video through the actual Bridge playback loop, with video decoding confirmed; progress saved at 9 seconds, resumed at 9 seconds, then saved at 21 seconds. |
 
 The November 14 test uses an isolated test server, account and VLC profile.

@@ -27,6 +27,8 @@ Jellyfin VLC Bridge ajoute le bouton **Lire avec VLC** dans votre navigateur. Vo
   <img src="site/public/assets/bridge-fr.png" width="820" alt="Vue d’ensemble du centre de contrôle Windows de Jellyfin VLC Bridge">
 </p>
 
+[Voir les captures de l’extension Chrome 1.11.0](assets/chrome-web-store/1.11.0/)
+
 ## Pour commencer
 
 1. **Installez l’application Windows.** Sur la page de téléchargement ci-dessus, ouvrez le fichier qui se termine par **`-Setup.exe`** et suivez l’assistant.

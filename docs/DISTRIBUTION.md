@@ -8,15 +8,15 @@ Jellyfin VLC Bridge reste volontairement une application **Windows 10/11 x64**.
 Des versions Linux ou macOS ne sont pas prévues tant qu'elles ne peuvent pas
 être testées sérieusement.
 
-## Disponibilité vérifiée le 23 décembre 2026
+## Versions et téléchargements
 
 | Canal | État constaté |
 |---|---|
-| [Application Windows sur GitHub](https://github.com/CrySer66/jellyfin-vlc-bridge/releases/latest) | La page « dernière version » indique la version effectivement publiée et ses téléchargements. |
-| [Extension sur le Chrome Web Store](https://chromewebstore.google.com/detail/jellyfin-vlc-bridge/hkjbodgdbjhignhlbecchiigcfigpidp) | Version 1.9.0 publiée ; la fiche indique une mise à jour le 26 septembre 2026. |
-| Versions des sources | Bridge 1.22.0 et extension 1.10.0. |
+| [Application Windows sur GitHub](https://github.com/CrySer66/jellyfin-vlc-bridge/releases/latest) | [Version 1.23.0](https://github.com/CrySer66/jellyfin-vlc-bridge/releases/tag/v1.23.0) publiée avec son installateur, son archive ZIP et ses empreintes SHA-256. |
+| [Extension sur le Chrome Web Store](https://chromewebstore.google.com/detail/hkjbodgdbjhignhlbecchiigcfigpidp) | La version 1.11.0 a été envoyée à Google pour examen. La fiche du Store indique la version disponible. |
+| Versions des sources | Bridge 1.23.0 et extension 1.11.0. |
 
-La publication sur GitHub concerne Windows. La 1.9.0 reste compatible. Le paquet 1.10.0 et les [textes de la fiche](../assets/chrome-web-store/1.10.0/fr.txt) sont destinés à une soumission séparée sur la fiche Chrome existante.
+La publication Windows et la validation de l’extension sont indépendantes. Le Bridge 1.23.0 fonctionne avec l’extension 1.10.0. Consultez les [captures et les descriptions de la 1.11.0](../assets/chrome-web-store/1.11.0/).
 
 ## Étapes prévues
 
@@ -53,15 +53,15 @@ third-party store.
 Jellyfin VLC Bridge intentionally remains a **Windows 10/11 x64** application.
 Linux and macOS builds are not planned while they cannot be tested properly.
 
-## Availability checked on December 23, 2026
+## Versions and downloads
 
 | Channel | Observed status |
 |---|---|
-| [Windows application on GitHub](https://github.com/CrySer66/jellyfin-vlc-bridge/releases/latest) | The latest-release page identifies the published version and its downloads. |
-| [Chrome Web Store extension](https://chromewebstore.google.com/detail/jellyfin-vlc-bridge/hkjbodgdbjhignhlbecchiigcfigpidp) | Version 1.9.0 published; the listing gives September 26, 2026 as its update date. |
-| Source versions | Bridge 1.22.0 and extension 1.10.0. |
+| [Windows app on GitHub](https://github.com/CrySer66/jellyfin-vlc-bridge/releases/latest) | [Version 1.23.0](https://github.com/CrySer66/jellyfin-vlc-bridge/releases/tag/v1.23.0) includes the installer, ZIP archive and SHA-256 checksums. |
+| [Chrome Web Store extension](https://chromewebstore.google.com/detail/hkjbodgdbjhignhlbecchiigcfigpidp) | Version 1.11.0 was submitted to Google for review. The store listing shows which version is available. |
+| Source versions | Bridge 1.23.0 and extension 1.11.0. |
 
-GitHub Releases distributes the Windows app. Version 1.9.0 remains compatible. The 1.10.0 package and [listing copy](../assets/chrome-web-store/1.10.0/en.txt) are for a separate submission to the existing Chrome Web Store listing.
+The Windows release and the Chrome Web Store review are independent. Bridge 1.23.0 works with extension 1.10.0. See the [screenshots and descriptions for 1.11.0](../assets/chrome-web-store/1.11.0/).
 
 ## Planned steps
 
