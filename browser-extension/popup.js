@@ -15,6 +15,9 @@
     t('popupExtensionVersion', chrome.runtime.getManifest().version);
   document.getElementById('download').href = bridge.links.latestRelease;
   document.getElementById('download').textContent = t('popupDownload');
+  const language = ['fr', 'es'].includes(document.documentElement.lang) ? document.documentElement.lang : 'en';
+  document.getElementById('website').href = bridge.links.website + language + '/#help';
+  document.getElementById('website').textContent = t('popupWebsite');
   document.getElementById('github').href = bridge.links.repository;
   document.getElementById('github').textContent = t('popupGithub');
   document.getElementById('support').href = bridge.links.support;

@@ -8,9 +8,9 @@
 </head>
 <body>
   <header>
-    <img src="icons/icon48.png" width="48" height="48" alt="">
+    <img src="icons/icon128.png" width="42" height="42" alt="">
     <div>
-      <h1>Jellyfin VLC Bridge</h1>
+      <h1><span>Jellyfin</span> <b>VLC</b> Bridge</h1>
       <p id="version"></p>
     </div>
   </header>
@@ -25,9 +25,9 @@
     </section>
 
     <dl class="checks">
-      <div><dt>Bridge</dt><dd id="bridge-check"></dd></div>
-      <div><dt>Jellyfin</dt><dd id="server-check"></dd></div>
-      <div><dt>VLC</dt><dd id="player-check"></dd></div>
+      <div><dt><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17v-6a9 9 0 0 1 18 0v6M1 17h22M7 17v-6a5 5 0 1 1 10 0v6M3 17v3m18-3v3"/></svg>Bridge</dt><dd id="bridge-check"></dd></div>
+      <div><dt><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h18v7H3z M3 14h18v7H3z M7 6.5h1 M7 17.5h1 M12 6.5h5 M12 17.5h5"/></svg>Jellyfin</dt><dd id="server-check"></dd></div>
+      <div><dt><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18 M5 20l6-17h2l6 17 M9 9h6 M7 15h10"/></svg>VLC</dt><dd id="player-check"></dd></div>
     </dl>
     <button class="button" id="retry" type="button" hidden></button>
     <a class="button button--primary" id="download" href="#"></a>
@@ -35,8 +35,11 @@
       <summary id="guide-title"></summary>
       <ol><li id="guide-one"></li><li id="guide-two"></li><li id="guide-three"></li></ol>
     </details>
-    <a class="button" id="github" href="#"></a>
-    <a class="support" id="support" href="#"></a>
+    <footer>
+      <a id="website" href="#"></a>
+      <a id="github" href="#"></a>
+      <a id="support" href="#"></a>
+    </footer>
   </main>
 
   <script src="i18n.js"></script>

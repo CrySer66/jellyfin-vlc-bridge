@@ -1,12 +1,10 @@
 .jellyfin-vlc-button {
-  --vlc-accent: var(--jf-palette-primary-main, #00a4dc);
   align-items: center;
-  background: rgb(0 164 220 / 18%) !important;
-  background: color-mix(in srgb, var(--vlc-accent) 18%, transparent) !important;
-  border: 1px solid rgb(0 164 220 / 78%) !important;
-  border: 1px solid color-mix(in srgb, var(--vlc-accent) 72%, white 8%) !important;
-  border-radius: .45em !important;
-  color: inherit !important;
+  background: linear-gradient(115deg,#8051e8,#6540dd) !important;
+  border: 1px solid #aa91ff !important;
+  border-radius: .82em !important;
+  color: #fff !important;
+  cursor: pointer;
   display: inline-flex !important;
   gap: .52em;
   margin: .25em .35em .25em 0 !important;
@@ -17,8 +15,8 @@
 
 .jellyfin-vlc-button:hover:not(:disabled),
 .jellyfin-vlc-button:focus-visible {
-  background: var(--vlc-accent) !important;
-  border-color: var(--vlc-accent) !important;
+  background: linear-gradient(115deg,#9065f6,#704de5) !important;
+  border-color: #cabaff !important;
   box-shadow: 0 5px 16px rgb(0 0 0 / 28%);
   color: #fff !important;
   transform: translateY(-1px);
@@ -35,29 +33,29 @@
 }
 
 .jellyfin-vlc-button[data-state='success'] {
-  background: #24864b !important;
-  border-color: #42b970 !important;
+  background: #126950 !important;
+  border-color: #66e3bd !important;
   color: #fff !important;
 }
 
 .jellyfin-vlc-button[data-state='missing'] {
-  background: rgb(194 104 25 / 22%) !important;
+  background: #42291d !important;
   border-color: #e09045 !important;
   color: #ffd7ae !important;
 }
 
 .jellyfin-vlc-button[data-state='missing']:hover,
 .jellyfin-vlc-button[data-state='missing']:focus-visible {
-  background: #b85f1f !important;
+  background: #8e4517 !important;
   border-color: #f4a460 !important;
   color: #fff !important;
 }
 
 .jellyfin-vlc-icon {
-  fill: currentColor;
+  display: block;
   flex: 0 0 auto;
-  height: 1.32em;
-  width: 1.32em;
+  height: 1.48em;
+  width: 1.48em;
 }
 
 .jellyfin-vlc-label {
@@ -78,7 +76,10 @@
 .jellyfin-vlc-dialog {
   align-items: center;
   backdrop-filter: blur(9px);
-  background: rgb(5 9 14 / 72%);
+  background: rgb(6 6 14 / 76%);
+  color-scheme: dark;
+  font: 400 1rem/1.45 "Segoe UI", system-ui, sans-serif;
+  text-align: left;
   box-sizing: border-box;
   display: flex;
   inset: 0;
@@ -95,11 +96,14 @@
 }
 
 .jellyfin-vlc-dialog__panel {
-  background: linear-gradient(145deg, rgb(35 42 51 / 99%), rgb(18 23 29 / 99%));
+  background: #11111d;
   border: 1px solid rgb(255 255 255 / 14%);
-  border-radius: .85rem;
+  border-radius: 1.4rem;
+  overflow-wrap: anywhere;
+  scrollbar-color: #51496e #161623;
+  scrollbar-width: thin;
   box-shadow: 0 24px 80px rgb(0 0 0 / 58%);
-  color: #f6f8fa;
+  color: #f8f8ff;
   max-height: min(88vh, 48rem);
   max-width: 40rem;
   overflow: auto;
@@ -108,7 +112,11 @@
 
 .jellyfin-vlc-dialog__header {
   align-items: flex-start;
-  border-bottom: 1px solid rgb(255 255 255 / 10%);
+  background:
+    radial-gradient(ellipse 32% 80% at 85% 140%,#ff935b91,transparent),
+    radial-gradient(ellipse 48% 190% at 78% 145%,#694eb591,transparent),
+    linear-gradient(115deg,#231e3c,#171628);
+  border-bottom: 1px solid #393452;
   display: flex;
   gap: 1rem;
   justify-content: space-between;
@@ -117,23 +125,34 @@
 
 .jellyfin-vlc-dialog__header h2 {
   color: #fff;
-  font-size: 1.35rem;
+  font-size: 1.45rem;
+  font-weight: 700;
+  letter-spacing: -.02em;
   line-height: 1.25;
   margin: .2rem 0 0;
 }
 
 .jellyfin-vlc-dialog__eyebrow {
-  color: #6ed5fa;
+  display: inline-flex;
+  align-items: center;
+  gap: .55rem;
+  color: #d3baff;
   font-size: .72rem;
   font-weight: 700;
   letter-spacing: .09em;
   text-transform: uppercase;
 }
 
+.jellyfin-vlc-dialog__eyebrow .jellyfin-vlc-icon {
+  width: 1.55rem;
+  height: 1.5rem;
+}
+
 .jellyfin-vlc-dialog__close {
   align-items: center;
-  background: transparent;
-  border: 0;
+  flex: 0 0 auto;
+  background: #ffffff0f;
+  border: 1px solid #ffffff24;
   border-radius: 50%;
   color: #d8dee6;
   cursor: pointer;
@@ -149,7 +168,7 @@
 .jellyfin-vlc-dialog__close:focus-visible {
   background: rgb(255 255 255 / 10%);
   color: #fff;
-  outline: 2px solid #55c7ee;
+  outline: 2px solid #d5c3ff;
 }
 
 .jellyfin-vlc-dialog__body {
@@ -157,7 +176,7 @@
 }
 
 .jellyfin-vlc-dialog__status {
-  color: #c9d2dc;
+  color: #babbd1;
   margin: 0 0 .9rem;
 }
 
@@ -171,6 +190,7 @@
 
 .jellyfin-vlc-dialog__section {
   border: 0;
+  min-width: 0;
   margin: 0 0 1rem;
   padding: 0;
 }
@@ -184,24 +204,31 @@
 
 .jellyfin-vlc-dialog__section label {
   align-items: center;
-  background: rgb(255 255 255 / 5%);
-  border: 1px solid transparent;
-  border-radius: .5rem;
+  background: #1a1b2a;
+  border: 1px solid #34344b;
+  border-radius: .8rem;
   cursor: pointer;
   display: flex;
-  gap: .4rem;
-  margin: .35rem 0;
+  gap: .75rem;
+  margin: .45rem 0;
   min-height: 2.65rem;
   padding: .55rem .75rem;
 }
 
+.jellyfin-vlc-dialog__section label:hover {
+  border-color: #706389;
+}
+
 .jellyfin-vlc-dialog__section label:has(input:checked) {
-  background: rgb(0 164 220 / 18%);
-  border-color: rgb(55 194 239 / 72%);
+  background: #312550;
+  border-color: #a887ff;
 }
 
 .jellyfin-vlc-dialog__section input {
-  accent-color: #00a4dc;
+  accent-color: #956bff;
+  width: 1rem;
+  height: 1rem;
+  margin: 0;
   flex: 0 0 auto;
 }
 
@@ -210,9 +237,9 @@
 }
 
 .jellyfin-vlc-dialog__source-select {
-  background: #252c35;
-  border: 1px solid rgb(55 194 239 / 55%);
-  border-radius: .5rem;
+  background: #1a1b2a;
+  border: 1px solid #6e5c9e;
+  border-radius: .8rem;
   color: #fff;
   cursor: pointer;
   font: inherit;
@@ -231,14 +258,14 @@
 .jellyfin-vlc-dialog__preview {
   background: rgb(0 0 0 / 18%);
   border: 1px solid rgb(255 255 255 / 9%);
-  border-radius: .6rem;
+  border-radius: .85rem;
   margin-bottom: 1rem;
   overflow: hidden;
 }
 
 .jellyfin-vlc-dialog__summary {
   border-bottom: 1px solid rgb(255 255 255 / 8%);
-  color: #9fdff5;
+  color: #cab1ff;
   font-size: .82rem;
   font-weight: 700;
   padding: .65rem .85rem;
@@ -254,7 +281,7 @@
 
 .jellyfin-vlc-dialog__items li {
   border-bottom: 1px solid rgb(255 255 255 / 6%);
-  color: #edf1f5;
+  color: #f8f7ff;
   padding: .55rem 0;
 }
 
@@ -263,23 +290,23 @@
 }
 
 .jellyfin-vlc-dialog__items small {
-  color: #9ca9b6;
+  color: #b1b2cc;
   display: block;
   font-size: .75rem;
   margin: .2rem 0 0 1.25rem;
 }
 
 .jellyfin-vlc-dialog__remainder {
-  color: #9ca9b6 !important;
+  color: #b1b2cc !important;
   font-style: italic;
   list-style: none;
 }
 
 .jellyfin-vlc-dialog__remember {
   align-items: flex-start;
-  background: rgb(0 164 220 / 9%);
-  border: 1px solid rgb(55 194 239 / 24%);
-  border-radius: .6rem;
+  background: #211b37;
+  border: 1px solid #4e3d78;
+  border-radius: .85rem;
   cursor: pointer;
   display: flex;
   gap: .65rem;
@@ -292,7 +319,11 @@
 }
 
 .jellyfin-vlc-dialog__remember input {
-  accent-color: #00a4dc;
+  flex: 0 0 auto;
+  accent-color: #956bff;
+  width: 1rem;
+  height: 1rem;
+  margin: 0;
   margin-top: .18rem;
 }
 
@@ -307,14 +338,16 @@
 }
 
 .jellyfin-vlc-dialog__remember small {
-  color: #aeb9c5;
+  color: #c1beda;
   font-size: .75rem;
   margin-top: .18rem;
 }
 
 .jellyfin-vlc-dialog__footer {
   align-items: center;
-  border-top: 1px solid rgb(255 255 255 / 10%);
+  border-top: 1px solid #303043;
+  background: #151623;
+  flex-wrap: wrap;
   display: flex;
   gap: .65rem;
   justify-content: flex-end;
@@ -325,7 +358,10 @@
 .jellyfin-vlc-dialog__retry,
 .jellyfin-vlc-dialog__launch {
   border: 0 !important;
-  border-radius: .45rem !important;
+  border-radius: .75rem !important;
+  text-transform: none;
+  font-family: inherit;
+  font-size: .94rem;
   cursor: pointer;
   font-weight: 650 !important;
   min-height: 2.55rem;
@@ -339,14 +375,24 @@
 }
 
 .jellyfin-vlc-dialog__launch {
-  background: #087eaa !important;
+  background: linear-gradient(115deg,#8051e8,#6540dd) !important;
+  box-shadow: inset 0 0 0 1px #9673f4;
   color: #fff !important;
 }
 
 .jellyfin-vlc-dialog__launch:hover:not(:disabled),
 .jellyfin-vlc-dialog__launch:focus-visible {
-  background: #00a4dc !important;
-  outline: 2px solid #fff;
+  filter: brightness(1.12);
+}
+
+.jellyfin-vlc-dialog__cancel:hover,
+.jellyfin-vlc-dialog__retry:hover {
+  background: #35354c !important;
+}
+
+.jellyfin-vlc-dialog :focus-visible {
+  outline: 2px solid #d5c3ff;
+  outline-offset: 3px;
 }
 
 .jellyfin-vlc-dialog__launch:disabled {
@@ -357,10 +403,10 @@
 .jellyfin-vlc-toast {
   align-items: center;
   backdrop-filter: blur(12px);
-  background: rgb(28 31 36 / 94%);
+  background: #1c1b2bf5;
   border: 1px solid rgb(255 255 255 / 14%);
-  border-left: 4px solid #42b970;
-  border-radius: .5rem;
+  border-left: 4px solid #66e3bd;
+  border-radius: .8rem;
   bottom: 1.4rem;
   box-shadow: 0 8px 28px rgb(0 0 0 / 40%);
   color: #fff;
@@ -380,7 +426,7 @@
 }
 
 .jellyfin-vlc-toast--info {
-  border-left-color: var(--jf-palette-primary-main, #00a4dc);
+  border-left-color: #b094ff;
 }
 
 .jellyfin-vlc-toast--warning {

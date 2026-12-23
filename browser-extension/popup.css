@@ -1,35 +1,130 @@
-:root {
-  color-scheme: light;
-  font: 13px/1.45 system-ui, sans-serif;
-  color: #172f42;
-  background: #f3f7fa;
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  font-weight: 200 800;
+  font-display: swap;
+  src: url("plus-jakarta-sans-latin-wght-normal.woff2") format("woff2");
 }
+
+:root {
+  color-scheme: dark;
+  --ink: #f8f8ff;
+  --muted: #bcbbd0;
+  --accent: #c1a8ff;
+  --success: #66e3bd;
+  --warning: #ffba79;
+  --line: #2e2e43;
+  --primary: linear-gradient(115deg, #8051e8, #6540dd);
+  scrollbar-color: #51496e #0b0b13;
+  scrollbar-width: thin;
+}
+
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
-body { margin: 0; width: 364px; }
-header { display: flex; align-items: center; gap: 12px; padding: 18px 20px; color: white; background: linear-gradient(115deg,#10283a,#0d5058); }
-h1 { margin: 0; font-size: 17px; letter-spacing: -.3px; }
-p { margin: 4px 0 0; }
-header p { color: #b7dade; font-size: 12px; }
-main { display: grid; gap: 10px; padding: 16px; }
-.status { display: flex; align-items: flex-start; gap: 11px; padding: 14px; border-radius: 15px; color: #23465d; background: #e4eef6; }
-.status strong { font-size: 15px; }
-.status__dot { flex: 0 0 9px; height: 9px; border-radius: 100%; background: currentColor; margin-top: 6px; }
-.status--ready { color: #096553; background: #dff4ee; }
-.status--missing,.status--unavailable,.status--attention { color: #854618; background: #fff0dc; }
-.checks,details { margin: 0; background: white; border: 1px solid #dfe7ed; border-radius: 14px; padding: 3px 14px; }
-.checks div { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; }
-.checks div + div { border-top: 1px solid #e8eff3; }
-dd { margin: 0; color: #51677a; text-align: right; }
-.good { color: #08715f; font-weight: 600; }
-.warn { color: #924411; font-weight: 600; }
-summary { font-weight: 600; cursor: pointer; padding: 9px 0; }
-ol { margin: 0 0 10px; padding-left: 20px; }
-li { margin-bottom: 5px; }
-li::marker { color: #007968; font-weight: bold; }
-.button, .support { text-align: center; text-decoration: none; font: inherit; color: #244d64; }
-.button { cursor: pointer; padding: 10px; font-weight: 600; border: 1px solid #d6e0e6; border-radius: 11px; background: white; }
-.button--primary,#retry { color: white; background: #087468; border-color: #087468; }
-.button:hover { filter: brightness(.94); }
-.support:hover { text-decoration: underline; }
-:focus-visible { outline: 3px solid #128ac9; outline-offset: 2px; }
+body {
+  margin: 0;
+  width: 384px;
+  background: #0b0b13;
+  color: var(--ink);
+  font: 500 13px/1.5 "Plus Jakarta Sans", "Segoe UI", sans-serif;
+}
+header {
+  background:
+    linear-gradient(0deg,#0b0b13 0%,transparent 35%),
+    linear-gradient(90deg,#141222 0%,#181629e8 40%,#18162988 59%,transparent 80%),
+    url("horizon.webp") right center / cover no-repeat;
+  min-height: 108px;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 18px 20px 24px;
+}
+h1, p, dl, dd { margin: 0; }
+h1 { font-size: 17px; font-weight: 800; letter-spacing: -.5px; }
+h1 span {
+  color: transparent;
+  background: linear-gradient(100deg,#d9a2ff,#94baff 75%,#65d9ff);
+  background-clip: text;
+}
+h1 b { color: #ffae67; font-weight: inherit; }
+#version { font-size: 11px; color: #d3cfe8; margin-top: 2px; }
+main { padding: 0 18px 14px; display: grid; gap: 12px; }
+.status { display: flex; gap: 11px; padding: 4px 3px 1px; }
+.status__dot {
+  flex: 0 0 9px;
+  height: 9px;
+  border-radius: 50%;
+  margin: 8px 2px 0;
+  color: var(--warning);
+  background: currentColor;
+  box-shadow: 0 0 0 5px color-mix(in srgb, currentColor 12%, transparent);
+}
+.status--ready .status__dot, .good { color: var(--success); }
+.status--checking .status__dot { color: var(--accent); }
+.status strong { font-size: 16px; font-weight: 750; letter-spacing: -.32px; }
+#status-detail { color: var(--muted); font-size: 12px; margin: 4px 0 0; }
+.checks {
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  padding: 2px 14px;
+  background: linear-gradient(120deg,#1c1b2b,#131420);
+}
+.checks div, dt { display: flex; align-items: center; gap: 10px; }
+.checks div { min-height: 45px; justify-content: space-between; }
+.checks div + div { border-top: 1px solid var(--line); }
+dt { font-weight: 650; }
+dt svg {
+  background: #23304c;
+  color: #88ccff;
+  width: 28px;
+  height: 28px;
+  padding: 5px;
+  border-radius: 9px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.65;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.checks div:nth-child(2) svg { background: #332854; color: #cca9ff; }
+.checks div:nth-child(3) svg { background: #422b26; color: #ffac70; }
+dd { font-size: 12px; color: var(--muted); font-weight: 650; text-align: right; }
+.warn { color: var(--warning); }
+.button {
+  display: grid;
+  place-items: center;
+  border: 1px solid #49465e;
+  border-radius: 12px;
+  background: #222235;
+  text-decoration: none;
+  cursor: pointer;
+  min-height: 42px;
+  color: white;
+  font: inherit;
+  font-weight: 720;
+  padding: 8px 12px;
+}
+.button--primary, #retry:has(+ #download[hidden]) {
+  background: var(--primary);
+  border-color: #9272f4;
+}
+.button:hover:not(:disabled) { filter: brightness(1.13); }
+.button:active { filter: brightness(.92); }
+.button:disabled { opacity: .65; cursor: wait; }
+details { border-bottom: 1px solid var(--line); padding-bottom: 12px; }
+summary { color: #e4dcff; font-weight: 650; cursor: pointer; }
+summary::marker, ol li::marker { color: var(--accent); }
+ol { margin: 7px 0 0; padding-left: 20px; color: var(--muted); font-size: 12px; }
+li + li { margin-top: 4px; }
+footer { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
+footer a { color: var(--muted); font-size: 12px; text-decoration: none; padding: 3px; }
+#website { color: var(--accent); font-weight: 700; }
+footer a:hover { color: white; text-decoration: underline; }
+:focus-visible { outline: 2px solid #d2bdff; outline-offset: 3px; border-radius: 5px; }
+/* Keep both actions in view when Chrome limits the popup height. */
+body:has(details[open]) header { min-height: 92px; }
+body:has(details[open]) main { gap: 9px; padding-bottom: 10px; }
+body:has(details[open]) .checks div { min-height: 40px; }
+@media (forced-colors: active) {
+  h1 span { color: CanvasText; }
+  .status__dot { border: 1px solid CanvasText; }
+}

@@ -31,7 +31,7 @@ if ($script:isolatedTestMode -and -not (Test-Path -LiteralPath $script:isolatedT
 }
 $script:skipWindowsRegistration = $script:isolatedTestMode
 
-$script:bridgeVersion = '1.22.0'
+$script:bridgeVersion = '1.23.0'
 $script:chromeWebStoreId = 'hkjbodgdbjhignhlbecchiigcfigpidp'
 $script:chromeWebStoreUrl = 'https://chromewebstore.google.com/detail/' + $script:chromeWebStoreId
 $script:packageDirectory = Split-Path -Parent $MyInvocation.MyCommand.Path
@@ -126,6 +126,7 @@ function Get-RequiredApplicationFiles {
         'Localization.ps1',
         'UiTheme.ps1',
         'DesktopTheme.xaml',
+        'Horizon.jpg',
         'WpfTheme.ps1',
         'InstallWindow.xaml',
         'UninstallWindow.xaml',
@@ -436,10 +437,8 @@ $timer.Interval = [TimeSpan]::FromMilliseconds(350)
 function Set-SetupStage([int]$stage) {
     foreach ($index in 0..2) {
         $step = $form.FindName('Step' + $index)
-        $step.Background = if ($index -eq $stage) { '#263D56' } else { 'Transparent' }
-        $step.BorderBrush = if ($index -eq $stage) { '#395773' } else { 'Transparent' }
-        $step.BorderThickness = [Windows.Thickness]::new(1)
-        $step.Opacity = if ($index -le $stage) { 1 } else { 0.65 }
+        $step.Tag = if ($index -eq $stage) { 'selected' } else { $null }
+        $step.Opacity = if ($index -le $stage) { 1 } else { 0.8 }
     }
 }
 
@@ -448,7 +447,7 @@ function Set-InstallationReadyView {
     $progress.IsIndeterminate = $false
     $progress.Value = 100
     $statusLabel.Text = T 'InstallSuccess'
-    $statusLabel.Foreground = '#16856D'
+    $statusLabel.Foreground = '#66E3BD'
     $headline.Text = T 'InstallComplete'
     $contentTitle.Text = T 'StepReady'
     $codeCard.Visibility = 'Collapsed'
@@ -507,7 +506,7 @@ function Reset-InstallationAfterFailure([Exception]$failure) {
     $statusLabel.Text = if ($rollbackFailed) { T 'RollbackIncomplete' }
         else { (T 'InstallationInterrupted') + ' ' + $failure.Message }
     $instructions.Visibility = 'Visible'
-    $statusLabel.Foreground = '#BC3D53'
+    $statusLabel.Foreground = '#FF8DA0'
 }
 
 $serverBox.Text = if ($script:existingServerUrl) { $script:existingServerUrl } else { 'http://192.168.1.25:8096' }
@@ -548,7 +547,7 @@ if ($script:previewMode) {
         'success' { Set-InstallationReadyView }
         'error' {
             $statusLabel.Text = T 'QuickConnectFailed'
-            $statusLabel.Foreground = '#BC3D53'
+            $statusLabel.Foreground = '#FF8DA0'
             $installButton.Content = T 'Retry'
         }
     }
@@ -625,7 +624,7 @@ $installButton.Add_Click({
         $serverBox.IsEnabled = $false
         $changeServerButton.IsEnabled = $false
         $progress.IsIndeterminate = $true
-        $statusLabel.Foreground = '#17283E'
+        $statusLabel.Foreground = '#F8F8FF'
         $statusLabel.Text = T 'CopyingFiles'
         $codeCard.Visibility = 'Collapsed'
         if (Test-Path -LiteralPath $script:codeFile) { Remove-Item -LiteralPath $script:codeFile -Force }

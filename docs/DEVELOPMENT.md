@@ -35,6 +35,21 @@ Il ne crée ni commit, ni tag, ni Pull Request.
 
 À chaque envoi sur `main` et pour chaque Pull Request, GitHub Actions vérifie automatiquement les versions, la syntaxe PowerShell et JavaScript, la compilation et les tests Windows.
 
+## Identité visuelle
+
+Le logo et le paysage de référence sont `site/public/assets/bridge.svg` et
+`site/public/assets/horizon.webp`. Les fichiers destinés à Windows et à Chrome
+sont versionnés. La compilation habituelle ne nécessite pas de logiciel graphique.
+
+Après modification des originaux, utilisez Node.js avec `sharp` pour lancer
+`node tools/Export-Brand.cjs`, puis `./tools/Build-AppIcon.ps1` sous PowerShell.
+Vérifiez aussi le dessin vectoriel dans `installer/DesktopTheme.xaml`, celui de
+`browser-extension/content.js` et le logo autonome dans `docs/privacy.html`.
+
+Le panneau Chrome charge sa police et le paysage depuis le paquet. Les commandes
+dans Jellyfin utilisent une icône intégrée et les polices système pour éviter
+d’exposer des ressources de l’extension aux pages web.
+
 ## Centre de contrôle natif WPF
 
 La version 1.19.1 intègre le centre de contrôle préparé en 1.19.0 et remplace l’interface
@@ -47,7 +62,7 @@ scripts PowerShell et partagent le thème WPF `installer/DesktopTheme.xaml` avec
 le centre de contrôle.
 
 La compilation utilise le compilateur C# de .NET Framework et embarque le XAML,
-les traductions et l’icône. `Localization.ps1` et
+les traductions, le paysage et l’icône. `Localization.ps1` et
 `installer/ControlCenter.strings.json` sont fusionnés à la compilation : ils ne
 sont pas chargés depuis le disque pour afficher le centre installé.
 
@@ -145,7 +160,7 @@ Le paquet doit être envoyé sur la fiche existante du Chrome Web Store afin de
 conserver l’identifiant officiel. La publication de l’extension reste distincte
 des versions Windows et passe par l’examen de Google.
 
-Le contrôle du paquet vérifie les fichiers nécessaires, les deux langues, la
+Le contrôle du paquet vérifie les fichiers nécessaires, les trois langues, la
 version du manifeste, l’autorisation `nativeMessaging` et l’absence du champ
 `key` dans le ZIP destiné au magasin.
 

@@ -16,6 +16,7 @@ using System.Windows.Media.Imaging;
 using System.Windows.Shapes;
 using System.Windows.Threading;
 using Forms = System.Windows.Forms;
+using DrawingColor = System.Drawing.Color;
 
 internal sealed class ControlCenterWindow : IDisposable
 {
@@ -31,10 +32,10 @@ internal sealed class ControlCenterWindow : IDisposable
     private string language, preference, currentPage = "Overview", settingsServer = "";
     private string suggestedAction = "refresh";
     private readonly string version = Assembly.GetExecutingAssembly().GetName().Version.ToString(3);
-    private static readonly Brush Green = Brush("#16856D"), Orange = Brush("#A65F13"), Red = Brush("#BC3D53");
+    private static readonly Brush Green = Brush("#66E3BD"), Orange = Brush("#FFB76D"), Red = Brush("#FF8DA0");
     private static readonly string[] ActionNames = {
         "GetExtensionButton", "VlcUpgradeButton", "RefreshButton", "SaveButton", "ChangeServerButton", "RepairButton", "SupportButton",
-        "UpdateButton", "CopyButton", "OpenJellyfinButton", "ExtensionButton", "HelpButton"
+        "UpdateButton", "CopyButton", "OpenJellyfinButton", "ExtensionButton", "HelpButton", "WebsiteButton"
     };
 
     public ControlCenterWindow(bool preview, string languageOverride)
@@ -52,7 +53,18 @@ internal sealed class ControlCenterWindow : IDisposable
         if (languageOverride == "en" || languageOverride == "fr") preference = languageOverride;
         Application.Current.Resources.MergedDictionaries.Add(
             (ResourceDictionary)XamlReader.Parse(ReadResource("DesktopTheme.xaml")));
+        using (var stream = Assembly.GetExecutingAssembly().GetManifestResourceStream("Horizon.jpg"))
+        {
+            if (stream != null)
+            {
+                var image = BitmapFrame.Create(stream, BitmapCreateOptions.None, BitmapCacheOption.OnLoad);
+                var landscape = new ImageBrush(image) { Stretch = Stretch.UniformToFill, AlignmentX = AlignmentX.Right };
+                landscape.Freeze();
+                Application.Current.Resources["HorizonBrush"] = landscape;
+            }
+        }
         Window = (Window)XamlReader.Parse(ReadResource("ControlCenter.xaml"));
+        StyleTitleBar(Window);
         try
         {
             using (var icon = Assembly.GetExecutingAssembly().GetManifestResourceStream("ControlCenter.ico"))
@@ -66,6 +78,25 @@ internal sealed class ControlCenterWindow : IDisposable
         BindEvents();
         if (preview) { ApplyHealth(PreviewHealth()); LoadPreviewSettings(); }
         Navigate("Overview");
+    }
+
+    [DllImport("dwmapi.dll")]
+    private static extern int DwmSetWindowAttribute(IntPtr handle, int attribute, ref int value, int size);
+
+    private static void StyleTitleBar(Window window)
+    {
+        window.SourceInitialized += delegate {
+            try
+            {
+                IntPtr handle = new WindowInteropHelper(window).Handle;
+                int dark = 1, rounded = 2;
+                if (DwmSetWindowAttribute(handle, 20, ref dark, 4) != 0)
+                    DwmSetWindowAttribute(handle, 19, ref dark, 4);
+                DwmSetWindowAttribute(handle, 33, ref rounded, 4);
+            }
+            catch (DllNotFoundException) { }
+            catch (EntryPointNotFoundException) { }
+        };
     }
 
     private static string ReadResource(string name)
@@ -141,6 +172,10 @@ internal sealed class ControlCenterWindow : IDisposable
             Text("Footer", T("RepairDone"));
         });
         AsyncClick("ExtensionButton", delegate { return Command("open-extension"); });
+        AsyncClick("WebsiteButton", delegate {
+            if (!preview) Open("https://cryser66.github.io/jellyfin-vlc-bridge/" + language + "/#help");
+            return Task.FromResult(0);
+        });
         AsyncClick("HelpButton", delegate { return Command("open-help"); });
         Click("LogsButton", delegate {
             if (preview) { Text("Footer", T("DesktopPreviewNotice")); return; }
@@ -267,7 +302,7 @@ internal sealed class ControlCenterWindow : IDisposable
     {
         if (preview) { ApplyHealth(PreviewHealth()); return; }
         Text("Footer", T("CheckInProgress"));
-        Get<TextBlock>("Footer").Foreground = Brush("#667085");
+        Get<TextBlock>("Footer").Foreground = Brush("#ADAEC7");
         try
         {
             ApplyHealth(await bridge.RunJson(new[] { "status", "--json" }, 45));
@@ -311,12 +346,12 @@ internal sealed class ControlCenterWindow : IDisposable
         bool idle = DesktopBridge.Flag(health, "extensionIdle");
         if (idle) {
             SetCard("Browser", false, "", T("IdleStatus"), T("IdleDetail"));
-            Get<TextBlock>("BrowserState").Foreground = Brush("#466681");
-            Get<System.Windows.Shapes.Ellipse>("BrowserDot").Fill = Brush("#7698AF");
+            Get<TextBlock>("BrowserState").Foreground = Brush("#8CCAFF");
+            Get<System.Windows.Shapes.Ellipse>("BrowserDot").Fill = Brush("#83B9EC");
             if (ready) {
                 Text("Summary", T("IdleSummary"));
                 Text("SummaryDetail", T("GuideKnown"));
-                Get<System.Windows.Shapes.Ellipse>("SummaryDot").Fill = Brush("#7698AF");
+                Get<System.Windows.Shapes.Ellipse>("SummaryDot").Fill = Brush("#83B9EC");
             }
         }
         bool serverOk = DesktopBridge.Flag(health, "jellyfinConnected");
@@ -459,13 +494,14 @@ internal sealed class ControlCenterWindow : IDisposable
         string connectionTitle = T(firstConnection ? "DesktopActionConnect" : "ChangeServer");
         var dialog = new Window {
             Owner = Window, Title = connectionTitle, Width = 610, Height = 520, MinWidth = 500, MinHeight = 450,
-            WindowStartupLocation = WindowStartupLocation.CenterOwner, Background = Brush("#F5F7FB"), FontFamily = Window.FontFamily,
+            WindowStartupLocation = WindowStartupLocation.CenterOwner, Background = Brush("#090A11"), Foreground = Window.Foreground, FontFamily = Window.FontFamily,
             FontSize = 14, ShowInTaskbar = false, UseLayoutRounding = true, Resources = Window.Resources
         };
+        StyleTitleBar(dialog);
         var stack = new StackPanel { Margin = new Thickness(30) };
         dialog.Content = new ScrollViewer { Content = stack, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
         stack.Children.Add(new TextBlock { Text = connectionTitle, FontSize = 24, FontWeight = FontWeights.SemiBold, TextWrapping = TextWrapping.Wrap });
-        stack.Children.Add(new TextBlock { Text = T(firstConnection ? "DesktopFirstConnection" : "ChangeServerControlDescription"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 12, 0, 24), Foreground = Brush("#667085") });
+        stack.Children.Add(new TextBlock { Text = T(firstConnection ? "DesktopFirstConnection" : "ChangeServerControlDescription"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 12, 0, 24), Foreground = Brush("#ADAEC7") });
         stack.Children.Add(new TextBlock { Text = T("NewServerAddress"), Margin = new Thickness(0, 0, 0, 8) });
         var address = new TextBox { Text = DesktopBridge.Text(health, "serverUrl"), MinHeight = 42 };
         stack.Children.Add(address);
@@ -475,7 +511,7 @@ internal sealed class ControlCenterWindow : IDisposable
         stack.Children.Add(status);
         var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right };
         var cancel = new Button { Content = T("Cancel"), MinWidth = 100, Margin = new Thickness(0, 0, 12, 0), IsCancel = true };
-        var connect = new Button { Content = T("RequestQuickConnect"), MinWidth = 160, IsDefault = true };
+        var connect = new Button { Content = T("RequestQuickConnect"), Style = (Style)Window.FindResource("PrimaryButton"), MinWidth = 160, IsDefault = true };
         buttons.Children.Add(cancel); buttons.Children.Add(connect); stack.Children.Add(buttons);
         var cancellation = new CancellationTokenSource();
         string codePath = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "jellyfin-vlc-" + Guid.NewGuid().ToString("N") + ".txt");
@@ -504,7 +540,7 @@ internal sealed class ControlCenterWindow : IDisposable
                 address.IsEnabled = false; connect.IsEnabled = false; running = true;
                 code.Text = "";
                 if (File.Exists(codePath)) File.Delete(codePath);
-                status.Text = T("RequestingCode"); status.Foreground = Brush("#667085");
+                status.Text = T("RequestingCode"); status.Foreground = Brush("#ADAEC7");
                 timer.Start();
                 await bridge.Run(new[] { "setup", "--server", uri.AbsoluteUri.TrimEnd('/'), "--code-path", codePath }, 215, cancellation.Token);
                 completed = true;
@@ -532,11 +568,29 @@ internal sealed class ControlCenterWindow : IDisposable
         }
     }
 
+    private sealed class TrayPalette : Forms.ProfessionalColorTable
+    {
+        private static readonly DrawingColor Surface = DrawingColor.FromArgb(25, 25, 40);
+        private static readonly DrawingColor Line = DrawingColor.FromArgb(65, 64, 88);
+        public override DrawingColor ToolStripDropDownBackground { get { return Surface; } }
+        public override DrawingColor MenuBorder { get { return Line; } }
+        public override DrawingColor SeparatorDark { get { return Line; } }
+        public override DrawingColor SeparatorLight { get { return Surface; } }
+        public override DrawingColor MenuItemSelected { get { return DrawingColor.FromArgb(55, 42, 87); } }
+        public override DrawingColor MenuItemBorder { get { return DrawingColor.FromArgb(139, 113, 213); } }
+    }
+
     public void Start(bool startInTray)
     {
         if (!preview)
         {
             trayMenu = new Forms.ContextMenuStrip();
+            if (!Forms.SystemInformation.HighContrast)
+            {
+                trayMenu.ShowImageMargin = false;
+                trayMenu.ForeColor = DrawingColor.FromArgb(248, 248, 255);
+                trayMenu.Renderer = new Forms.ToolStripProfessionalRenderer(new TrayPalette());
+            }
             trayMenu.Items.Add(T("TrayOpen"), null, delegate { Show(); });
             trayMenu.Items.Add(T("TrayRefresh"), null, async delegate { Show(); await Guard(Refresh); });
             trayMenu.Items.Add(new Forms.ToolStripSeparator());
@@ -589,7 +643,7 @@ internal sealed class ControlCenterWindow : IDisposable
             { "version", version }, { "ready", true }, { "configured", true }, { "secretReady", true }, { "jellyfinConnected", true },
             { "jellyfinMessage", T("FindingJellyfinReady") }, { "vlcReady", true }, { "vlcVersion", "3.0.24" },
             { "protocolReady", true }, { "nativeMessagingReady", true }, { "extensionActive", true },
-            { "extensionVersion", "1.10.0" }, { "jellyfinVersion", "12.4.0" }, { "serverUrl", "http://jellyfin.local:8096" }, { "playbackMode", "http" }
+            { "extensionVersion", "1.11.0" }, { "jellyfinVersion", "12.4.0" }, { "serverUrl", "http://jellyfin.local:8096" }, { "playbackMode", "http" }
         };
     }
     private void LoadPreviewSettings()

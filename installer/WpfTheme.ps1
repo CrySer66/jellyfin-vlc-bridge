@@ -58,6 +58,23 @@ namespace JellyfinVlcBridge
         if (-not (Test-Path -LiteralPath $themePath -PathType Leaf)) { throw "Missing desktop theme: $themePath" }
         $script:JvbWpfResources = [Windows.Markup.XamlReader]::Parse([IO.File]::ReadAllText($themePath))
         $application.Resources.MergedDictionaries.Add($script:JvbWpfResources)
+        $landscape = Join-Path $script:JvbWpfThemeDirectory 'Horizon.jpg'
+        if (Test-Path -LiteralPath $landscape -PathType Leaf) {
+            try {
+                $stream = [IO.File]::OpenRead($landscape)
+                try {
+                    $frame = [Windows.Media.Imaging.BitmapFrame]::Create($stream,
+                        [Windows.Media.Imaging.BitmapCreateOptions]::None, [Windows.Media.Imaging.BitmapCacheOption]::OnLoad)
+                    $brush = [Windows.Media.ImageBrush]::new($frame)
+                    $brush.Stretch = 'UniformToFill'
+                    $brush.AlignmentX = 'Right'
+                    $brush.Freeze()
+                    $application.Resources['HorizonBrush'] = $brush
+                }
+                finally { $stream.Dispose() }
+            }
+            catch { } # DesktopTheme has a solid fallback.
+        }
     }
 
     # The existing localization file contains en/fr tables. Flat maps remain
@@ -107,6 +124,10 @@ function New-JvbWpfWindow {
     $window.Add_SourceInitialized({
         try {
             $handle = (New-Object Windows.Interop.WindowInteropHelper($this)).Handle
+            $dark = 1
+            if ([JellyfinVlcBridge.WpfNative]::DwmSetWindowAttribute($handle, 20, [ref]$dark, 4) -ne 0) {
+                [void][JellyfinVlcBridge.WpfNative]::DwmSetWindowAttribute($handle, 19, [ref]$dark, 4)
+            }
             $rounded = 2
             [void][JellyfinVlcBridge.WpfNative]::DwmSetWindowAttribute($handle, 33, [ref]$rounded, 4)
         }
@@ -132,13 +153,14 @@ function Show-JvbWpfMessage {
     $dialogXaml = @'
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Background="{StaticResource Canvas}" Foreground="{StaticResource Ink}"
         Width="560" SizeToContent="Height" MinHeight="230" MaxHeight="720"
         ResizeMode="NoResize" WindowStartupLocation="CenterScreen" ShowInTaskbar="False">
   <Grid Margin="28">
     <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
     <StackPanel Orientation="Horizontal" Margin="0,0,0,20">
-      <Border x:Name="MessageBadge" Width="40" Height="40" Background="#DEF1EC" CornerRadius="12" Margin="0,0,14,0">
-        <TextBlock x:Name="MessageSymbol" Text="i" Foreground="#087C73" FontSize="22" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" />
+      <Border x:Name="MessageBadge" Width="40" Height="40" Background="#332955" CornerRadius="12" Margin="0,0,14,0">
+        <TextBlock x:Name="MessageSymbol" Text="i" Foreground="#C1A8FF" FontSize="22" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" />
       </Border>
       <TextBlock x:Name="MessageTitle" Style="{StaticResource SectionTitle}" VerticalAlignment="Center" MaxWidth="416" />
     </StackPanel>
@@ -156,13 +178,13 @@ function Show-JvbWpfMessage {
     $closeText = [Windows.Application]::Current.TryFindResource('Close')
     if ($closeText) { $dialog.FindName('MessageClose').Content = $closeText }
     if ($Kind -eq 'Error') {
-        $dialog.FindName('MessageBadge').Background = [Windows.Media.BrushConverter]::new().ConvertFromString('#FAE9EB')
-        $dialog.FindName('MessageSymbol').Foreground = [Windows.Media.BrushConverter]::new().ConvertFromString('#B63D45')
+        $dialog.FindName('MessageBadge').Background = [Windows.Media.BrushConverter]::new().ConvertFromString('#421F32')
+        $dialog.FindName('MessageSymbol').Foreground = [Windows.Media.BrushConverter]::new().ConvertFromString('#FF8DA0')
         $dialog.FindName('MessageSymbol').Text = '!'
     }
     elseif ($Kind -eq 'Warning') {
-        $dialog.FindName('MessageBadge').Background = [Windows.Media.BrushConverter]::new().ConvertFromString('#FFF2DD')
-        $dialog.FindName('MessageSymbol').Foreground = [Windows.Media.BrushConverter]::new().ConvertFromString('#966219')
+        $dialog.FindName('MessageBadge').Background = [Windows.Media.BrushConverter]::new().ConvertFromString('#3E2A23')
+        $dialog.FindName('MessageSymbol').Foreground = [Windows.Media.BrushConverter]::new().ConvertFromString('#FFB76D')
         $dialog.FindName('MessageSymbol').Text = '!'
     }
     elseif ($Kind -eq 'Success') { $dialog.FindName('MessageSymbol').Text = [char]0x2713 }
@@ -201,7 +223,7 @@ function Save-JvbWpfPreview {
         [int][Math]::Ceiling($width * $Scale), [int][Math]::Ceiling($height * $Scale),
         96 * $Scale, 96 * $Scale, [Windows.Media.PixelFormats]::Pbgra32)
     # Paint the window's canvas first. Rendering Content alone otherwise makes
-    # transparent panels black in PNG viewers and hides the shared light theme.
+    # transparent panels black in PNG viewers and hides the shared theme.
     $background = New-Object Windows.Media.DrawingVisual
     $drawing = $background.RenderOpen()
     try { $drawing.DrawRectangle($Window.Background, $null, [Windows.Rect]::new(0, 0, $width, $height)) }

@@ -1,5 +1,5 @@
 ﻿param(
-    [string]$Version = '1.10.0'
+    [string]$Version = '1.11.0'
 )
 
 $ErrorActionPreference = 'Stop'
@@ -12,80 +12,12 @@ $outputsDirectory = Join-Path $projectDirectory 'outputs'
 New-Item -ItemType Directory -Path $iconsDirectory -Force | Out-Null
 New-Item -ItemType Directory -Path $outputsDirectory -Force | Out-Null
 
-function New-RoundedRectangle([float]$x, [float]$y, [float]$width, [float]$height, [float]$radius) {
-    $path = New-Object System.Drawing.Drawing2D.GraphicsPath
-    $diameter = $radius * 2
-    $path.AddArc($x, $y, $diameter, $diameter, 180, 90)
-    $path.AddArc($x + $width - $diameter, $y, $diameter, $diameter, 270, 90)
-    $path.AddArc($x + $width - $diameter, $y + $height - $diameter, $diameter, $diameter, 0, 90)
-    $path.AddArc($x, $y + $height - $diameter, $diameter, $diameter, 90, 90)
-    $path.CloseFigure()
-    return $path
-}
-
-function New-BridgeIcon([int]$size, [string]$destination) {
-    $scale = 4
-    $canvasSize = $size * $scale
-    $bitmap = New-Object System.Drawing.Bitmap($canvasSize, $canvasSize, [System.Drawing.Imaging.PixelFormat]::Format32bppArgb)
-    $graphics = [System.Drawing.Graphics]::FromImage($bitmap)
-    try {
-        $graphics.SmoothingMode = [System.Drawing.Drawing2D.SmoothingMode]::AntiAlias
-        $graphics.Clear([System.Drawing.Color]::Transparent)
-        $background = New-RoundedRectangle 0 0 $canvasSize $canvasSize ($canvasSize * 0.22)
-        $gradient = New-Object System.Drawing.Drawing2D.LinearGradientBrush(
-            ([System.Drawing.RectangleF]::new(0, 0, $canvasSize, $canvasSize)),
-            [System.Drawing.ColorTranslator]::FromHtml('#00A4DC'),
-            [System.Drawing.ColorTranslator]::FromHtml('#075985'),
-            45)
-        try { $graphics.FillPath($gradient, $background) } finally { $gradient.Dispose(); $background.Dispose() }
-
-        $orange = New-Object System.Drawing.SolidBrush([System.Drawing.ColorTranslator]::FromHtml('#F28C28'))
-        $white = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::White)
-        try {
-            $cone = [System.Drawing.PointF[]]@(
-                ([System.Drawing.PointF]::new($canvasSize * .50, $canvasSize * .14)),
-                ([System.Drawing.PointF]::new($canvasSize * .25, $canvasSize * .76)),
-                ([System.Drawing.PointF]::new($canvasSize * .75, $canvasSize * .76)))
-            $graphics.FillPolygon($orange, $cone)
-
-            $stripeOne = [System.Drawing.PointF[]]@(
-                ([System.Drawing.PointF]::new($canvasSize * .40, $canvasSize * .39)),
-                ([System.Drawing.PointF]::new($canvasSize * .60, $canvasSize * .39)),
-                ([System.Drawing.PointF]::new($canvasSize * .64, $canvasSize * .49)),
-                ([System.Drawing.PointF]::new($canvasSize * .36, $canvasSize * .49)))
-            $stripeTwo = [System.Drawing.PointF[]]@(
-                ([System.Drawing.PointF]::new($canvasSize * .31, $canvasSize * .62)),
-                ([System.Drawing.PointF]::new($canvasSize * .69, $canvasSize * .62)),
-                ([System.Drawing.PointF]::new($canvasSize * .73, $canvasSize * .72)),
-                ([System.Drawing.PointF]::new($canvasSize * .27, $canvasSize * .72)))
-            $graphics.FillPolygon($white, $stripeOne)
-            $graphics.FillPolygon($white, $stripeTwo)
-
-            $base = New-RoundedRectangle ($canvasSize * .19) ($canvasSize * .75) ($canvasSize * .62) ($canvasSize * .13) ($canvasSize * .04)
-            try { $graphics.FillPath($orange, $base) } finally { $base.Dispose() }
-        } finally {
-            $orange.Dispose()
-            $white.Dispose()
-        }
-
-        $final = New-Object System.Drawing.Bitmap($size, $size, [System.Drawing.Imaging.PixelFormat]::Format32bppArgb)
-        $finalGraphics = [System.Drawing.Graphics]::FromImage($final)
-        try {
-            $finalGraphics.InterpolationMode = [System.Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
-            $finalGraphics.DrawImage($bitmap, 0, 0, $size, $size)
-            $final.Save($destination, [System.Drawing.Imaging.ImageFormat]::Png)
-        } finally {
-            $finalGraphics.Dispose()
-            $final.Dispose()
-        }
-    } finally {
-        $graphics.Dispose()
-        $bitmap.Dispose()
-    }
-}
-
+# Keep the website logo at every scale. See tools/Export-Brand.cjs.
 foreach ($size in @(16, 32, 48, 128)) {
-    New-BridgeIcon $size (Join-Path $iconsDirectory "icon$size.png")
+    $icon = [Drawing.Image]::FromFile((Join-Path $iconsDirectory "icon$size.png"))
+    try {
+        if ($icon.Width -ne $size -or $icon.Height -ne $size) { throw "Invalid icon size: $size" }
+    } finally { $icon.Dispose() }
 }
 
 $manifest = Get-Content (Join-Path $extensionDirectory 'manifest.json') -Raw -Encoding UTF8 | ConvertFrom-Json

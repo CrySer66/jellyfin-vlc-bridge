@@ -1,5 +1,5 @@
 ﻿param(
-    [string]$Version = '1.22.0'
+    [string]$Version = '1.23.0'
 )
 
 $ErrorActionPreference = 'Stop'
@@ -20,7 +20,7 @@ $localizationPath = Join-Path $packageDirectory 'Localization.ps1'
 if (-not (Test-Path -LiteralPath $localizationPath)) {
     throw 'Le module de traduction est absent du paquet Windows.'
 }
-$maintenanceAssets = @('WpfTheme.ps1', 'DesktopTheme.xaml', 'InstallWindow.xaml', 'UninstallWindow.xaml')
+$maintenanceAssets = @('WpfTheme.ps1', 'DesktopTheme.xaml', 'Horizon.jpg', 'InstallWindow.xaml', 'UninstallWindow.xaml')
 foreach ($asset in $maintenanceAssets) {
     if (-not (Test-Path -LiteralPath (Join-Path $packageDirectory $asset) -PathType Leaf)) {
         throw "Une ressource graphique Windows est absente du paquet : $asset"

@@ -92,8 +92,11 @@
 
   function iconMarkup() {
     return `
-      <svg class="jellyfin-vlc-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-        <path d="M10.1 3.4a2.2 2.2 0 0 1 3.8 0l1.35 2.42H8.75L10.1 3.4Zm-2.4 4.3h8.6l1.12 2H6.58l1.12-2Zm-2.16 3.88h12.92l2.14 3.84a2 2 0 0 1-1.75 2.98H5.15a2 2 0 0 1-1.75-2.98l2.14-3.84Zm1.22 7.72h10.48l.78 1.4H5.98l.78-1.4Z"/>
+      <svg class="jellyfin-vlc-icon" viewBox="0 0 56 52" aria-hidden="true" focusable="false">
+        <path d="M25 5Q28 1 31 5C38 13 48 32 52 43Q53 47 49 48Q28 51 7 48Q3 47 4 43C8 32 18 13 25 5Z" fill="#121324" stroke="#bb9dff" stroke-width="5.3"/>
+        <path d="M26.6 16.8Q28 14.5 29.4 16.8L37 37H19Z" fill="#ff953e"/>
+        <path d="M24.6 22H31.4L32.8 25.7H23.2ZM21.7 29.6H34.3L35.8 33.6H20.2Z" fill="#fff"/>
+        <rect x="16.5" y="36.2" width="23" height="4.3" rx="1.8" fill="#ff8727"/>
       </svg>`;
   }
 
@@ -190,7 +193,7 @@
       <section class="jellyfin-vlc-dialog__panel" role="dialog" aria-modal="true" aria-labelledby="jellyfin-vlc-dialog-title">
         <header class="jellyfin-vlc-dialog__header">
           <div>
-            <span class="jellyfin-vlc-dialog__eyebrow">Jellyfin VLC Bridge</span>
+            <span class="jellyfin-vlc-dialog__eyebrow">${iconMarkup()}Jellyfin VLC Bridge</span>
             <h2 id="jellyfin-vlc-dialog-title">${t('preparePlayback')}</h2>
           </div>
           <button class="jellyfin-vlc-dialog__close" type="button" aria-label="${t('close')}">×</button>

@@ -24,7 +24,7 @@ Jellyfin VLC Bridge adds a **Play with VLC** button to your browser. Choose a mo
 **You need:** Windows 10 or 11 x64, [VLC](https://www.videolan.org/vlc/), Google Chrome and a Jellyfin server you can access, with Quick Connect enabled.
 
 <p align="center">
-  <img src="assets/preview-jellyfin-vlc-bridge.png" width="820" alt="Choose media in Jellyfin and watch it in VLC on your PC">
+  <img src="site/public/assets/bridge-en.png" width="820" alt="Jellyfin VLC Bridge Control Center for Windows">
 </p>
 
 ## Get started
