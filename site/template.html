@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="{{lang}}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090a12">
+  <meta name="description" content="{{description}}">
+  <title>{{title}}</title>
+  <link rel="canonical" href="{{canonical}}">
+  {{alternates}}
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="{{title}}">
+  <meta property="og:description" content="{{description}}">
+  <meta property="og:url" content="{{canonical}}">
+  <meta property="og:image" content="{{homeURL}}assets/horizon.webp">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="{{base}}assets/bridge.svg" type="image/svg+xml">
+  {{detectLanguage}}
+  <link rel="preload" href="{{base}}assets/plus-jakarta-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="{{base}}style.css">
+  <script defer src="{{base}}app.js"></script>
+</head>
+<body id="top">
+  <a class="skip" href="#main">{{skip}}</a>
+  <header class="wrapper header">
+    <a class="brand" href="#top"><img src="{{base}}assets/bridge.svg" width="43" height="40" alt=""> Jellyfin VLC Bridge</a>
+    <nav id="nav" aria-label="{{nav}}">
+      <a href="#features">{{features}}</a>
+      <a href="#installation">{{install}}</a>
+      <a href="#faq">{{faq}}</a>
+      <a href="#help">{{support}}</a>
+    </nav>
+    <div class="tools">
+      <details class="language">
+        <summary aria-label="{{language}}" title="{{language}}">{{icon.globe}} {{code}} {{icon.down}}</summary>
+        <div>{{languages}}</div>
+      </details>
+      <a href="{{github}}" class="project" aria-label="GitHub">{{icon.github}}<span>GitHub</span></a>
+      <button class="toggle" type="button" aria-label="{{menu}}" aria-expanded="false" aria-controls="nav">{{icon.menu}}{{icon.close}}</button>
+    </div>
+  </header>
+  <main id="main">
+    <section class="hero" aria-labelledby="headline">
+      <img class="space" src="{{base}}assets/horizon.webp" alt="" width="1860" height="846" fetchpriority="high">
+      <div class="wrapper front">
+        <div class="copy">
+          <a class="version" href="{{release}}" title="{{updates}}"><i></i>{{version}} {{number}} {{icon.right}}</a>
+          <h1 id="headline">{{headline}}</h1>
+          <p>{{description}}</p>
+          <div class="actions">
+            <a class="button primary" href="{{setupURL}}">{{icon.windows}}{{download}}</a>
+            <a class="button secondary" href="{{chromeURL}}">{{icon.chrome}}{{chrome}}</a>
+          </div>
+          <div class="meta"><span>{{requirements}}</span><span>{{free}}</span></div>
+        </div>
+        <button type="button" class="demo" data-show="demo" aria-haspopup="dialog" hidden><span>{{icon.play}}</span>{{demo}}</button>
+      </div>
+    </section>
+    <section class="wrapper benefits" id="features" aria-label="{{features}}">
+      {{featureRows}}
+    </section>
+    <section class="section" id="installation">
+      <div class="wrapper">
+        <p class="eyebrow">{{install}}</p>
+        <h2>{{stepsTitle}}</h2>
+        <p class="lead">{{prerequisites}}</p>
+        <div class="instructions">
+          <div>
+            <ol class="steps">{{stepRows}}</ol>
+            <div class="links"><a href="{{guideURL}}">{{guide}} {{icon.external}}</a><a href="{{verifyURL}}">{{verify}} {{icon.external}}</a></div>
+          </div>
+          <figure>
+            <a class="preview" data-show="zoom" href="{{screenshot}}" aria-label="{{enlarge}}">
+              <img src="{{screenshot}}" loading="lazy" alt="{{alt}}" width="1100" height="740">
+              <span>{{icon.full}}</span>
+            </a>
+            <figcaption>{{capture}}</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+    <section class="section">
+      <div class="wrapper help-grid">
+        <div class="help-title">
+          <p class="eyebrow">{{faq}}</p><h2>{{help}}</h2>
+          <p>{{moreHelp}}</p>
+          <a class="problem" href="{{github}}/issues/new/choose">{{icon.github}}{{issue}} {{icon.external}}</a>
+        </div>
+        <div class="help-body">
+          <div class="tabs">
+            <a id="faq" href="#faq" aria-current="true">{{faq}}</a>
+            <a id="help" href="#help">{{support}}</a>
+          </div>
+          <div id="questions">{{faqRows}}</div>
+          <div id="solutions">{{problemRows}}</div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <div class="wrapper">
+      <div class="footer-row">
+        <a class="brand" href="#top"><img src="{{base}}assets/bridge.svg" width="36" height="34" alt=""> Jellyfin VLC Bridge</a>
+        <a href="{{release}}">{{updates}}</a>
+        <a href="{{github}}">{{source}}</a>
+        <a href="{{privacyURL}}">{{privacy}}</a>
+        <a class="to-top" href="#top" aria-label="{{top}}">{{icon.up}}</a>
+      </div>
+      <div class="legal"><span>{{independent}}</span><a href="{{github}}/blob/main/LICENSE">© CrySer66 · MIT</a></div>
+    </div>
+  </footer>
+  <dialog id="zoom" aria-label="{{capture}}">
+    <button type="button" class="dismiss" aria-label="{{close}}">{{icon.close}}</button>
+    <img alt="{{alt}}" width="1100" height="740" data-src="{{screenshot}}">
+  </dialog>
+  <dialog id="demo" aria-labelledby="demo-title">
+    <div class="demo-head">
+      <span class="tag" id="demo-title">{{demoTitle}}</span>
+      <button type="button" class="dismiss" aria-label="{{close}}">{{icon.close}}</button>
+    </div>
+    <div class="stage">
+      <div class="frame" data-step="0">
+        <span>{{movie}} · 2026 · 1 h 48</span>
+        <h3>Horizon</h3>
+        <button type="button" class="button" data-go="1">{{icon.play}}{{play}}</button>
+      </div>
+      <form class="frame" data-step="1" hidden>
+        <h3>Horizon</h3>
+        <fieldset>
+          <legend>{{start}}</legend>
+          <label><input type="radio" name="resume" value="24:00" checked> {{resume}}</label>
+          <label><input type="radio" name="resume" value="00:00"> {{restart}}</label>
+        </fieldset>
+        <label class="quality-label">{{quality}}
+          <select name="quality"><option value="4K">4K · HEVC · MKV</option><option value="1080p">1080p · H.264 · MP4</option></select>
+        </label>
+        <div class="demo-actions">
+          <button type="button" class="plain" data-go="0">{{icon.back}}{{back}}</button>
+          <button type="submit" class="button">{{launch}}</button>
+        </div>
+      </form>
+      <div class="frame" data-step="2" hidden>
+        <span class="summary"></span>
+        <h3>{{result}}</h3>
+        <p>{{resultInfo}}</p>
+        <div class="demo-actions">
+          <a class="button" href="#installation">{{finish}}</a>
+          <button type="button" class="plain" data-go="0">{{icon.resume}}{{again}}</button>
+        </div>
+      </div>
+    </div>
+    <div class="demo-foot"><b aria-live="polite">{{demoStep}} <span>1/3</span></b><small>{{demoNote}}</small></div>
+  </dialog>
+</body>
+</html>

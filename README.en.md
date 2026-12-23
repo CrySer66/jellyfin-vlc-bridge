@@ -12,7 +12,12 @@
   <a href="https://chromewebstore.google.com/detail/hkjbodgdbjhignhlbecchiigcfigpidp"><strong>2. Add the Chrome extension</strong></a>
 </p>
 
-<p align="center"><a href="README.md">Français</a></p>
+<p align="center">
+  <a href="https://cryser66.github.io/jellyfin-vlc-bridge/en/">Official site and interactive demo</a>
+  · <a href="https://cryser66.github.io/jellyfin-vlc-bridge/en/#help">Troubleshooting</a>
+  · <a href="README.md">Français</a>
+  · <a href="https://cryser66.github.io/jellyfin-vlc-bridge/es/">Español</a>
+</p>
 
 Jellyfin VLC Bridge adds a **Play with VLC** button to your browser. Choose a movie or show in Jellyfin, then watch it in VLC on your PC. Your progress is saved in Jellyfin.
 
