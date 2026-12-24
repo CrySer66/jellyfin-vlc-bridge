@@ -80,11 +80,13 @@ function Test-NativePing([string]$executable, [string]$extensionVersion, [bool]$
             $pong.bridgeVersion -eq $Version) 'Reponse native invalide.'
         $fields = @('accepted', 'type', 'bridgeVersion')
         if ($health) {
-            foreach ($flag in @('configured', 'jellyfinConnected', 'vlcReady', 'reconnect')) {
+            foreach ($flag in @('configured', 'jellyfinConnected', 'vlcReady', 'reconnect', 'quickPlay', 'supportsPlaybackTest')) {
                 Assert-True ($pong.$flag -is [bool]) "Indicateur absent ou invalide : $flag"
                 $fields += $flag
             }
             Assert-True (!$pong.configured -and !$pong.jellyfinConnected) 'Profil deja connecte.'
+            Assert-True (!$pong.quickPlay) 'La lecture en un clic doit etre desactivee sur un profil vierge.'
+            Assert-True ($pong.supportsPlaybackTest) 'Le test de lecture doit etre disponible dans le panneau Chrome.'
         }
         foreach ($name in $pong.PSObject.Properties.Name) {
             Assert-True ($fields -contains $name) "Champ natif inattendu : $name"
