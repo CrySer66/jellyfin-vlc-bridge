@@ -41,6 +41,20 @@
 
   function requestErrorMessage(error) {
     switch (error?.errorCode) {
+      case 'configuration_required': return t('popupQuickConnect');
+      case 'server_timeout': return t('serverTimeout');
+      case 'server_unreachable': return t('popupServerHelp');
+      case 'server_response': return t('serverResponse');
+      case 'vlc_missing':
+      case 'vlc_launch': return t('popupPlayerHelp');
+      case 'vlc_exited': return t('vlcExited');
+      case 'vlc_control': return t('vlcControlFailed');
+      case 'relay_failed': return t('relayFailed');
+      case 'decode_failed': return t('decodeFailed');
+      case 'share_missing': return t('shareMissing');
+      case 'source_changed': return t('sourceChanged');
+      case 'empty_queue': return t('noPlayableMedia');
+      case 'invalid_request': return t('reloadJellyfin');
       case 'authentication_required': return t('jellyfinAuthenticationRequired');
       case 'access_denied': return t('jellyfinAccessDenied');
       case 'item_not_found': return t('jellyfinItemNotFound');
@@ -55,7 +69,7 @@
     const presentations = {
       checking: { label: t('checking'), title: t('checkingBridgeTitle'), disabled: true },
       loading: { label: t('opening'), title: t('openingMediaTitle'), disabled: true },
-      success: { label: t('vlcStarted'), title: t('playbackStartedTitle'), disabled: false },
+      success: { label: t('vlcStarted'), title: t('playbackStartedTitle'), disabled: true },
       reload: { label: t('reloadJellyfin'), title: t('reloadRequiredTitle'), disabled: false },
       missing: { label: t('applicationNotInstalled'), title: t('downloadApplicationTitle'), disabled: false },
       unavailable: { label: t('checkConnection'), title: t('checkConnectionTitle'), disabled: false },
@@ -136,7 +150,25 @@
     return normalized.rememberChoices ? normalized.startMode : 'resume';
   }
 
+  // A grouped title must have an explicit saved scope. A movie with
+  // several sources must always offer the chooser, even on a quick launch.
+  function quickPlayOptions(data, preferences, scope) {
+    const type = String(data?.itemType || '').toLowerCase();
+    const saved = normalizePreferences(preferences);
+    if (!Number.isInteger(data?.totalCount) || data.totalCount < 1 ||
+        !Array.isArray(data.mediaSources) || data.mediaSources.length > 1 ||
+        !['movie', 'video', 'episode', 'series', 'season', 'boxset'].includes(type)) return null;
+    if (scope !== preferredScope(saved, type) || (scope === 'single' && data.totalCount !== 1)) return null;
+    if (scopeChoices(type).length > 1 && (!saved.rememberChoices || saved.scopes[type] !== scope)) return null;
+    return {
+      scope,
+      startMode: preferredStartMode(saved, data.hasResume),
+      mediaSourceId: data.mediaSources[0]?.id || ''
+    };
+  }
+
   const api = Object.freeze({
+    quickPlayOptions,
     links,
     availabilityFromResult,
     nativeErrorCode,

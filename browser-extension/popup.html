@@ -29,7 +29,14 @@
       <div><dt><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h18v7H3z M3 14h18v7H3z M7 6.5h1 M7 17.5h1 M12 6.5h5 M12 17.5h5"/></svg>Jellyfin</dt><dd id="server-check"></dd></div>
       <div><dt><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18 M5 20l6-17h2l6 17 M9 9h6 M7 15h10"/></svg>VLC</dt><dd id="player-check"></dd></div>
     </dl>
-    <button class="button" id="retry" type="button" hidden></button>
+    <section id="preferences" hidden>
+      <label><input id="quick" type="checkbox" aria-describedby="quick-hint"><span id="quick-label"></span></label>
+      <p id="quick-hint"></p>
+    </section>
+    <div class="actions">
+      <button class="button" id="sample" type="button" hidden></button>
+      <button class="button" id="retry" type="button" hidden></button>
+    </div>
     <a class="button button--primary" id="download" href="#"></a>
     <details id="guide">
       <summary id="guide-title"></summary>

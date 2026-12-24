@@ -18,8 +18,9 @@ function sendNative(payload, callback) {
   // A ping should be quick even when the native process fails to reply.
   // Playback requests are deliberately not timed out: a late launch must not
   // invite a second click and create duplicate VLC playback.
-  if (payload.type === 'ping') {
-    timer = setTimeout(() => finish({ ok: false, errorCode: 'native_timeout' }), 10000);
+  if (['ping', 'preferences-get', 'quick-play-save', 'inspect', 'playback-test'].includes(payload.type)) {
+    const delay = { inspect: 50000, 'playback-test': 30000 }[payload.type] || 10000;
+    timer = setTimeout(() => finish({ ok: false, errorCode: 'native_timeout' }), delay);
   }
   try {
     chrome.runtime.sendNativeMessage(
@@ -49,11 +50,36 @@ function sendHeartbeat(callback) {
 chrome.runtime.onInstalled.addListener(() => sendHeartbeat());
 chrome.runtime.onStartup.addListener(() => sendHeartbeat());
 
+// VLC can take focus and close the popup. Keep only the result code in
+// this worker so reopening it can join a pending test without another launch.
+let sampleTask;
+let sampleExpires = 0;
+function runSample() {
+  if (!sampleTask || sampleExpires !== Infinity) {
+    sampleExpires = Infinity;
+    sampleTask = new Promise(resolve => sendNative({ type: 'playback-test' }, result => {
+      sampleExpires = Date.now() + 60000;
+      resolve({ ok: result.ok, errorCode: result.errorCode });
+    }));
+  }
+  return sampleTask;
+}
+
 chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
+  if (message?.type === 'quick-play-save' || message?.type === 'playback-test') {
+    if (_sender.url !== chrome.runtime.getURL('popup.html')) return false;
+    if (message.type === 'playback-test') runSample().then(sendResponse);
+    else sendNative({ type: 'quick-play-save', quickPlay: message.quickPlay === true }, sendResponse);
+    return true;
+  }
   if (message?.type === 'popup-health') {
     // Older hosts ignore includeHealth and return a regular pong.
     if (_sender.url !== chrome.runtime.getURL('popup.html')) return false;
-    sendNative({ type: 'ping', includeHealth: true }, sendResponse);
+    sendNative({ type: 'ping', includeHealth: true }, result => {
+      if (message.resumeTest && result.ok && sampleTask && Date.now() < sampleExpires)
+        sampleTask.then(sample => sendResponse({ ...result, sample }));
+      else sendResponse(result);
+    });
     return true;
   }
   if (message?.type === 'heartbeat' || message?.type === 'status') {

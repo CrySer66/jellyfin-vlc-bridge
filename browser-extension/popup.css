@@ -103,7 +103,7 @@ dd { font-size: 12px; color: var(--muted); font-weight: 650; text-align: right; 
   font-weight: 720;
   padding: 8px 12px;
 }
-.button--primary, #retry:has(+ #download[hidden]) {
+.button--primary, .actions:has(#sample[hidden]) #retry, #sample {
   background: var(--primary);
   border-color: #9272f4;
 }
@@ -128,3 +128,12 @@ body:has(details[open]) .checks div { min-height: 40px; }
   h1 span { color: CanvasText; }
   .status__dot { border: 1px solid CanvasText; }
 }
+
+.actions { display: flex; gap: 8px; }
+.actions .button { flex: 1; padding-inline: 5px; font-size: 12px; }
+#preferences label { display: flex; align-items: center; gap: 9px; font-weight: 720; cursor: pointer; }
+#preferences input { margin: 0; width: 17px; height: 17px; accent-color: #966dfa; }
+#quick-hint { margin: 3px 0 0 26px; font-size: 11px; color: var(--muted); }
+body:has(#preferences:not([hidden])) main { gap: 9px; }
+body:has(#preferences:not([hidden])) header { min-height: 84px; padding-block: 14px; }
+body:has(#preferences:not([hidden])) .checks div { min-height: 38px; }

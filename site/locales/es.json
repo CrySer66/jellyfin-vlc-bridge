@@ -50,7 +50,7 @@
   "setup": "Descarga el instalador",
   "store": "Instala la extensión",
   "capture": "Panel de control de Windows en inglés",
-  "alt": "Vista previa del Bridge con el servidor conectado, VLC detectado y la extensión activa.",
+  "alt": "Vista del Bridge para Windows con el botón Test playback y el estado de Jellyfin, VLC y Chrome.",
   "enlarge": "Ampliar captura",
   "guide": "Guía completa en inglés",
   "verify": "Verificar la descarga",
@@ -62,6 +62,10 @@
     [
       "¿Necesito tanto la aplicación como la extensión?",
       "Sí. La extensión añade el botón <strong>Reproducir con VLC</strong> en Chrome. La aplicación de Windows recibe tu selección y abre VLC en este PC. El servidor Jellyfin puede estar en otro equipo."
+    ],
+    [
+      "¿Cómo inicio una película con un clic?",
+      "Con el Bridge 1.24.0 y la extensión 1.12.0 o posterior, activa <strong>Reproducción con un clic</strong> en el panel de Chrome. Para ver las opciones, mantén pulsada la tecla <kbd>Mayús</kbd> al hacer clic en <strong>Reproducir con VLC</strong>. Si hay varias versiones, podrás elegir el archivo."
     ],
     [
       "¿Jellyfin guarda mi progreso?",
@@ -87,7 +91,7 @@
     ],
     [
       "Veo el botón, pero VLC no se abre",
-      "Confirma con <strong>Abrir en VLC</strong>. Abre <strong>Jellyfin VLC Bridge</strong> en el menú Inicio y pulsa <strong>Test connection</strong>. Verifica que se detecte VLC. Si falla la conexión con Chrome, abre <strong>Diagnostics → Repair browser</strong> y vuelve a cargar Jellyfin."
+      "Abre <strong>Jellyfin VLC Bridge</strong> desde el menú Inicio y pulsa <strong>Test playback</strong>. Si ves el vídeo de prueba, comprueba que la película se reproduce en Jellyfin. Si Chrome no se conecta, selecciona <strong>Diagnostics → Repair browser</strong> y vuelve a cargar Jellyfin."
     ],
     [
       "Quick Connect no funciona",
@@ -117,5 +121,7 @@
   "resultInfo": "En tu PC, VLC abre la versión elegida. Jellyfin guarda tu progreso si la sincronización está activada.",
   "again": "Repetir la demo",
   "back": "Atrás",
-  "finish": "Ver la instalación"
+  "finish": "Ver la instalación",
+  "checkTitle": "Comprueba tu instalación",
+  "checkBody": "En el Bridge 1.24.0, pulsa <strong>Test playback</strong>. VLC reproduce un vídeo de seis segundos sin sonido y sin modificar tu historial de Jellyfin."
 }

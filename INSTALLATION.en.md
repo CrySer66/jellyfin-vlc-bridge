@@ -56,6 +56,14 @@ Open the extension in Chrome, then select **Test connection** in the Control Cen
 
 With Bridge 1.22.0 and extension 1.10.0, Chrome also displays all three results. Older extensions continue to work. Jellyfin and VLC update recommendations use reference versions shipped with the Bridge. Back up the server before updating it.
 
+## Test playback and enable one-click playback
+
+Starting with Windows app version 1.24.0, **Test playback** checks your Jellyfin account and plays a silent six-second video in VLC. Let the clip finish. The Bridge streams the bundled video through the local HTTP relay. The test leaves your Jellyfin viewing history untouched. It does not check individual movie permissions or SMB shares.
+
+Starting with extension 1.12.0, you can also run the test from the Chrome popup. If VLC takes focus, reopen the popup just after the test to see the result.
+
+Enable **One-click playback** in the popup for direct launches. The default is off. **Shift + click** on **Play with VLC** always opens the options. For shows and episodes, first select a playback scope and remember your choices. When several versions are offered you still get to choose. You can turn the option off in the popup at any time.
+
 ## First playback
 
 1. Reload the Jellyfin page.

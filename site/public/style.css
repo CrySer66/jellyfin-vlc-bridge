@@ -127,7 +127,10 @@ strong { font-weight: 650; color: #edeef7 }
 .preview span,.dismiss,.to-top { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; background: #191927; color: white; border: 1px solid #fff2 }
 .preview span { position: absolute; right: 21px; bottom: 21px; transition: transform .2s }
 .preview:hover span { transform: scale(1.12) }
-figcaption { margin-top: 14px; text-align: center; color: #a7a9be; font-size: 13px }
+.playback-tip { position: relative; display: flex; align-items: flex-start; gap: 14px; margin: 20px 6px 0 }
+.playback-tip>span { flex: none; display: grid; place-items: center; width: 36px; height: 36px; color: #bcabff; background: #a386ff1a; border: 1px solid #aa90ff33; border-radius: 12px }
+.playback-tip .play { width: 15px; height: 15px; margin-left: 2px }
+.playback-tip p { margin-top: 4px; font-size: 14px; line-height: 1.65 }
 
 /* Help and footer */
 .help-grid { display: grid; grid-template-columns: 35% 1fr; gap: 11% }

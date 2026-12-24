@@ -42,6 +42,24 @@ assert.equal(bridge.buttonPresentation('unavailable').label, 'Check the connecti
 assert.equal(bridge.buttonPresentation('unavailable').disabled, false);
 assert.equal(bridge.buttonPresentation('missing').disabled, false);
 assert.equal(bridge.buttonPresentation('checking').disabled, true);
+assert.equal(bridge.buttonPresentation('success').disabled, true);
+const movie = { itemType: 'Movie', totalCount: 1, mediaSources: [{ id:'hd' }], hasResume:true };
+assert.deepEqual(bridge.quickPlayOptions(movie, {}, 'single'), { scope:'single', startMode:'resume', mediaSourceId:'hd' });
+assert.equal(bridge.quickPlayOptions({ ...movie, mediaSources:[{ id:'hd' }, { id:'4k' }] }, {}, 'single'), null);
+for (const invalid of [{ totalCount:0 }, { totalCount:2 }, { mediaSources:null }, { itemType:'Unknown' }])
+  assert.equal(bridge.quickPlayOptions({ ...movie, ...invalid }, {}, 'single'), null);
+const season = { itemType:'Season', totalCount:4, mediaSources:[], hasResume:true };
+assert.equal(bridge.quickPlayOptions(season, {}, 'following'), null);
+const prefs = { rememberChoices:true, startMode:'restart', scopes:{ season:'all' } };
+assert.equal(bridge.quickPlayOptions(season, prefs, 'following'), null);
+assert.deepEqual(bridge.quickPlayOptions(season, prefs, 'all'), { scope:'all', startMode:'restart', mediaSourceId:'' });
+assert.equal(bridge.quickPlayOptions(season, { ...prefs, rememberChoices:false }, 'following'), null);
+for (const errorCode of ['configuration_required','server_timeout','server_unreachable','server_response',
+  'vlc_missing','vlc_launch','vlc_exited','vlc_control','decode_failed','relay_failed','share_missing','source_changed','empty_queue']) {
+  const message = bridge.requestErrorMessage({ errorCode, error:'sensitive' });
+  assert.ok(message.length > 10 && !message.includes('sensitive'));
+  assert.notEqual(message, bridge.requestErrorMessage({}));
+}
 assert.equal(bridge.buttonPresentation('reload').label, 'Reload Jellyfin');
 assert.equal(bridge.formatDuration(42 * 60), '42 min');
 assert.equal(bridge.formatDuration(2 * 3600 + 13 * 60), '2 h 13 min');
@@ -146,7 +164,7 @@ vm.runInNewContext(backgroundScript, {
   JellyfinVlcBridge: bridge,
   importScripts() {},
   setTimeout(callback, milliseconds) {
-    assert.equal(milliseconds, 10000);
+    assert.ok([10000, 30000, 50000].includes(milliseconds));
     timers.set(++timerId, callback);
     return timerId;
   },
@@ -166,6 +184,16 @@ let healthReply;
 assert.equal(onMessage({type:'popup-health'}, {url:runtime.getURL('popup.html')}, r => { healthReply = r; }), true);
 assert.equal(nativePayloads.at(-1).includeHealth, true);
 assert.equal(healthReply.response.bridgeVersion, '1.18.1');
+for (const type of ['quick-play-save','playback-test']) {
+  const msg = { type, quickPlay:true, path:'must not cross' };
+  const count = nativePayloads.length;
+  assert.equal(onMessage(msg, { url:'https://test.invalid/web/' }, () => {}), false);
+  assert.equal(nativePayloads.length, count);
+  assert.equal(onMessage(msg, { url:runtime.getURL('popup.html') }, () => {}), true);
+  assert.equal(nativePayloads.at(-1).type, type);
+  assert.equal(nativePayloads.at(-1).path, undefined);
+  assert.equal(nativePayloads.at(-1).quickPlay, type === 'quick-play-save' ? true : undefined);
+}
 assert.equal(timers.size, 0, 'Successful pings clear their timeout');
 transportError = { message: 'Specified native messaging host not found.' };
 assert.equal(relay({ type: 'status' }).errorCode, 'native_missing');
@@ -190,7 +218,17 @@ assert.equal(onMessage({ type: 'play', itemId: 'media-id' }, {}, result => delay
 assert.equal(timers.size, 0, 'A slow launch must not time out and invite duplicate playback');
 pendingNativeCallback({ accepted: true });
 assert.equal(delayedPlayback[0].ok, true);
+const senderPopup = { url:runtime.getURL('popup.html') };
+const beforeSamples = nativePayloads.length;
+onMessage({type:'playback-test'}, senderPopup, () => {});
+const finishSample = pendingNativeCallback;
+onMessage({type:'playback-test'}, senderPopup, () => {});
+assert.equal(nativePayloads.length, beforeSamples + 1, 'Reopening a test never starts a second VLC');
+finishSample({accepted:true});
 deferNative = false;
+let replay;
+onMessage({type:'popup-health',resumeTest:true}, senderPopup, answer => { replay = answer.sample; });
+process.once('beforeExit', () => assert.equal(replay.ok, true, 'Result survives popup closure'));
 for (const type of ['inspect', 'play', 'preferences-get', 'preferences-save']) {
   nativeResponse = { accepted: false, errorCode: 'authentication_required', error: 'Jellyfin rejected the connection' };
   const failed = relay({ type, itemId: 'media-id' });
@@ -214,7 +252,7 @@ assert.equal(nativePayloads.at(-1).extensionVersion, manifest.version);
 // installation prompt; recovery must show a concrete Jellyfin playback step.
 const popupElements = new Map();
 for (const id of ['status', 'status-title', 'status-detail', 'version', 'retry', 'download', 'website', 'github', 'support',
-  'guide','guide-one','guide-two','guide-three','guide-title','bridge-check','server-check','player-check']) {
+  'sample','quick','quick-label','quick-hint','preferences','guide','guide-one','guide-two','guide-three','guide-title','bridge-check','server-check','player-check']) {
   popupElements.set(id, { hidden: false, listeners: {}, addEventListener(type, listener) { this.listeners[type] = listener; } });
 }
 let popupResponse = { ok: false, errorCode: 'native_transport' };
@@ -222,6 +260,11 @@ let popupThrows = false;
 const popupRuntime = {
   getManifest: () => manifest,
   sendMessage(message, callback) {
+    if (message.type === 'quick-play-save') {
+      callback({ ok:true, response: {quickPlay:message.quickPlay} });
+      return;
+    }
+    if (message.type === 'playback-test') { callback({ok:true}); return; }
     assert.equal(message.type, 'popup-health');
     if (popupThrows) throw new Error('Disconnected extension');
     callback(popupResponse);
@@ -265,6 +308,18 @@ popupResponse.response = {jellyfinConnected:true,vlcReady:true};
 popupElements.get('retry').listeners.click();
 assert.equal(popupElements.get('status-title').textContent, 'Ready to play');
 assert.equal(popupElements.get('guide').open,false);
+assert.equal(popupElements.get('preferences').hidden, true);
+assert.equal(popupElements.get('sample').hidden, true);
+popupResponse.response = {jellyfinConnected:true,vlcReady:true,quickPlay:false,supportsPlaybackTest:true};
+popupElements.get('retry').listeners.click();
+assert.equal(popupElements.get('preferences').hidden,false);
+assert.equal(popupElements.get('sample').hidden,false);
+popupElements.get('quick').checked = true;
+popupElements.get('quick').listeners.change();
+assert.equal(popupElements.get('quick').checked,true);
+assert.match(popupElements.get('status-detail').textContent,/Shift/);
+popupElements.get('sample').listeners.click();
+assert.match(popupElements.get('status-detail').textContent,/decoded/);
 popupThrows = true;
 popupElements.get('retry').listeners.click();
 assert.equal(popupElements.get('status').className, 'status status--unavailable');

@@ -50,7 +50,7 @@
   "setup": "Téléchargez l’installateur",
   "store": "Installez l’extension",
   "capture": "Centre de contrôle Windows",
-  "alt": "Aperçu du Bridge avec le serveur Jellyfin connecté, VLC détecté et l’extension active.",
+  "alt": "Vue d’ensemble du Bridge Windows avec le bouton Tester la lecture et les états de Jellyfin, de VLC et de Chrome.",
   "enlarge": "Agrandir la capture",
   "guide": "Guide complet",
   "verify": "Vérifier le téléchargement",
@@ -62,6 +62,10 @@
     [
       "Faut-il installer l’application et l’extension ?",
       "Oui. L’extension ajoute le bouton <strong>Lire avec VLC</strong> dans Chrome. L’application Windows reçoit votre choix et ouvre VLC sur ce PC. Le serveur Jellyfin peut se trouver sur une autre machine."
+    ],
+    [
+      "Comment lancer un film en un clic ?",
+      "Avec le Bridge 1.24.0 et l’extension 1.12.0 ou une version ultérieure, activez <strong>Lecture en un clic</strong> dans le panneau Chrome. Pour revoir les options, maintenez <kbd>Maj</kbd> en cliquant sur <strong>Lire avec VLC</strong>. Si le film existe en plusieurs versions, vous choisissez toujours le fichier."
     ],
     [
       "Ma progression est-elle enregistrée ?",
@@ -87,7 +91,7 @@
     ],
     [
       "Le bouton apparaît, mais VLC ne s’ouvre pas",
-      "Confirmez votre choix avec <strong>Lancer dans VLC</strong>. Ouvrez ensuite <strong>Jellyfin VLC Bridge</strong> dans le menu Démarrer et choisissez <strong>Tester la connexion</strong>. Vérifiez que VLC est détecté. Si la liaison avec Chrome est incomplète, ouvrez <strong>Diagnostic → Réparer navigateur</strong>, puis rechargez Jellyfin."
+      "Ouvrez <strong>Jellyfin VLC Bridge</strong> dans le menu Démarrer et cliquez sur <strong>Tester la lecture</strong>. Si la vidéo de test fonctionne, vérifiez que le film est lisible dans Jellyfin. En cas de problème de liaison avec Chrome, choisissez <strong>Diagnostic → Réparer navigateur</strong> et rechargez Jellyfin."
     ],
     [
       "Quick Connect ne fonctionne pas",
@@ -117,5 +121,7 @@
   "resultInfo": "Sur votre PC, VLC ouvre la version choisie. Votre progression revient dans Jellyfin si la synchronisation est activée.",
   "again": "Rejouer la démo",
   "back": "Retour",
-  "finish": "Voir l’installation"
+  "finish": "Voir l’installation",
+  "checkTitle": "Vérifiez votre installation",
+  "checkBody": "Dans le Bridge 1.24.0, cliquez sur <strong>Tester la lecture</strong>. VLC lit une vidéo muette de six secondes sans modifier votre historique Jellyfin."
 }

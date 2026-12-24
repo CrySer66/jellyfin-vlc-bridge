@@ -9,6 +9,13 @@
   const detail = document.getElementById('status-detail');
   const retry = document.getElementById('retry');
   const download = document.getElementById('download');
+  const preferences = document.getElementById('preferences');
+  const quick = document.getElementById('quick');
+  const sample = document.getElementById('sample');
+  sample.textContent = t('testPlayback');
+  sample.title = t('testHint');
+  document.getElementById('quick-label').textContent = t('quickPlayLabel');
+  document.getElementById('quick-hint').textContent = t('quickPlayHint');
 
   document.documentElement.lang = i18n.locale().split('-')[0] || 'en';
   document.getElementById('version').textContent =
@@ -58,6 +65,9 @@
     row('player-check', !details ? unknown : t(player ? 'popupOK' : 'popupNotFound'),
       !details ? '' : player ? 'good' : 'warn');
     if (details && (!server || !player)) availability = 'attention';
+    preferences.hidden = !connected || typeof info.quickPlay !== 'boolean';
+    quick.checked = info.quickPlay === true;
+    sample.hidden = !server || !player || info.supportsPlaybackTest !== true;
     guide.open = availability !== 'ready';
     status.className = `status status--${availability}`;
     retry.disabled = false;
@@ -67,7 +77,7 @@
 
     if (availability === 'ready') {
       title.textContent = t('popupReadyTitle');
-      detail.textContent = t('popupReadyDetail');
+      detail.textContent = t(quick.checked ? 'quickPlayReady' : 'popupReadyDetail');
       if (details) title.textContent = t('popupAllReady');
       else detail.textContent += ' ' + t('popupOlder');
     } else if (availability === 'attention') {
@@ -82,7 +92,44 @@
     }
   }
 
-  function checkStatus() {
+  function popupAction(request, complete) {
+    quick.disabled = sample.disabled = retry.disabled = true;
+    const finish = result => {
+      quick.disabled = sample.disabled = retry.disabled = false;
+      complete(result);
+    };
+    try {
+      chrome.runtime.sendMessage(request, result =>
+        finish(chrome.runtime.lastError ? { errorCode: 'native_transport' } : result));
+    } catch { finish({ errorCode: 'native_transport' }); }
+  }
+
+  quick.addEventListener('change', () => {
+    const enabled = quick.checked;
+    popupAction({ type: 'quick-play-save', quickPlay: enabled }, result => {
+      if (!result?.ok || result.response?.quickPlay !== enabled) {
+        quick.checked = !enabled;
+        detail.textContent = t('quickSaveFailed');
+      } else if (!sample.hidden) {
+        detail.textContent = t(enabled ? 'quickPlayReady' : 'popupReadyDetail');
+      }
+    });
+  });
+  sample.addEventListener('click', () => {
+    status.className = 'status status--checking';
+    title.textContent = t('testProgress');
+    detail.textContent = t('testHint');
+    popupAction({ type: 'playback-test' }, renderSample);
+  });
+
+  function renderSample(result) {
+    status.className = result?.ok ? 'status status--ready' : 'status status--attention';
+    title.textContent = t(result?.ok ? 'testPassed' : 'testUnable');
+    detail.textContent = result?.ok ? t('testSuccess') : bridge.requestErrorMessage(result);
+  }
+
+  function checkStatus(resumeTest = false) {
+    preferences.hidden = sample.hidden = true;
     retry.disabled = true;
     download.hidden = true;
     status.className = 'status status--checking';
@@ -90,13 +137,14 @@
     title.textContent = t('popupCheckingTitle');
     detail.textContent = t('popupCheckingDetail');
     try {
-      chrome.runtime.sendMessage({ type: 'popup-health' }, result => {
+      chrome.runtime.sendMessage({ type: 'popup-health', resumeTest }, result => {
         renderStatus(chrome.runtime.lastError ? 'unavailable' : bridge.availabilityFromResult(result), result?.response);
+        if (result?.sample && !sample.hidden) renderSample(result.sample);
       });
     } catch {
       renderStatus('unavailable');
     }
   }
-  retry.addEventListener('click', checkStatus);
-  checkStatus();
+  retry.addEventListener('click', () => checkStatus());
+  checkStatus(true);
 })();

@@ -56,8 +56,12 @@ public sealed record VlcStatus(
     [property: JsonPropertyName("volume")] int Volume,
     [property: JsonPropertyName("currentplid")] int CurrentPlaylistId = -1)
 {
+    [JsonPropertyName("stats")]
+    public VlcStatistics? Statistics { get; init; }
     public bool IsPaused => string.Equals(State, "paused", StringComparison.OrdinalIgnoreCase);
     public bool IsActive => IsPaused || string.Equals(State, "playing", StringComparison.OrdinalIgnoreCase);
     public long PositionTicks => Math.Max(0, Time) * TimeSpan.TicksPerSecond;
     public long DurationTicks => Math.Max(0, Length) * TimeSpan.TicksPerSecond;
 }
+
+public sealed record VlcStatistics([property: JsonPropertyName("decodedvideo")] long DecodedVideo);

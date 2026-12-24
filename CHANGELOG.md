@@ -1,5 +1,21 @@
 # Historique des versions
 
+## 1.24.0 — Tester la lecture et mieux reprendre un film
+
+- **Testez votre installation.** Dans le centre de contrôle Windows, cliquez sur **Tester la lecture**. Le Bridge vérifie votre connexion à Jellyfin et fait lire à VLC une vidéo muette de six secondes, sans modifier votre historique.
+- **Retrouvez votre position après un arrêt rapide.** Le Bridge relève la position du film chaque seconde sur le PC. Les envois périodiques à Jellyfin restent espacés de dix secondes. Une pause ou une reprise déclenche aussi une synchronisation.
+- **Identifiez les problèmes de lecture.** Les messages distinguent les problèmes de connexion, les fichiers indisponibles et les erreurs de démarrage de VLC. Après une réparation, le centre de contrôle vérifie la liaison au navigateur.
+- Les réglages du panneau Chrome et de la fenêtre de lecture sont conservés même si vous les modifiez en même temps.
+
+Pour mettre à jour Windows, lancez **JellyfinVlcBridge-1.24.0-Setup.exe**. Votre connexion et vos réglages sont conservés.
+
+**Chrome** — L’extension 1.11.0 reste compatible. La lecture en un clic et le test depuis le panneau Chrome nécessitent l’extension 1.12.0, distribuée séparément via le [Chrome Web Store](https://chromewebstore.google.com/detail/hkjbodgdbjhignhlbecchiigcfigpidp). Le test depuis l’application Windows fonctionne dès maintenant.
+
+## Extension Chrome 1.12.0 — Préparée pour le Chrome Web Store
+
+- Activez **Lecture en un clic** pour lancer un film avec vos choix habituels. **Maj + clic** affiche les options. Vous gardez le choix du fichier si plusieurs versions sont proposées.
+- Avec le Bridge 1.24.0, lancez **Tester la lecture** depuis le panneau Chrome. Les nouveaux messages sont disponibles en français, en anglais et en espagnol. Aucune permission supplémentaire.
+
 ## 1.23.0 — Identité visuelle
 
 - Le centre de contrôle Windows et les assistants d’installation et de désinstallation reprennent le logo, les couleurs et le paysage du site.
