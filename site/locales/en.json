@@ -50,7 +50,7 @@
   "setup": "Download the installer",
   "store": "Install the extension",
   "capture": "Windows Control Center",
-  "alt": "Preview of the Bridge with Jellyfin connected, VLC detected and the extension active.",
+  "alt": "Windows Bridge overview showing Test playback and the status of Jellyfin, VLC and Chrome.",
   "enlarge": "Enlarge screenshot",
   "guide": "Full guide",
   "verify": "Verify the download",
@@ -62,6 +62,10 @@
     [
       "Do I need both the app and the extension?",
       "Yes. The extension adds a <strong>Play with VLC</strong> button in Chrome. The Windows app receives your selection and opens VLC on this PC. Your Jellyfin server can run on a different device."
+    ],
+    [
+      "How do I start a movie with one click?",
+      "With Bridge 1.24.0 and extension 1.12.0 or later, turn on <strong>One-click playback</strong> in the Chrome extension panel. Hold <kbd>Shift</kbd> while clicking <strong>Play with VLC</strong> to review your options. If the movie has multiple versions, you still choose the file."
     ],
     [
       "Will Jellyfin save my progress?",
@@ -87,7 +91,7 @@
     ],
     [
       "I see the button but VLC won’t open",
-      "Confirm with <strong>Launch in VLC</strong>. Open <strong>Jellyfin VLC Bridge</strong> from the Start menu and click <strong>Test connection</strong>. Check that VLC is detected. If the Chrome connection is incomplete, open <strong>Diagnostics → Repair browser</strong> and reload Jellyfin."
+      "Open <strong>Jellyfin VLC Bridge</strong> from the Start menu and select <strong>Test playback</strong>. If the clip plays, check that the movie plays in Jellyfin. If Chrome cannot connect, select <strong>Diagnostics → Repair browser</strong> and reload Jellyfin."
     ],
     [
       "Quick Connect isn’t working",
@@ -117,5 +121,7 @@
   "resultInfo": "On your PC, VLC opens the selected version. Jellyfin saves your playback position when sync is enabled.",
   "again": "Replay demo",
   "back": "Back",
-  "finish": "See installation steps"
+  "finish": "See installation steps",
+  "checkTitle": "Check your setup",
+  "checkBody": "In Bridge 1.24.0, select <strong>Test playback</strong>. VLC plays a silent six-second clip without changing your Jellyfin viewing history."
 }

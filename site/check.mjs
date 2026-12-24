@@ -33,7 +33,11 @@ for (const path of ['', ...langs]) {
       assert.ok(file.startsWith(resolve(root) + sep) && statSync(file).isFile(), href);
     }
   }
-  assert.equal((html.match(/<details>/g) ?? []).length, 9);
+  assert.equal((html.match(/<details>/g) ?? []).length, 10);
+  assert.ok(html.includes(data.checkBody) && html.includes(data.checkTitle));
+  const strings = JSON.parse(read(new URL(`../browser-extension/_locales/${lang}/messages.json`, import.meta.url)));
+  assert.ok(html.includes(strings.quickPlayLabel.message), lang);
+  assert.ok(html.includes(data.launch) && html.includes(data.play), lang);
   assert.equal((html.match(/<li>/g) ?? []).length, 3);
   assert.equal((html.match(/data-step="/g) ?? []).length, 3);
   assert.ok(!/(?:<script|<img)[^>]+src="https?:/i.test(html));

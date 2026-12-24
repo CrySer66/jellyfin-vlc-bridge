@@ -48,7 +48,7 @@ The Windows app supports English and French. The extension adds Spanish starting
 
 ## Need help?
 
-Open **Jellyfin VLC Bridge** from the Start menu: the application checks your connection and explains what to do if playback does not start.
+Open **Jellyfin VLC Bridge** from the Start menu and click **Test playback**. A silent six-second clip helps you check the connection and VLC playback without changing your viewing history.
 
 Read the [installation and troubleshooting guide](INSTALLATION.en.md). If Windows displays SmartScreen, see the [download verification guide](docs/VERIFY_DOWNLOADS.md): the application does not yet have a Windows code signature.
 

@@ -12,11 +12,11 @@ Des versions Linux ou macOS ne sont pas prévues tant qu'elles ne peuvent pas
 
 | Canal | État constaté |
 |---|---|
-| [Application Windows sur GitHub](https://github.com/CrySer66/jellyfin-vlc-bridge/releases/latest) | [Version 1.23.0](https://github.com/CrySer66/jellyfin-vlc-bridge/releases/tag/v1.23.0) publiée avec son installateur, son archive ZIP et ses empreintes SHA-256. |
-| [Extension sur le Chrome Web Store](https://chromewebstore.google.com/detail/hkjbodgdbjhignhlbecchiigcfigpidp) | La version 1.11.0 a été envoyée à Google pour examen. La fiche du Store indique la version disponible. |
-| Versions des sources | Bridge 1.23.0 et extension 1.11.0. |
+| [Application Windows sur GitHub](https://github.com/CrySer66/jellyfin-vlc-bridge/releases/latest) | [Version 1.24.0](https://github.com/CrySer66/jellyfin-vlc-bridge/releases/tag/v1.24.0) publiée avec son installateur, son archive ZIP et ses empreintes SHA-256. |
+| [Extension sur le Chrome Web Store](https://chromewebstore.google.com/detail/hkjbodgdbjhignhlbecchiigcfigpidp) | La 1.11.0 a été publiée. Le ZIP de la 1.12.0 est prêt pour une soumission séparée à Google. |
+| Versions des sources | Bridge 1.24.0 et extension 1.12.0. |
 
-La publication Windows et la validation de l’extension sont indépendantes. Le Bridge 1.23.0 fonctionne avec l’extension 1.10.0. Consultez les [captures et les descriptions de la 1.11.0](../assets/chrome-web-store/1.11.0/).
+La publication Windows et la validation de l’extension sont indépendantes. Le Bridge 1.24.0 fonctionne avec l’extension 1.11.0. Consultez les [captures et les descriptions de la 1.11.0](../assets/chrome-web-store/1.11.0/).
 
 ## Étapes prévues
 
@@ -57,11 +57,11 @@ Linux and macOS builds are not planned while they cannot be tested properly.
 
 | Channel | Observed status |
 |---|---|
-| [Windows app on GitHub](https://github.com/CrySer66/jellyfin-vlc-bridge/releases/latest) | [Version 1.23.0](https://github.com/CrySer66/jellyfin-vlc-bridge/releases/tag/v1.23.0) includes the installer, ZIP archive and SHA-256 checksums. |
-| [Chrome Web Store extension](https://chromewebstore.google.com/detail/hkjbodgdbjhignhlbecchiigcfigpidp) | Version 1.11.0 was submitted to Google for review. The store listing shows which version is available. |
-| Source versions | Bridge 1.23.0 and extension 1.11.0. |
+| [Windows app on GitHub](https://github.com/CrySer66/jellyfin-vlc-bridge/releases/latest) | [Version 1.24.0](https://github.com/CrySer66/jellyfin-vlc-bridge/releases/tag/v1.24.0) includes the installer, ZIP archive and SHA-256 checksums. |
+| [Chrome Web Store extension](https://chromewebstore.google.com/detail/hkjbodgdbjhignhlbecchiigcfigpidp) | Version 1.11.0 was published. The 1.12.0 package is ready for separate submission to Google. |
+| Source versions | Bridge 1.24.0 and extension 1.12.0. |
 
-The Windows release and the Chrome Web Store review are independent. Bridge 1.23.0 works with extension 1.10.0. See the [screenshots and descriptions for 1.11.0](../assets/chrome-web-store/1.11.0/).
+The Windows release and the Chrome Web Store review are independent. Bridge 1.24.0 works with extension 1.11.0. See the [screenshots and descriptions for 1.11.0](../assets/chrome-web-store/1.11.0/).
 
 ## Planned steps
 

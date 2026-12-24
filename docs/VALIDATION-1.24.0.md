@@ -1,6 +1,6 @@
 # Jellyfin VLC Bridge 1.24.0 et Chrome 1.12.0
 
-**Version de développement locale** · Branche `feature/bridge-1.24.0-local`
+La version Windows et l’extension Chrome sont distribuées séparément.
 
 ## Ce qui change
 
@@ -50,4 +50,8 @@ dotnet tests/JellyfinVlcBridge.Tests/bin/Release/net10.0/JellyfinVlcBridge.Tests
 
 La commande `playback-test --json` du Bridge vérifie aussi le compte Jellyfin configuré. Le champ `passed` indique le résultat du test. Le fichier MP4 fait partie des ressources de l’application. Le script facultatif `tools/Build-PlaybackSample.cjs` le régénère avec Sharp et FFmpeg.
 
-Avant une future publication, vérifier le parcours complet avec l’extension chargée, l’intégration Windows enregistrée et une bibliothèque de test, notamment la sélection d’une autre version et l’enchaînement réel des épisodes.
+## Vérification dans Jellyfin Web
+
+Sur Jellyfin 12.4.0 et VLC 3.0.24, le Bridge installé et la seule extension 1.12.0 chargée dans Chrome ont permis de vérifier la lecture en un clic, le raccourci Maj + clic, la pause, la reprise après rechargement et le passage automatique à l’épisode suivant. Sur les lectures mesurées, l’écart entre les positions de VLC et de Jellyfin ne dépassait pas une seconde. Les essais ont utilisé VLC sans son ni affichage. La sélection de plusieurs versions d’un même titre a été testée sur des données de démonstration.
+
+Pour reproduire cet essai, activez une seule copie de l’extension et rechargez Jellyfin. Une copie locale et une copie du Store actives en même temps peuvent modifier le même bouton.

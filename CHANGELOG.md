@@ -1,17 +1,20 @@
 # Historique des versions
 
-## 1.24.0 — Développement local
+## 1.24.0 — Tester la lecture et mieux reprendre un film
 
-- Test de lecture avec une vidéo muette intégrée, vérification de la connexion Jellyfin, du relais local et du décodage dans VLC.
-- Messages de dépannage plus précis pour la connexion, les versions de média, le réseau et le démarrage de VLC.
-- La position de VLC est relevée chaque seconde pour les films. Les rapports périodiques au serveur restent espacés de dix secondes. Une fermeture rapide conserve la dernière position utile.
-- Avec le suivi actif, une fermeture de VLC avant la lecture est signalée à l’extension. Le centre de contrôle vérifie la liaison au navigateur après une réparation.
-- Les changements simultanés du panneau et de la fenêtre de lecture conservent leurs réglages respectifs.
+- **Testez votre installation.** Dans le centre de contrôle Windows, cliquez sur **Tester la lecture**. Le Bridge vérifie votre connexion à Jellyfin et fait lire à VLC une vidéo muette de six secondes, sans modifier votre historique.
+- **Retrouvez votre position après un arrêt rapide.** Le Bridge relève la position du film chaque seconde sur le PC. Les envois périodiques à Jellyfin restent espacés de dix secondes. Une pause ou une reprise déclenche aussi une synchronisation.
+- **Identifiez les problèmes de lecture.** Les messages distinguent les problèmes de connexion, les fichiers indisponibles et les erreurs de démarrage de VLC. Après une réparation, le centre de contrôle vérifie la liaison au navigateur.
+- Les réglages du panneau Chrome et de la fenêtre de lecture sont conservés même si vous les modifiez en même temps.
 
-## Extension Chrome 1.12.0 — Développement local
+Pour mettre à jour Windows, lancez **JellyfinVlcBridge-1.24.0-Setup.exe**. Votre connexion et vos réglages sont conservés.
 
-- Lecture en un clic sur demande, avec Maj + clic pour afficher les options. Les choix ambigus restent à confirmer.
-- Test de lecture depuis le panneau, messages en français, anglais et espagnol, sans permission supplémentaire.
+**Chrome** — L’extension 1.11.0 reste compatible. La lecture en un clic et le test depuis le panneau Chrome nécessitent l’extension 1.12.0, distribuée séparément via le [Chrome Web Store](https://chromewebstore.google.com/detail/hkjbodgdbjhignhlbecchiigcfigpidp). Le test depuis l’application Windows fonctionne dès maintenant.
+
+## Extension Chrome 1.12.0 — Préparée pour le Chrome Web Store
+
+- Activez **Lecture en un clic** pour lancer un film avec vos choix habituels. **Maj + clic** affiche les options. Vous gardez le choix du fichier si plusieurs versions sont proposées.
+- Avec le Bridge 1.24.0, lancez **Tester la lecture** depuis le panneau Chrome. Les nouveaux messages sont disponibles en français, en anglais et en espagnol. Aucune permission supplémentaire.
 
 ## 1.23.0 — Identité visuelle
 

@@ -48,7 +48,7 @@ Le centre de contrôle Windows fonctionne en français et en anglais. L’extens
 
 ## Besoin d’aide ?
 
-Ouvrez **Jellyfin VLC Bridge** depuis le menu Démarrer : l’application vérifie votre connexion et vous indique quoi faire si la lecture ne démarre pas.
+Ouvrez **Jellyfin VLC Bridge** depuis le menu Démarrer et cliquez sur **Tester la lecture**. Une vidéo muette de six secondes permet de vérifier la connexion et le démarrage de VLC sans toucher à votre historique.
 
 Consultez le [guide d’installation et de dépannage](INSTALLATION.md). Si Windows affiche SmartScreen, lisez le [guide de vérification du téléchargement](docs/VERIFY_DOWNLOADS.md) : l’application ne possède pas encore de signature Windows.
 

@@ -53,6 +53,7 @@ versions, sans changer la configuration d’authentification du serveur.
 | Tests de l’extension hors ligne | Couvrent les erreurs de préparation et le lancement simplifié avec un ancien Bridge ; ne remplacent pas une vérification dans Chrome. |
 | Essai réel Jellyfin 12.0.0, Bridge 1.18.1, extension 1.8.0 (10 septembre 2026) | Connexion existante conservée, aperçu complet, lancement depuis Chrome, vidéo décodée dans VLC, flux HTTP 206 et session Jellyfin en Direct Play à 50 secondes avec pause synchronisée. |
 | Jellyfin 10.x ; séries, reprise et versions multiples sur serveur réel | Authentification vérifiée dans les sources et comportements couverts par les tests hors ligne. Pas d’essai réel de ces combinaisons pendant cette validation. |
+| Jellyfin 12.4.0, Bridge 1.24.0, VLC 3.0.24 et extension 1.12.0 | Lecture en un clic, enregistrement de la position, reprise et enchaînement automatique des épisodes [vérifiés dans Chrome](VALIDATION-1.24.0.md). |
 | Jellyfin 12.4.0, Bridge 1.23.0, VLC 3.0.24 et extension 1.10.0 | Dans Chrome, le bouton « Lire avec VLC » a affiché les épisodes et la position de reprise. Un essai distinct du relais HTTP a confirmé la lecture dans VLC, avec la synchronisation désactivée pour ce test. |
 | Essai réel isolé Jellyfin 12.4.0, Bridge 1.21.0 sous .NET 10.0.15, VLC 3.0.24 (14 novembre 2026) | Deux lectures d’une vidéo synthétique par la boucle de lecture réelle du Bridge, décodage vidéo confirmé ; progression enregistrée à 9 secondes, reprise à 9 secondes puis progression enregistrée à 21 secondes. |
 
@@ -133,6 +134,7 @@ the server authentication settings.
 | Offline extension tests | Cover preparation errors and simplified playback with an older Bridge; do not replace a check in Chrome. |
 | Live Jellyfin 12.0.0, Bridge 1.18.1, extension 1.8.0 (10 September 2026) | Existing connection preserved; full preview; launch from Chrome; decoded video in VLC; HTTP 206 stream; Jellyfin Direct Play session at 50 seconds with synchronized pause. |
 | Jellyfin 10.x; series, resume and multiple versions on a real server | Authentication checked in upstream source and behavior covered by offline tests. These combinations were not tested live during this validation. |
+| Jellyfin 12.4.0, Bridge 1.24.0, VLC 3.0.24 and extension 1.12.0 | One-click playback, saving progress, resuming after a reload and automatic episode transitions verified in Chrome. |
 | Jellyfin 12.4.0, Bridge 1.23.0, VLC 3.0.24 and extension 1.10.0 | In Chrome, “Play with VLC” displayed the episode list and resume position. A separate HTTP relay test confirmed playback in VLC with progress sync disabled for that test. |
 | Isolated live Jellyfin 12.4.0, Bridge 1.21.0 on .NET 10.0.15, VLC 3.0.24 (14 November 2026) | Two plays of a synthetic video through the actual Bridge playback loop, with video decoding confirmed; progress saved at 9 seconds, resumed at 9 seconds, then saved at 21 seconds. |
 

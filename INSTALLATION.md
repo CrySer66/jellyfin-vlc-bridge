@@ -49,9 +49,9 @@ Avec le Bridge 1.22.0 et l’extension 1.10.0, les trois états sont aussi visib
 
 ## Tester la lecture et activer le mode en un clic
 
-Dans la version de développement Windows 1.24.0, **Tester la lecture** vérifie votre connexion Jellyfin, puis lance une vidéo muette de six secondes dans VLC. Laissez-la se terminer. Elle est intégrée au Bridge et passe par le relais HTTP local. Le test ne modifie pas votre historique Jellyfin. Il ne vérifie ni les droits sur un film précis ni les partages SMB.
+À partir de la version Windows 1.24.0, **Tester la lecture** vérifie votre connexion Jellyfin, puis lance une vidéo muette de six secondes dans VLC. Laissez-la se terminer. Elle est intégrée au Bridge et passe par le relais HTTP local. Le test ne modifie pas votre historique Jellyfin. Il ne vérifie ni les droits sur un film précis ni les partages SMB.
 
-Avec l’extension de développement 1.12.0, le même test est disponible dans le panneau Chrome. Si VLC ferme le panneau en passant au premier plan, rouvrez-le dès la fin du test pour consulter le résultat.
+À partir de la version 1.12.0 de l’extension, le même test est disponible dans le panneau Chrome. Si VLC ferme le panneau en passant au premier plan, rouvrez-le dès la fin du test pour consulter le résultat.
 
 Dans ce panneau, activez **Lecture en un clic** pour lancer directement les films dans VLC. Le réglage est désactivé par défaut. **Maj + clic** sur **Lire avec VLC** affiche toujours les options. Pour une série ou un épisode, choisissez d’abord les éléments à lire et cochez **Retenir ces choix**. Le Bridge demande encore confirmation si plusieurs versions sont proposées. Désactivez le mode à tout moment dans le panneau.
 
