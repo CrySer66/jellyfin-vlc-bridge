@@ -10,6 +10,7 @@ public sealed record PlaybackPreferences
     private static readonly HashSet<string> AllowedScopes =
         new(StringComparer.OrdinalIgnoreCase) { "single", "following", "all" };
 
+    public bool QuickPlay { get; init; }
     public bool RememberChoices { get; init; }
     public string StartMode { get; init; } = "resume";
     public Dictionary<string, string> Scopes { get; init; } = new(StringComparer.OrdinalIgnoreCase);
@@ -92,6 +93,25 @@ public static class PlaybackPreferencesStore
             BridgeLog.Warning("Préférences de lecture ignorées : " + exception.Message);
             return new PlaybackPreferences();
         }
+    }
+
+    // Popup and tab requests run in different native host processes. Atomic
+    // writes alone cannot prevent one from restoring the other's old setting.
+    public static PlaybackPreferences Update(Func<PlaybackPreferences, PlaybackPreferences> change, string? path = null)
+    {
+        using var gate = new Mutex(false, "JellyfinVlcBridge.PlaybackPreferences.Update");
+        try
+        {
+            if (!gate.WaitOne(TimeSpan.FromSeconds(3))) throw new IOException("Préférences occupées.");
+        }
+        catch (AbandonedMutexException) { } // Ownership has passed to this process.
+        try
+        {
+            var next = change(LoadOrDefault(path)).Validate();
+            Save(next, path);
+            return next;
+        }
+        finally { gate.ReleaseMutex(); }
     }
 
     public static void Save(PlaybackPreferences preferences, string? path = null)

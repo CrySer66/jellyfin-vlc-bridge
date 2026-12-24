@@ -108,6 +108,11 @@ internal static class DesktopControlTests
 
     private static void TestSuggestedAction()
     {
+        Equal("connect", DesktopBridge.PlaybackAction("authentication_required"));
+        Equal("settings", DesktopBridge.PlaybackAction("vlc_launch"));
+        Equal("refresh", DesktopBridge.PlaybackAction("server_timeout"));
+        Equal("ProbeDecode", DesktopBridge.PlaybackHint("decode_failed"));
+        Equal("DesktopHintRefresh", DesktopBridge.PlaybackHint("unknown"));
         Equal("refresh", DesktopBridge.SuggestedAction(null));
         var status = new Dictionary<string, object>();
         Equal("connect", DesktopBridge.SuggestedAction(status));

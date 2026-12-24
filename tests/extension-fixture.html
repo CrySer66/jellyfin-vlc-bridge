@@ -45,6 +45,7 @@
           else if (message.type === 'preferences-get') callback({
             ok: true,
             preferences: {
+              quickPlay: fixtureParams.has('quick') && !fixtureParams.has('legacy'),
               rememberChoices: location.search.includes('remember=true'),
               startMode: 'restart',
               scopes: { series: 'all' }
@@ -61,13 +62,14 @@
           else if (message.type === 'play' && fixtureParams.has('playError')) callback({
             ok: false, errorCode: fixtureParams.get('playError')
           });
-          else if (message.type === 'inspect') callback({
+          else if (message.type === 'inspect') setTimeout(() => callback({
             ok: true,
             inspection: {
               itemType: new URLSearchParams(location.search).get('type') || 'Series',
               title: 'Série de démonstration',
               scope: message.scope,
-              totalCount: message.scope === 'single' ? 1 : 4,
+              mediaSources: fixtureParams.has('versions') ? [{id:'hd',label:'1080p'}, {id:'uhd',label:'4K'}] : [],
+              totalCount: message.scope === 'single' || fixtureParams.get('type') === 'Movie' ? 1 : 4,
               totalDurationSeconds: message.scope === 'single' ? 2580 : 10320,
               hasResume: true,
               resumeSeconds: 1320,
@@ -78,7 +80,7 @@
                 { label: 'S01E05 — La conclusion', resumeSeconds: 0 }
               ].slice(0, message.scope === 'single' ? 1 : 4)
             }
-          });
+          }), Number(fixtureParams.get('delay') || 0));
           else callback?.({ ok: true });
         }
       }

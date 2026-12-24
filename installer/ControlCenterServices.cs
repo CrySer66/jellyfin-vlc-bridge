@@ -54,6 +54,34 @@ internal sealed class DesktopBridge : IDisposable
         return Boolean.TryParse(Text(values, key), out result) && result;
     }
 
+    internal static string PlaybackHint(string code)
+    {
+        switch (code)
+        {
+            case "authentication_required": return "DesktopHintReconnect";
+            case "configuration_required": return "DesktopHintConnect";
+            case "access_denied": return "ProbeAccess";
+            case "vlc_missing": case "vlc_launch": return "ProbeVlc";
+            case "vlc_control": return "ProbeControl";
+            case "decode_failed": return "ProbeDecode";
+            case "relay_failed": return "ProbeRelay";
+            case "server_response": return "ProbeServer";
+            case "server_timeout": return "ProbeTimeout";
+            case "server_unreachable": return "ProbeOffline";
+            default: return "DesktopHintRefresh";
+        }
+    }
+
+    internal static string PlaybackAction(string code)
+    {
+        switch (code)
+        {
+            case "configuration_required": case "authentication_required": return "connect";
+            case "vlc_missing": case "vlc_launch": case "vlc_control": case "decode_failed": return "settings";
+            default: return "refresh";
+        }
+    }
+
     internal static string SuggestedAction(IDictionary<string, object> status)
     {
         if (status == null) return "refresh";

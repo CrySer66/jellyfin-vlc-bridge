@@ -29,10 +29,29 @@ public static class VlcLauncher
 
     public static Process StartPlaylist(string executable, IReadOnlyList<VlcLaunchItem> media, VlcControlOptions? control = null)
     {
+        return Launch(executable, media, control, false, false);
+    }
+
+    internal static Process StartSample(string executable, string media, VlcControlOptions control, bool headless) =>
+        Launch(executable, [new VlcLaunchItem(media)], control, true, headless);
+
+    private static Process Launch(string executable, IReadOnlyList<VlcLaunchItem> media, VlcControlOptions? control, bool sample, bool headless)
+    {
         if (media.Count == 0) throw new ArgumentException("La liste de lecture VLC est vide.", nameof(media));
         var info = new ProcessStartInfo(executable) { UseShellExecute = false };
         info.ArgumentList.Add("--no-one-instance");
         info.ArgumentList.Add("--play-and-exit");
+        if (sample)
+        {
+            foreach (var option in new[] { "--ignore-config", "--no-metadata-network-access", "--network-caching=300", "--no-audio", "--no-loop", "--no-repeat", "--no-media-library", "--no-video-title-show", "--no-qt-privacy-ask" })
+                info.ArgumentList.Add(option);
+            if (headless)
+            {
+                info.ArgumentList.Add("--intf=dummy");
+                info.ArgumentList.Add("--vout=dummy");
+                info.CreateNoWindow = true;
+            }
+        }
         if (control is not null)
         {
             info.ArgumentList.Add("--extraintf=http");

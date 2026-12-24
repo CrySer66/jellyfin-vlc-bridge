@@ -17,6 +17,7 @@ static async Task<int> MainAsync(string[] args)
             "handle-uri" => await HandleUriAsync(args[1..]),
             "install-protocol" => InstallProtocol(),
             "doctor" => await DoctorAsync(),
+            "playback-test" => await TestPlaybackAsync(args[1..]),
             "status" => await StatusAsync(args[1..]),
             "support-bundle" => await SupportBundleAsync(args[1..]),
             "repair" => Repair(),
@@ -221,18 +222,15 @@ static async Task<int> PlayAsync(string[] args, Func<Task>? onStarted = null)
     var restartFirst = ParseStartMode(Optional(args, "--start"));
     var selectedMediaSourceId = ValidateOptionalIdentifier(Optional(args, "--media-source"), "version de média");
     var dryRun = args.Contains("--dry-run");
-    var config = BridgeConfig.Load();
-    var token = new EnvironmentOrWindowsCredentialStore().Read(SecretKeys.ForServer(config.ServerUrl));
-    if (string.IsNullOrWhiteSpace(token))
-        throw new InvalidOperationException("Jeton absent. Relancez configure ou définissez JELLYFIN_VLC_TOKEN.");
-    var vlc = VlcLauncher.Resolve(config.VlcPath);
+    var (config, token) = PlaybackCheck.Connection();
+    var vlc = dryRun ? VlcLauncher.Resolve(config.VlcPath) : PlaybackCheck.Player(config);
 
     using var http = new HttpClient { Timeout = Timeout.InfiniteTimeSpan };
     var jellyfin = new JellyfinClient(http, config.ServerUrl, token, config.DeviceId);
     var selected = await jellyfin.GetItemAsync(config.UserId, itemId);
     var queue = await PlaybackQueueResolver.ResolveAsync(jellyfin, config.UserId, selected, scope);
     if (queue.Count == 0)
-        throw new InvalidDataException("Cet élément ne contient aucun média lisible.");
+        throw new PlaybackException("empty_queue", "Cet élément ne contient aucun média lisible.");
 
     if (queue.Count > 1)
     {
@@ -260,10 +258,7 @@ static async Task<int> PlayAsync(string[] args, Func<Task>? onStarted = null)
 
 static async Task<int> InspectPlaybackAsync(string itemId, PlaybackScope scope)
 {
-    var config = BridgeConfig.Load();
-    var token = new EnvironmentOrWindowsCredentialStore().Read(SecretKeys.ForServer(config.ServerUrl));
-    if (string.IsNullOrWhiteSpace(token))
-        throw new InvalidOperationException("Jeton absent. Relancez la configuration Quick Connect.");
+    var (config, token) = PlaybackCheck.Connection();
 
     using var http = new HttpClient { Timeout = Timeout.InfiniteTimeSpan };
     var jellyfin = new JellyfinClient(http, config.ServerUrl, token, config.DeviceId);
@@ -333,7 +328,7 @@ static async Task PlayQueueAsync(
             {
                 var sourcePath = item.Path ?? item.MediaSources?.FirstOrDefault()?.Path
                     ?? throw new InvalidDataException($"Aucun chemin disponible pour {EpisodeLabel(item)}.");
-                media = PathMapper.Map(sourcePath, config.PathMappings);
+                media = MapShare(sourcePath, config.PathMappings);
             }
             else
             {
@@ -375,7 +370,12 @@ static async Task<PlaybackRunResult> PlayResolvedItemAsync(
     Func<Task>? onStarted = null)
 {
     var itemId = item.Id;
-    var mediaSource = MediaSourceSelector.Select(item, selectedMediaSourceId);
+    MediaSourceInfo? mediaSource;
+    try { mediaSource = MediaSourceSelector.Select(item, selectedMediaSourceId); }
+    catch (InvalidDataException) when (!string.IsNullOrEmpty(selectedMediaSourceId))
+    {
+        throw new PlaybackException("source_changed", "Choisissez à nouveau la version du média.");
+    }
     var mediaSourceId = mediaSource?.Id;
     var resumeTicks = restart ? 0 : item.UserData?.PlaybackPositionTicks ?? 0;
     var resumeAt = resumeTicks > 0 ? TimeSpan.FromTicks(resumeTicks) : (TimeSpan?)null;
@@ -394,7 +394,7 @@ static async Task<PlaybackRunResult> PlayResolvedItemAsync(
         var sourcePath = mediaSource?.Path ??
             (string.IsNullOrWhiteSpace(selectedMediaSourceId) ? item.Path : null)
             ?? throw new InvalidDataException("Jellyfin n'a retourné aucun chemin pour ce média.");
-        var media = PathMapper.Map(sourcePath, config.PathMappings);
+        var media = MapShare(sourcePath, config.PathMappings);
         Console.WriteLine($"VLC ouvrira le partage : {media}");
         return await LaunchAsync(media);
     }
@@ -405,6 +405,15 @@ static async Task<PlaybackRunResult> PlayResolvedItemAsync(
     var localUrl = proxy.Start();
     Console.WriteLine("VLC ouvrira un relais local authentifié (le jeton ne figure pas dans l'URL ni la ligne de commande). ");
     return await LaunchAsync(localUrl);
+}
+
+static string MapShare(string path, IEnumerable<PathMapping> mappings)
+{
+    try { return PathMapper.Map(path, mappings); }
+    catch (InvalidOperationException)
+    {
+        throw new PlaybackException("share_missing", "Vérifiez les correspondances SMB dans les réglages de lecture.");
+    }
 }
 
 static async Task RunVlcWithoutSyncAsync(string vlc, IReadOnlyList<VlcLaunchItem> media, Func<Task>? onStarted)
@@ -427,7 +436,6 @@ static async Task<PlaybackRunResult> RunVlcWithSyncAsync(
     var controlOptions = VlcControlOptions.Create();
     var playSessionId = Guid.NewGuid().ToString("N");
     using var process = VlcLauncher.Start(vlc, media, resumeAt, controlOptions);
-    if (onStarted is not null) await onStarted();
     BridgeLog.Info($"Lecture démarrée item={itemId} repriseTicks={resumeAt?.Ticks ?? 0}");
     using var controller = new VlcController(controlOptions);
     long lastPositionTicks = resumeAt?.Ticks ?? 0;
@@ -437,7 +445,7 @@ static async Task<PlaybackRunResult> RunVlcWithSyncAsync(
 
     try
     {
-        var initial = await WaitForActiveMediaAsync(controller, process, TimeSpan.FromSeconds(20), requirePlaylistId: false);
+        var initial = await WaitForActiveMediaAsync(controller, process, onStarted, TimeSpan.FromSeconds(20), requirePlaylistId: false);
         lastPositionTicks = Math.Max(lastPositionTicks, initial.PositionTicks);
         durationTicks = Math.Max(durationTicks, initial.DurationTicks);
         reportingStarted = await TryReportPlaybackStartedAsync(
@@ -448,18 +456,25 @@ static async Task<PlaybackRunResult> RunVlcWithSyncAsync(
         if (!reportingStarted)
             Console.WriteLine("Jellyfin est momentanément indisponible ; la synchronisation réessaiera pendant la lecture.");
 
-        while (!process.HasExited)
+        // VLC is local. Keep a recent stop position even on a short viewing,
+        // without increasing Jellyfin's ten-second progress reporting rate.
+        var exited = process.WaitForExitAsync();
+        var lastReport = System.Diagnostics.Stopwatch.StartNew();
+        var lastPaused = initial.IsPaused;
+        while (!exited.IsCompleted)
         {
-            await Task.Delay(TimeSpan.FromSeconds(10));
-            if (process.HasExited) break;
+            if (await Task.WhenAny(exited, Task.Delay(1000)) == exited) break;
             try
             {
                 var status = await controller.GetStatusAsync();
                 // VLC clears its time while stopping or loading. This is not a
                 // seek to the beginning and must not erase the resume point.
-                if (!status.IsActive) continue;
+                if (!status.IsActive || (status.PositionTicks == 0 && lastPositionTicks > 0)) continue;
                 lastPositionTicks = status.PositionTicks;
                 durationTicks = Math.Max(durationTicks, status.DurationTicks);
+                if (lastReport.Elapsed < TimeSpan.FromSeconds(10) && lastPaused == status.IsPaused) continue;
+                lastPaused = status.IsPaused;
+                lastReport.Restart();
                 var volume = Math.Clamp((int)Math.Round(status.Volume / 2.56), 0, 100);
                 if (!reportingStarted)
                     reportingStarted = await TryReportPlaybackStartedAsync(
@@ -469,7 +484,7 @@ static async Task<PlaybackRunResult> RunVlcWithSyncAsync(
                         jellyfin, itemId, mediaSourceId, playSessionId,
                         lastPositionTicks, status.IsPaused, volume);
             }
-            catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException)
+            catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException or System.Text.Json.JsonException)
             {
                 // VLC can briefly stop answering while seeking or closing; the next poll retries.
             }
@@ -477,7 +492,7 @@ static async Task<PlaybackRunResult> RunVlcWithSyncAsync(
         await process.WaitForExitAsync();
         failed = process.ExitCode != 0;
     }
-    catch (Exception exception)
+    catch (Exception exception) when (exception is not PlaybackException)
     {
         failed = process.HasExited && process.ExitCode != 0;
         Console.Error.WriteLine($"Avertissement : suivi de progression indisponible ({exception.Message}). La lecture VLC continue.");
@@ -508,7 +523,6 @@ static async Task RunVlcPlaylistWithSyncAsync(
         vlc,
         playlist.Select(item => new VlcLaunchItem(item.Media, item.ResumeAt)).ToList(),
         controlOptions);
-    if (onStarted is not null) await onStarted();
     using var controller = new VlcController(controlOptions);
     var media = playlist.Select(item => item.Media).ToArray();
     VlcPlaylistSnapshot? snapshot = null;
@@ -550,13 +564,14 @@ static async Task RunVlcPlaylistWithSyncAsync(
             if (resolvedIndex < 0) return;
             currentIndex = resolvedIndex;
             playSessionId = Guid.NewGuid().ToString("N");
-            lastPositionTicks = status.PositionTicks;
+            lastPositionTicks = status.PositionTicks > 0
+                ? status.PositionTicks : playlist[currentIndex].ResumeAt?.Ticks ?? 0;
             nextProgressReport = DateTime.MinValue;
             Console.WriteLine($"Lecture : {EpisodeLabel(playlist[currentIndex].Item)}");
             BridgeLog.Info($"Média VLC identifié item={playlist[currentIndex].Item.Id} session={playSessionId}");
         }
 
-        lastPositionTicks = status.PositionTicks;
+        if (status.PositionTicks > 0) lastPositionTicks = status.PositionTicks;
         if (DateTime.UtcNow < nextProgressReport) return;
         var volume = Math.Clamp((int)Math.Round(status.Volume / 2.56), 0, 100);
         if (!reportingStarted)
@@ -572,23 +587,23 @@ static async Task RunVlcPlaylistWithSyncAsync(
 
     try
     {
-        var initial = await WaitForActiveMediaAsync(controller, process, TimeSpan.FromSeconds(20));
+        var initial = await WaitForActiveMediaAsync(controller, process, onStarted, TimeSpan.FromSeconds(20));
         await UpdatePlaybackAsync(initial);
 
-        while (!process.HasExited)
+        var exited = process.WaitForExitAsync();
+        while (!exited.IsCompleted)
         {
-            await Task.Delay(TimeSpan.FromSeconds(2));
-            if (process.HasExited) break;
+            if (await Task.WhenAny(exited, Task.Delay(2000)) == exited) break;
             VlcStatus status;
             try { status = await controller.GetStatusAsync(); }
-            catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException) { continue; }
+            catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException or System.Text.Json.JsonException) { continue; }
 
             await UpdatePlaybackAsync(status);
         }
         await process.WaitForExitAsync();
         failed = process.ExitCode != 0;
     }
-    catch (Exception exception)
+    catch (Exception exception) when (exception is not PlaybackException)
     {
         failed = process.HasExited && process.ExitCode != 0;
         Console.Error.WriteLine($"Avertissement : suivi de la liste indisponible ({exception.Message}). La liste VLC continue.");
@@ -671,6 +686,7 @@ static async Task TryReportPlaybackStoppedAsync(
 static async Task<VlcStatus> WaitForActiveMediaAsync(
     VlcController controller,
     System.Diagnostics.Process process,
+    Func<Task>? onStarted,
     TimeSpan timeout,
     bool requirePlaylistId = true)
 {
@@ -681,14 +697,23 @@ static async Task<VlcStatus> WaitForActiveMediaAsync(
         try
         {
             var status = await controller.GetStatusAsync();
-            if ((!requirePlaylistId || status.CurrentPlaylistId >= 0) && status.IsActive) return status;
+            if ((!requirePlaylistId || status.CurrentPlaylistId >= 0) && status.IsActive)
+            {
+                if (onStarted is not null) await onStarted();
+                return status;
+            }
         }
-        catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException)
+        catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException or System.Text.Json.JsonException)
         {
             lastError = exception;
         }
         await Task.Delay(300);
     }
+    if (process.HasExited)
+        throw new PlaybackException("vlc_exited", "VLC s’est fermé avant de confirmer la lecture.");
+    // With the control endpoint unavailable the process may still be playing.
+    // Preserve playback and acknowledge it once, without offering a second launch.
+    if (onStarted is not null) await onStarted();
     throw new TimeoutException("VLC n'a pas chargé le premier média de la liste.", lastError);
 }
 
@@ -864,16 +889,15 @@ static async Task<int> NativeMessageAsync(string[] args)
         BridgeLog.Error(exception.ToString());
         // Only send fixed, actionable text to the page. Exception messages can
         // contain local paths or request URLs and belong in the local log.
-        var (errorCode, error) = exception switch
+        var errorCode = PlaybackException.Classify(exception);
+        var error = errorCode switch
         {
-            HttpRequestException { StatusCode: System.Net.HttpStatusCode.Unauthorized } =>
-                ("authentication_required", "Jellyfin a refusé la connexion. Vérifiez la connexion dans le centre de contrôle du Bridge."),
-            HttpRequestException { StatusCode: System.Net.HttpStatusCode.Forbidden } =>
-                ("access_denied", "Le compte Jellyfin ne possède pas les droits nécessaires pour ce média."),
-            HttpRequestException { StatusCode: System.Net.HttpStatusCode.NotFound } =>
-                ("item_not_found", "Ce média n’est plus disponible sur le serveur Jellyfin configuré."),
-            ArgumentException => ("invalid_request", "La demande de lecture est invalide. Rechargez la fiche Jellyfin."),
-            _ => ("request_failed", "Impossible de préparer la lecture. Vérifiez Jellyfin et VLC dans le centre de contrôle du Bridge.")
+            "authentication_required" => "Reconnectez le compte Jellyfin.",
+            "access_denied" => "Accès au média refusé par Jellyfin.",
+            "item_not_found" => "Média introuvable sur Jellyfin.",
+            "vlc_missing" or "vlc_launch" => "Vérifiez VLC dans les réglages de lecture.",
+            "server_timeout" or "server_unreachable" => "Vérifiez le réseau et l’adresse du serveur.",
+            _ => "Vérifiez le diagnostic dans le centre de contrôle du Bridge."
         };
         await WriteNativeResponseAsync(new { accepted = false, errorCode, error, bridgeVersion = BridgeVersion.Current });
         return 1;
@@ -914,12 +938,26 @@ static async Task<int> HandleNativeMessageAsync(string[] args, Func<Task> onStar
             await WriteNativeResponseAsync(new {
                 accepted = true, type = "pong", bridgeVersion = BridgeVersion.Current,
                 jellyfinConnected = health.JellyfinConnected, vlcReady = health.VlcReady,
+                quickPlay = PlaybackPreferencesStore.LoadOrDefault().QuickPlay, supportsPlaybackTest = true,
                 configured = health.Configured, reconnect = health.Findings.Any(f =>
                     f.Code is "jellyfin.authentication-required" or "jellyfin.connection-missing")
             });
             return 0;
         }
         await WriteNativeResponseAsync(new { accepted = true, type = "pong", bridgeVersion = BridgeVersion.Current });
+        return 0;
+    }
+    if (messageType == "playback-test")
+    {
+        var result = await PlaybackCheck.RunAsync();
+        await WriteNativeResponseAsync(new { accepted = result.Passed, errorCode = result.Code });
+        return result.Passed ? 0 : 1;
+    }
+    if (messageType == "quick-play-save")
+    {
+        var quickPlay = document.RootElement.GetProperty("quickPlay").GetBoolean();
+        var updated = PlaybackPreferencesStore.Update(current => current with { QuickPlay = quickPlay });
+        await WritePreferencesResponseAsync(updated);
         return 0;
     }
     if (messageType == "preferences-get")
@@ -931,9 +969,9 @@ static async Task<int> HandleNativeMessageAsync(string[] args, Func<Task> onStar
     {
         var rememberChoices = document.RootElement.TryGetProperty("rememberChoices", out var rememberProperty) &&
             rememberProperty.ValueKind == System.Text.Json.JsonValueKind.True;
-        var preferences = PlaybackPreferencesStore.LoadOrDefault();
-        if (rememberChoices)
+        var preferences = PlaybackPreferencesStore.Update(current =>
         {
+            if (!rememberChoices) return current with { RememberChoices = false };
             var savedStartMode = document.RootElement.TryGetProperty("startMode", out var savedStartProperty)
                 ? savedStartProperty.GetString()
                 : null;
@@ -943,10 +981,8 @@ static async Task<int> HandleNativeMessageAsync(string[] args, Func<Task> onStar
             var savedScope = document.RootElement.TryGetProperty("scope", out var savedScopeProperty)
                 ? savedScopeProperty.GetString()
                 : null;
-            preferences = preferences.WithChoice(true, savedStartMode, itemType, savedScope);
-        }
-        else preferences = preferences with { RememberChoices = false };
-        PlaybackPreferencesStore.Save(preferences);
+            return current.WithChoice(true, savedStartMode, itemType, savedScope);
+        });
         await WritePreferencesResponseAsync(preferences);
         return 0;
     }
@@ -992,6 +1028,7 @@ static Task WritePreferencesResponseAsync(PlaybackPreferences preferences) => Wr
 {
     accepted = true,
     type = "preferences",
+    quickPlay = preferences.QuickPlay,
     rememberChoices = preferences.RememberChoices,
     startMode = preferences.StartMode,
     scopes = preferences.Scopes
@@ -1036,6 +1073,17 @@ static async Task<int> DoctorAsync()
         Console.WriteLine($"  Action : {finding.Action}");
     }
     return status.Ready ? 0 : 1;
+}
+
+static async Task<int> TestPlaybackAsync(string[] args)
+{
+    if (!args.Contains("--json")) throw new ArgumentException("Utilisez playback-test --json.");
+    var check = await PlaybackCheck.RunAsync(args.Contains("--headless"));
+    Console.WriteLine(System.Text.Json.JsonSerializer.Serialize(new
+    {
+        passed = check.Passed, code = check.Code, decodedFrames = check.DecodedFrames
+    }));
+    return 0; // A diagnostic finding is a valid response for the desktop client.
 }
 
 static async Task<int> StatusAsync(string[] args)
@@ -1091,6 +1139,7 @@ Jellyfin VLC Bridge
   open-help                     Ouvre l'assistance GitHub officielle
   check-update --json           Vérifie la dernière Release GitHub officielle
   download-update --json        Télécharge le nouvel installateur officiel
+  playback-test --json          Vérifie Jellyfin et décode la vidéo intégrée avec VLC
   status --json                 État complet lisible par le centre de contrôle
   support-bundle --output ZIP [--json]
                                 Crée un paquet d’assistance expurgé

@@ -2,18 +2,30 @@ using JellyfinVlcBridge.Core;
 
 if (args.FirstOrDefault() == "--no-one-instance")
 {
+    if (args.Contains("test-early-exit")) return 1;
     if (!args.Any(arg => arg.StartsWith("--http-port=", StringComparison.Ordinal)))
         return await CliPlaybackRegressionTests.RunUntrackedFakeAsync(args);
     if (CliPlaybackRegressionTests.IsSingleTest(args)) return await CliPlaybackRegressionTests.RunSingleFakeAsync(args);
     return await CliPlaylistIntegrationTests.RunFakeVlcAsync(args);
 }
 
+if (args is ["--sample-vlc", var executable])
+{
+    var sample = await PlaybackCheck.DecodeAsync(executable, headless: true);
+    Console.WriteLine(System.Text.Json.JsonSerializer.Serialize(sample));
+    return sample.Passed && sample.DecodedFrames > 0 ? 0 : 1;
+}
+
 var tests = new (string Name, Func<Task> Run)[]
 {
+    ("Vidéo de test intégrée et relais local avec plages HTTP", PlaybackCheckTests.SampleAsync),
+    ("Diagnostic de lecture et préférences des anciennes versions", PlaybackCheckTests.FailuresAsync),
+    ("Réponses Jellyfin simulées, reprise, versions et séries", PlaybackCheckTests.ResponsesAsync),
     ("Versions de Jellyfin et VLC, contrôle facultatif sans identifiants", BridgeDiagnosticsTests.VersionAsync),
     ("Une configuration échouée préserve la connexion précédente", ConnectionSettingsTests.RunAsync),
     ("Une connexion Jellyfin révoquée propose une nouvelle authentification", BridgeDiagnosticsTests.RunAsync),
     ("La synchronisation désactivée est respectée pour film et playlist", CliPlaybackRegressionTests.WithoutSyncAsync),
+    ("VLC fermé trop tôt ne déclenche pas de faux succès", CliPlaybackRegressionTests.EarlyExitAsync),
     ("Un état VLC arrêté ne remet pas la reprise d’un film à zéro", CliPlaybackRegressionTests.SingleStoppedPositionAsync),
     ("Mapping Windows vers SMB", () => Completed(() => Equal(@"\\serveur\Films\Alien\Alien.mkv",
         PathMapper.Map(@"D:\Films\Alien\Alien.mkv", [new(@"D:\Films", @"\\serveur\Films")])))),

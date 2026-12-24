@@ -34,7 +34,7 @@ internal sealed class ControlCenterWindow : IDisposable
     private readonly string version = Assembly.GetExecutingAssembly().GetName().Version.ToString(3);
     private static readonly Brush Green = Brush("#66E3BD"), Orange = Brush("#FFB76D"), Red = Brush("#FF8DA0");
     private static readonly string[] ActionNames = {
-        "GetExtensionButton", "VlcUpgradeButton", "RefreshButton", "SaveButton", "ChangeServerButton", "RepairButton", "SupportButton",
+        "GetExtensionButton", "VlcUpgradeButton", "RefreshButton", "PlaybackTestButton", "SaveButton", "ChangeServerButton", "RepairButton", "SupportButton",
         "UpdateButton", "CopyButton", "OpenJellyfinButton", "ExtensionButton", "HelpButton", "WebsiteButton"
     };
 
@@ -158,6 +158,7 @@ internal sealed class ControlCenterWindow : IDisposable
         Click("GoSettingsButton", delegate { Navigate("Settings"); });
         AsyncClick("GetExtensionButton", delegate { return Command("open-extension"); });
         Click("VlcUpgradeButton", delegate { if (!preview) Open("https://www.videolan.org/vlc/"); });
+        AsyncClick("PlaybackTestButton", TestPlayback);
         AsyncClick("RefreshButton", async delegate {
             await Refresh();
             if (suggestedAction == "open")
@@ -165,12 +166,7 @@ internal sealed class ControlCenterWindow : IDisposable
                     (dirty ? " · " + T("DesktopUnsaved") : ""));
         });
         AsyncClick("OpenJellyfinButton", NextStep);
-        AsyncClick("RepairButton", async delegate {
-            if (preview) { await PreviewAction(); return; }
-            await bridge.Run(new[] { "repair" }, 45);
-            await Refresh();
-            Text("Footer", T("RepairDone"));
-        });
+        AsyncClick("RepairButton", RepairBrowser);
         AsyncClick("ExtensionButton", delegate { return Command("open-extension"); });
         AsyncClick("WebsiteButton", delegate {
             if (!preview) Open("https://cryser66.github.io/jellyfin-vlc-bridge/" + language + "/#help");
@@ -265,12 +261,7 @@ internal sealed class ControlCenterWindow : IDisposable
             return;
         }
         if (suggestedAction == "refresh") { await Refresh(); return; }
-        if (suggestedAction == "repair")
-        {
-            await bridge.Run(new[] { "repair" }, 45);
-            await Refresh();
-            return;
-        }
+        if (suggestedAction == "repair") { await RepairBrowser(); return; }
         string address = DesktopBridge.Text(health, "serverUrl");
         Uri uri;
         if (!Uri.TryCreate(address, UriKind.Absolute, out uri) || (uri.Scheme != "http" && uri.Scheme != "https") ||
@@ -297,6 +288,54 @@ internal sealed class ControlCenterWindow : IDisposable
         Text("ModeDescription", T(smb ? "SmbModeDescription" : "HttpModeDescription"));
     }
     private void MarkDirty() { dirty = true; Text("Footer", T("DesktopUnsaved")); }
+
+    private async Task RepairBrowser()
+    {
+        if (preview) { await PreviewAction(); return; }
+        await bridge.Run(new[] { "repair" }, 45);
+        await Refresh();
+        bool repaired = DesktopBridge.Flag(health, "nativeMessagingReady") && DesktopBridge.Flag(health, "protocolReady");
+        Text("Footer", T(repaired ? "RepairDone" : "ProbeRepairFailed"));
+        Get<TextBlock>("Footer").Foreground = repaired ? Green : Orange;
+    }
+
+    private async Task TestPlayback()
+    {
+        Navigate("Overview");
+        if (preview) { await PreviewAction(); return; }
+        if (dirty)
+        {
+            Navigate("Settings");
+            Text("Footer", T("ProbeSaveFirst"));
+            Get<TextBlock>("Footer").Foreground = Orange;
+            return;
+        }
+        await Refresh();
+        if (suggestedAction == "connect" || suggestedAction == "settings" || suggestedAction == "vlc")
+        {
+            Text("Footer", T("ProbeFailure") + " · " + Get<TextBlock>("SummaryDetail").Text);
+            Get<TextBlock>("Footer").Foreground = Orange;
+            return;
+        }
+        Text("Footer", T("ProbeBusy"));
+        Text("SummaryDetail", T("ProbeHint"));
+        var result = await bridge.RunJson(new[] { "playback-test", "--json" }, 32);
+        if (disposed) return;
+        bool passed = DesktopBridge.Flag(result, "passed");
+        string code = DesktopBridge.Text(result, "code");
+        string message = passed ? "ProbeSuccess" : DesktopBridge.PlaybackHint(code);
+        Get<TextBlock>("Footer").Foreground = passed ? Green : Orange;
+        Text("Footer", T(message));
+        // Keep the browser repair/setup suggestion if VLC works in isolation.
+        if (passed && !DesktopBridge.Flag(health, "ready")) return;
+        Text("Summary", T(passed ? "ProbeOK" : "ProbeFailure"));
+        Text("SummaryDetail", T(message));
+        Get<System.Windows.Shapes.Ellipse>("SummaryDot").Fill = passed ? Green : Orange;
+        if (passed) return;
+        suggestedAction = DesktopBridge.PlaybackAction(code);
+        string name = char.ToUpperInvariant(suggestedAction[0]) + suggestedAction.Substring(1);
+        Get<Button>("OpenJellyfinButton").Content = T("DesktopAction" + name);
+    }
 
     private async Task Refresh()
     {
@@ -643,7 +682,7 @@ internal sealed class ControlCenterWindow : IDisposable
             { "version", version }, { "ready", true }, { "configured", true }, { "secretReady", true }, { "jellyfinConnected", true },
             { "jellyfinMessage", T("FindingJellyfinReady") }, { "vlcReady", true }, { "vlcVersion", "3.0.24" },
             { "protocolReady", true }, { "nativeMessagingReady", true }, { "extensionActive", true },
-            { "extensionVersion", "1.11.0" }, { "jellyfinVersion", "12.4.0" }, { "serverUrl", "http://jellyfin.local:8096" }, { "playbackMode", "http" }
+            { "extensionVersion", "1.12.0" }, { "jellyfinVersion", "12.4.0" }, { "serverUrl", "http://jellyfin.local:8096" }, { "playbackMode", "http" }
         };
     }
     private void LoadPreviewSettings()

@@ -1,5 +1,18 @@
 # Historique des versions
 
+## 1.24.0 — Développement local
+
+- Test de lecture avec une vidéo muette intégrée, vérification de la connexion Jellyfin, du relais local et du décodage dans VLC.
+- Messages de dépannage plus précis pour la connexion, les versions de média, le réseau et le démarrage de VLC.
+- La position de VLC est relevée chaque seconde pour les films. Les rapports périodiques au serveur restent espacés de dix secondes. Une fermeture rapide conserve la dernière position utile.
+- Avec le suivi actif, une fermeture de VLC avant la lecture est signalée à l’extension. Le centre de contrôle vérifie la liaison au navigateur après une réparation.
+- Les changements simultanés du panneau et de la fenêtre de lecture conservent leurs réglages respectifs.
+
+## Extension Chrome 1.12.0 — Développement local
+
+- Lecture en un clic sur demande, avec Maj + clic pour afficher les options. Les choix ambigus restent à confirmer.
+- Test de lecture depuis le panneau, messages en français, anglais et espagnol, sans permission supplémentaire.
+
 ## 1.23.0 — Identité visuelle
 
 - Le centre de contrôle Windows et les assistants d’installation et de désinstallation reprennent le logo, les couleurs et le paysage du site.

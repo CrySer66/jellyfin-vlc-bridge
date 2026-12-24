@@ -58,7 +58,10 @@
           <TextBlock x:Name="PageTitle" Text="{DynamicResource DesktopOverviewTitle}" FontSize="30" FontWeight="SemiBold" Margin="0,0,0,7" />
           <TextBlock x:Name="PageSubtitle" Text="{DynamicResource DesktopOverviewSubtitle}" Style="{StaticResource Caption}" />
         </StackPanel>
-        <Button x:Name="RefreshButton" Grid.Column="1" VerticalAlignment="Top" Content="{DynamicResource TestLink}" Margin="0,4,0,0" />
+        <WrapPanel Grid.Column="1" VerticalAlignment="Top" Margin="0,4,0,0">
+          <Button x:Name="RefreshButton" Content="{DynamicResource TestLink}" Margin="0,0,8,0"/>
+          <Button x:Name="PlaybackTestButton" Content="{DynamicResource PlaybackProbe}" ToolTip="{DynamicResource ProbeHint}" />
+        </WrapPanel>
       </Grid>
       <ProgressBar x:Name="BusyBar" Grid.Row="1" Visibility="Collapsed" IsIndeterminate="True" Height="3" BorderThickness="0" Foreground="{StaticResource Accent}" Background="{StaticResource Line}" Margin="0,0,4,14" />
       <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="0,0,4,0" Focusable="False">

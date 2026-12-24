@@ -104,7 +104,7 @@
     const presentation = BRIDGE.buttonPresentation(state);
     button.dataset.state = state;
     button.disabled = presentation.disabled;
-    button.title = presentation.title;
+    button.title = state === 'ready' ? t('playOptionsHint') : presentation.title;
     button.setAttribute('aria-label', presentation.label);
     const label = button.querySelector('.jellyfin-vlc-label');
     if (!label) return;
@@ -123,7 +123,7 @@
     window.setTimeout(() => {
       toast.classList.remove('is-visible');
       window.setTimeout(() => toast.remove(), 220);
-    }, 3200);
+    }, kind === 'warning' ? 8500 : 3200);
   }
 
   function formatDuration(seconds) {
@@ -162,7 +162,8 @@
           try { runtimeError = chrome.runtime.lastError; } catch { runtimeError = true; }
           resolve(runtimeError || !response?.ok
             ? { supported: false, preferences: BRIDGE.normalizePreferences() }
-            : { supported: true, preferences: BRIDGE.normalizePreferences(response.preferences) });
+            : { supported: true, quickPlay: response.preferences?.quickPlay === true,
+                preferences: BRIDGE.normalizePreferences(response.preferences) });
         });
       } catch {
         resolve({ supported: false, preferences: BRIDGE.normalizePreferences() });
@@ -257,7 +258,7 @@
     return { overlay, close };
   }
 
-  async function openPlaybackDialog(itemId, button) {
+  async function openPlaybackDialog(itemId, button, allowQuickPlay = false, previousError = null) {
     if (bridgeAvailability === 'reload') {
       location.reload();
       return;
@@ -267,6 +268,34 @@
       return;
     }
 
+    if (button.disabled || closeActiveDialog || getItemId() !== itemId) return;
+    const current = () => button.isConnected && getItemId() === itemId && activeItemId === itemId;
+    setButtonState(button, 'loading');
+    const loaded = await loadPlaybackPreferences();
+    if (!current()) return;
+    let prepared = null;
+    let preparationError = previousError;
+    if (allowQuickPlay && loaded.quickPlay) {
+      try {
+        let data = await inspectItem(itemId, 'auto');
+        if (!current()) return;
+        const scope = BRIDGE.preferredScope(loaded.preferences, data.itemType);
+        if (scope !== scopeChoices(data.itemType)[0].value)
+          data = await inspectItem(itemId, scope);
+        if (!current()) return;
+        const options = BRIDGE.quickPlayOptions(data, loaded.preferences, scope);
+        if (options) {
+          setButtonState(button, bridgeAvailability);
+          playItem(itemId, button, options);
+          return;
+        }
+        prepared = { data, scope };
+      } catch (error) {
+        preparationError = error;
+      }
+    }
+    if (!current()) return;
+    setButtonState(button, bridgeAvailability);
     const dialog = createPlaybackDialog();
     const status = dialog.overlay.querySelector('.jellyfin-vlc-dialog__status');
     const startSection = dialog.overlay.querySelector('.jellyfin-vlc-dialog__start');
@@ -421,8 +450,8 @@
         selectedStartMode = event.target.value;
     });
     retry.addEventListener('click', () => inspectionInitialized ? refresh(selectedScope) : initialize());
-    launch.addEventListener('click', () => {
-      if (launch.disabled) return;
+    launch.addEventListener('click', event => {
+      if (!event.isTrusted || launch.disabled || !current()) return;
       if (classicPlayback) {
         dialog.close();
         playItem(itemId, button);
@@ -455,10 +484,8 @@
       status.setAttribute('role', 'status');
       status.textContent = t('loadingPlaylist');
       try {
-        const [data, loadedPreferences] = await Promise.all([
-          inspectItem(itemId, 'auto'),
-          loadPlaybackPreferences()
-        ]);
+        const data = await inspectItem(itemId, 'auto');
+        const loadedPreferences = loaded;
         if (request !== inspectionRequest || !dialog.overlay.isConnected) return;
         preferencesSupported = loadedPreferences.supported;
         preferences = loadedPreferences.preferences;
@@ -474,7 +501,14 @@
         showInspectionError(error);
       }
     };
-    await initialize();
+    if (preparationError) showInspectionError(preparationError);
+    else if (prepared) {
+      preferencesSupported = loaded.supported;
+      preferences = loaded.preferences;
+      inspectionInitialized = true;
+      selectedScope = prepared.scope;
+      renderInspection(prepared.data);
+    } else await initialize();
   }
 
   function openApplicationDownload(button) {
@@ -501,7 +535,7 @@
   }
 
   function playItem(itemId, button, options = {}) {
-    if (button.dataset.state === 'loading') return;
+    if (button.dataset.state === 'loading' || button.dataset.state === 'success' || getItemId() !== itemId) return;
     if (bridgeAvailability !== 'ready') {
       handleUnavailableBridge(button);
       return;
@@ -529,6 +563,7 @@
           return;
         }
 
+        if (!button.isConnected || getItemId() !== itemId) return;
         if (runtimeError || !response?.ok) {
           console.warn('Jellyfin VLC Bridge : communication directe indisponible.', runtimeError?.message || response?.error);
           if (isInvalidExtensionContext(runtimeError)) {
@@ -536,9 +571,14 @@
             return;
           }
           setButtonState(button, 'ready');
-          showToast(BRIDGE.requestErrorMessage({
-            errorCode: runtimeError ? 'native_transport' : response?.errorCode
-          }), 'warning');
+          const errorCode = runtimeError ? 'native_transport' : response?.errorCode;
+          if (errorCode === 'native_missing' || errorCode === 'native_transport') {
+            showToast(BRIDGE.requestErrorMessage({ errorCode }), 'warning');
+            checkBridgeAvailability(true);
+          } else {
+            // Retry refreshes the choices. It must not launch VLC a second time.
+            openPlaybackDialog(itemId, button, false, { errorCode });
+          }
           return;
         }
 
@@ -564,7 +604,10 @@
     button.dataset.itemId = itemId;
     button.innerHTML = `${iconMarkup()}<span class="jellyfin-vlc-label"></span>`;
     setButtonState(button, bridgeAvailability);
-    button.addEventListener('click', () => openPlaybackDialog(button.dataset.itemId, button));
+    button.addEventListener('click', event => {
+      // A script on the web page must never trigger automatic playback.
+      if (event.isTrusted) openPlaybackDialog(itemId, button, !event.shiftKey);
+    });
     return button;
   }
 
@@ -574,7 +617,7 @@
     const itemId = getItemId();
     let button = document.getElementById(BUTTON_ID);
 
-    if (activeItemId && itemId !== activeItemId) closeActiveDialog?.();
+    if (activeItemId && (itemId !== activeItemId || !button)) closeActiveDialog?.();
 
     if (!itemId) {
       button?.remove();
@@ -584,6 +627,7 @@
 
     const playControl = findPlayControl();
     if (!playControl) {
+      closeActiveDialog?.();
       button?.remove();
       return;
     }

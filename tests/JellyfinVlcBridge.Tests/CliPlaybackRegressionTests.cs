@@ -8,6 +8,22 @@ internal static class CliPlaybackRegressionTests
 {
     private const string SingleTestMedia = "http://127.0.0.1:1234/single-stop-test";
 
+    public static async Task EarlyExitAsync()
+    {
+        using var runtime = new PortableRuntime();
+        using var http = new HttpClient(new ReportsHandler());
+        var client = new JellyfinClient(http, "http://test.invalid", "fictional-token");
+        var acknowledged = false;
+        Func<Task> onStarted = () => { acknowledged = true; return Task.CompletedTask; };
+        try
+        {
+            await Invoke("RunVlcWithSyncAsync", FakePlayer(), "test-early-exit", null, client, "single", null, onStarted);
+            throw new Exception("Le lecteur a quitté sans ouvrir de vidéo.");
+        }
+        catch (PlaybackException error) { Equal("vlc_exited", error.Code); }
+        Equal(false, acknowledged);
+    }
+
     public static bool IsSingleTest(string[] args) => args.Contains(SingleTestMedia);
 
     public static async Task WithoutSyncAsync()
@@ -56,7 +72,7 @@ internal static class CliPlaybackRegressionTests
         Func<Task> onStarted = () => Task.CompletedTask;
         await Invoke("RunVlcWithSyncAsync", FakePlayer(), SingleTestMedia, null, jellyfin, "single", null, onStarted);
         Equal(42L, handler.Reports.Single(report => report.Path == "/Sessions/Playing").Seconds);
-        Equal(42L, handler.Reports.Single(report => report.Path == "/Sessions/Playing/Stopped").Seconds);
+        Equal(45L, handler.Reports.Single(report => report.Path == "/Sessions/Playing/Stopped").Seconds);
         Equal(false, handler.Reports.Any(report => report.Seconds == 0));
     }
 
@@ -77,7 +93,7 @@ internal static class CliPlaybackRegressionTests
         listener.Start();
         using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(35));
         var next = 0;
-        while (next < 3)
+        while (next < 5)
         {
             var context = await listener.GetContextAsync().WaitAsync(timeout.Token);
             if (context.Request.Headers["Authorization"] != authorization)
@@ -86,10 +102,13 @@ internal static class CliPlaybackRegressionTests
                 context.Response.Close();
                 continue;
             }
-            var active = next++ == 1;
+            // A short viewing can end between two 10-second reports. First
+            // advance, then emit active/zero and stopped/zero during teardown.
+            var instant = next++;
+            var active = instant is 1 or 2 or 3;
             var bytes = JsonSerializer.SerializeToUtf8Bytes(new
             {
-                state = active ? "playing" : "stopped", time = active ? 42 : 0,
+                state = active ? "playing" : "stopped", time = instant == 1 ? 42 : instant == 2 ? 45 : 0,
                 length = active ? 300 : 0, volume = 256, currentplid = active ? 4 : -1
             });
             context.Response.ContentType = "application/json";
