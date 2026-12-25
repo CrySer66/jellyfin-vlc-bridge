@@ -25,6 +25,8 @@ L'environnement .NET nécessaire est déjà inclus dans l'application. Il n'y a 
 5. Dans Jellyfin, ouvrez **Paramètres → Quick Connect**, saisissez le code et confirmez.
 6. Attendez le message **Installation terminée avec succès**.
 
+L’application Windows, l’installateur et le désinstallateur sont disponibles en français, en anglais et en espagnol depuis la version 1.24.1. Pour changer de langue, ouvrez le menu **Langue** en bas à gauche du centre de contrôle. Votre choix est mémorisé. **Automatique** suit la langue de Windows et utilise l’anglais pour les autres langues.
+
 Une réinstallation par-dessus une version existante affiche l'adresse Jellyfin actuelle et conserve automatiquement la connexion. Le champ est verrouillé pour éviter de saisir accidentellement une autre adresse.
 
 Pour utiliser un autre serveur, cliquez sur **Changer de serveur Jellyfin** et autorisez le nouveau code Quick Connect. L’ancienne connexion est conservée jusqu’à la réussite de la nouvelle connexion.

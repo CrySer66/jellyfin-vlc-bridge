@@ -188,7 +188,11 @@ try {
     Assert-True ([IO.Path]::GetFullPath([string]$nativeConfiguration.path) -eq [IO.Path]::GetFullPath($bridgeExecutable)) 'Chemin du Bridge incorrect dans le manifeste natif.'
     Assert-True ($nativeConfiguration.allowed_origins -contains 'chrome-extension://hkjbodgdbjhignhlbecchiigcfigpidp/') 'Extension Chrome officielle absente du manifeste natif.'
     Assert-True (Test-Path -LiteralPath (Join-Path $startMenuDirectory 'Jellyfin VLC Bridge.lnk') -PathType Leaf) 'Raccourci principal absent du menu Demarrer.'
-    Assert-True (Test-Path -LiteralPath (Join-Path $startMenuDirectory 'Desinstaller Jellyfin VLC Bridge.lnk') -PathType Leaf) 'Raccourci de desinstallation absent du menu Demarrer.'
+    $uninstallLink = & {
+        . (Join-Path $projectDirectory 'installer\Localization.ps1')
+        (T 'UninstallTitle') + '.lnk'
+    }
+    Assert-True (Test-Path -LiteralPath (Join-Path $startMenuDirectory $uninstallLink) -PathType Leaf) 'Raccourci de desinstallation absent du menu Demarrer.'
 
     $extensionManifest = Join-Path $projectDirectory 'browser-extension\manifest.json'
     $extensionVersion = (Get-Content -LiteralPath $extensionManifest -Raw | ConvertFrom-Json).version

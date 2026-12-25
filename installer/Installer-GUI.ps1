@@ -31,13 +31,13 @@ if ($script:isolatedTestMode -and -not (Test-Path -LiteralPath $script:isolatedT
 }
 $script:skipWindowsRegistration = $script:isolatedTestMode
 
-$script:bridgeVersion = '1.24.0'
+$script:bridgeVersion = '1.24.1'
 $script:chromeWebStoreId = 'hkjbodgdbjhignhlbecchiigcfigpidp'
 $script:chromeWebStoreUrl = 'https://chromewebstore.google.com/detail/' + $script:chromeWebStoreId
 $script:packageDirectory = Split-Path -Parent $MyInvocation.MyCommand.Path
 . (Join-Path $script:packageDirectory 'Localization.ps1') -Preview:$script:previewMode
 $previewLanguage = Get-InternalArgumentValue '-Language'
-if ($script:previewMode -and $previewLanguage -in @('fr', 'en')) { $script:JvbLanguage = $previewLanguage }
+if ($script:previewMode -and $previewLanguage -in @('fr', 'en', 'es')) { $script:JvbLanguage = $previewLanguage }
 $script:rootDirectory = if ($script:isolatedTestMode) {
     [IO.Path]::GetFullPath($script:isolatedTestRoot)
 } else {
@@ -99,7 +99,7 @@ function Enter-MaintenanceLock {
     try {
         try { $acquired = $mutex.WaitOne(0, $false) }
         catch [System.Threading.AbandonedMutexException] { $acquired = $true }
-        if (-not $acquired) { throw 'Une installation ou désinstallation de Jellyfin VLC Bridge est déjà en cours.' }
+        if (-not $acquired) { throw (T 'MaintenanceBusy') }
         $script:maintenanceMutex = $mutex
         Write-InstallerLog 'INFO' 'Verrou de maintenance acquis.'
         Remove-StaleApplicationTransactions
@@ -142,7 +142,7 @@ function Remove-MaintenanceDirectory([string]$path) {
     if (-not $resolved.StartsWith($root, [StringComparison]::OrdinalIgnoreCase) -or
         (Split-Path -Parent $resolved) -ne $root.TrimEnd('\') -or
         (Split-Path -Leaf $resolved) -notlike 'App.*-*') {
-        throw "Chemin de maintenance inattendu : $resolved"
+        throw (T 'MaintenancePath' @($resolved))
     }
     for ($attempt = 1; $attempt -le 10 -and (Test-Path -LiteralPath $resolved); $attempt++) {
         try { Remove-Item -LiteralPath $resolved -Recurse -Force -ErrorAction Stop }
@@ -151,7 +151,7 @@ function Remove-MaintenanceDirectory([string]$path) {
             Start-Sleep -Milliseconds 250
         }
     }
-    if (Test-Path -LiteralPath $resolved) { throw "Impossible de supprimer $resolved." }
+    if (Test-Path -LiteralPath $resolved) { throw (T 'MaintenanceRemoveFailed' @($resolved)) }
 }
 
 function Remove-StaleApplicationTransactions {
@@ -188,7 +188,7 @@ function Stop-InstalledBridgeProcesses {
             if (-not $process.WaitForExit(1500)) {
                 Stop-Process -Id $process.Id -Force -ErrorAction Stop
                 if (-not $process.WaitForExit(5000)) {
-                    throw "Le processus $($process.Id) ne s'est pas arrêté à temps."
+                    throw (T 'MaintenanceTimeout' @($process.Id))
                 }
             }
         } catch {
@@ -201,7 +201,7 @@ function Stop-InstalledBridgeProcesses {
         try { [IO.Path]::GetFullPath($_.Path).StartsWith($installPrefix, [StringComparison]::OrdinalIgnoreCase) }
         catch { $false }
     })
-    if ($remaining.Count -gt 0) { throw 'Un processus Jellyfin VLC Bridge installé est encore actif.' }
+    if ($remaining.Count -gt 0) { throw (T 'MaintenanceRunning') }
 }
 
 function Copy-ApplicationFiles {
@@ -223,7 +223,7 @@ function Copy-ApplicationFiles {
         }
         foreach ($file in $requiredFiles) {
             if (-not (Test-Path -LiteralPath (Join-Path $stagingDirectory $file))) {
-                throw "Le fichier $file manque dans le dossier préparé."
+                throw (T 'MissingFile' @($file))
             }
         }
 
@@ -303,12 +303,25 @@ function Register-WindowsApplication {
     $application.Save()
 
     $uninstaller = Join-Path $script:installDirectory 'Desinstaller-GUI.ps1'
-    $uninstallShortcut = $shell.CreateShortcut((Join-Path $startMenuDirectory 'Desinstaller Jellyfin VLC Bridge.lnk'))
+    $shortcutName = (T 'UninstallTitle') + '.lnk'
+    $uninstallShortcut = $shell.CreateShortcut((Join-Path $startMenuDirectory $shortcutName))
     $uninstallShortcut.TargetPath = 'powershell.exe'
     $uninstallShortcut.Arguments = "-NoProfile -STA -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$uninstaller`""
     $uninstallShortcut.WorkingDirectory = $env:TEMP
     $uninstallShortcut.IconLocation = $controlCenter
     $uninstallShortcut.Save()
+    # Avoid duplicates on upgrade, including the historic unaccented shortcut.
+    $previousNames = @('Desinstaller Jellyfin VLC Bridge.lnk') + @(
+        foreach ($messages in $script:JvbMessages.Values) { $messages.UninstallTitle + '.lnk' }
+    )
+    foreach ($oldName in $previousNames) {
+        if ($oldName -eq $shortcutName) { continue }
+        $oldPath = Join-Path $startMenuDirectory $oldName
+        if ((Test-Path -LiteralPath $oldPath -PathType Leaf) -and
+            $shell.CreateShortcut($oldPath).Arguments.Contains($uninstaller)) {
+            Remove-Item -LiteralPath $oldPath -Force
+        }
+    }
 
     $registry = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\JellyfinVlcBridge'
     New-Item -Path $registry -Force | Out-Null
@@ -357,18 +370,20 @@ function Invoke-BridgeInstallerCommand([string]$arguments) {
     $processInfo.CreateNoWindow = $true
     $processInfo.RedirectStandardOutput = $true
     $processInfo.RedirectStandardError = $true
+    $processInfo.StandardOutputEncoding = [Text.Encoding]::UTF8
+    $processInfo.StandardErrorEncoding = [Text.Encoding]::UTF8
 
     $process = New-Object System.Diagnostics.Process
     $process.StartInfo = $processInfo
     try {
         Write-InstallerLog 'INFO' "Commande Bridge : $arguments"
-        if (-not $process.Start()) { throw "Impossible de lancer $arguments." }
+        if (-not $process.Start()) { throw (T 'CommandStartFailed' @($arguments)) }
         $outputTask = $process.StandardOutput.ReadToEndAsync()
         $errorTask = $process.StandardError.ReadToEndAsync()
         if (-not $process.WaitForExit(30000)) {
             try { $process.Kill() } catch { }
             [void]$process.WaitForExit(5000)
-            throw "La commande $arguments a dépassé le délai de 30 secondes."
+            throw (T 'CommandTimedOut' @($arguments))
         }
         $output = $outputTask.GetAwaiter().GetResult().Trim()
         $errorOutput = $errorTask.GetAwaiter().GetResult().Trim()
@@ -378,7 +393,7 @@ function Invoke-BridgeInstallerCommand([string]$arguments) {
             } else {
                 $errorOutput
             }
-            throw "La commande $arguments a échoué : $detail"
+            throw (T 'CommandFailed' @($arguments, $detail))
         }
     } finally {
         $process.Dispose()

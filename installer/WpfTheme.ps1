@@ -77,13 +77,14 @@ namespace JellyfinVlcBridge
         }
     }
 
-    # The existing localization file contains en/fr tables. Flat maps remain
+    # The existing localization file contains per-language tables. Flat maps remain
     # supported for isolated previews and callers that already selected a locale.
     $messages = $script:JvbMessages
     if ($messages -is [Collections.IDictionary]) {
         $language = $script:JvbLanguage
-        if ($language -ne 'fr' -and $language -ne 'en') {
-            $language = if ([Globalization.CultureInfo]::CurrentUICulture.TwoLetterISOLanguageName -eq 'fr') { 'fr' } else { 'en' }
+        if ($language -notin @('en', 'fr', 'es')) {
+            $language = [Globalization.CultureInfo]::CurrentUICulture.TwoLetterISOLanguageName
+            if ($language -notin @('fr', 'es')) { $language = 'en' }
         }
         if ($messages['en'] -is [Collections.IDictionary]) {
             foreach ($entry in $messages['en'].GetEnumerator()) { $application.Resources[$entry.Key] = $entry.Value }
@@ -106,7 +107,7 @@ function New-JvbWpfWindow {
     $window.UseLayoutRounding = $true
     $window.SnapsToDevicePixels = $true
     $window.Language = [Windows.Markup.XmlLanguage]::GetLanguage(
-        $(if ($script:JvbLanguage -eq 'fr') { 'fr-FR' } else { 'en-US' }))
+        $(switch ($script:JvbLanguage) { 'fr' { 'fr-FR' } 'es' { 'es-ES' } default { 'en-US' } }))
     $iconPath = Join-Path $script:JvbWpfThemeDirectory 'jellyfin-vlc-bridge-control.exe'
     if (Test-Path -LiteralPath $iconPath -PathType Leaf) {
         try {

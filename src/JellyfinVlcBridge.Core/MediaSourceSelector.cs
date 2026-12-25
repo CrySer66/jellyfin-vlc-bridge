@@ -33,6 +33,6 @@ public static class MediaSourceSelector
             if (!string.IsNullOrWhiteSpace(fileName)) return fileName;
         }
 
-        return UiLanguage.Text($"Media version {index + 1}", $"Version du média {index + 1}");
+        return UiLanguage.Text($"Media version {index + 1}", $"Version du média {index + 1}", $"Versión del archivo {index + 1}");
     }
 }

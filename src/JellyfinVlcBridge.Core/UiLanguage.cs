@@ -17,7 +17,7 @@ public static class UiLanguage
             if (!File.Exists(PreferencePath)) return "auto";
             using var document = JsonDocument.Parse(File.ReadAllText(PreferencePath));
             var value = document.RootElement.GetProperty("language").GetString();
-            return value is "en" or "fr" ? value : "auto";
+            return value is "en" or "fr" or "es" ? value : "auto";
         }
         catch
         {
@@ -28,10 +28,16 @@ public static class UiLanguage
     public static string GetEffectiveLanguage(string? preference = null)
     {
         preference ??= GetPreference();
-        if (preference is "en" or "fr") return preference;
-        return CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "fr" ? "fr" : "en";
+        if (preference is "en" or "fr" or "es") return preference;
+        var system = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+        return system is "fr" or "es" ? system : "en";
     }
 
-    public static string Text(string english, string french) =>
-        GetEffectiveLanguage() == "fr" ? french : english;
+    public static string Text(string english, string french, string spanish, string? language = null) =>
+        (language ?? GetEffectiveLanguage()) switch
+        {
+            "fr" => french,
+            "es" => spanish,
+            _ => english
+        };
 }

@@ -9,13 +9,26 @@ if (-not (Test-Path -LiteralPath $icon)) { & (Join-Path $PSScriptRoot 'Build-App
 
 # Reuse the installer translations at build time. The desktop executable embeds
 # its own resources and never starts PowerShell to display the interface.
-. (Join-Path $projectDirectory 'installer\Localization.ps1')
+. (Join-Path $projectDirectory 'installer\Localization.ps1') -Preview
 $extraStrings = Join-Path $projectDirectory 'installer\ControlCenter.strings.json'
 if (Test-Path -LiteralPath $extraStrings) {
     $extra = Get-Content -LiteralPath $extraStrings -Raw -Encoding UTF8 | ConvertFrom-Json
-    foreach ($language in @('en', 'fr')) {
+    foreach ($language in $script:JvbMessages.Keys) {
         foreach ($property in $extra.$language.PSObject.Properties) {
             $script:JvbMessages[$language][$property.Name] = $property.Value
+        }
+    }
+}
+# Do not ship incomplete translations masked by the English runtime fallback.
+foreach ($language in @('en', 'fr', 'es')) {
+    $strings = $script:JvbMessages[$language]
+    if ($strings.Count -ne $script:JvbMessages.en.Count) { throw "Incomplete desktop locale: $language" }
+    foreach ($key in $script:JvbMessages.en.Keys) {
+        $message = $strings[$key]
+        $source = $script:JvbMessages.en[$key]
+        if ([string]::IsNullOrWhiteSpace($message) -or
+            ([regex]::Matches($message, '\{\d+\}').Value -join ',') -ne ([regex]::Matches($source, '\{\d+\}').Value -join ',')) {
+            throw "Missing or invalid desktop translation: $language/$key"
         }
     }
 }
@@ -36,6 +49,7 @@ try {
         "/resource:$(Join-Path $projectDirectory 'installer\DesktopTheme.xaml'),DesktopTheme.xaml" `
         "/resource:$(Join-Path $projectDirectory 'installer\Horizon.jpg'),Horizon.jpg" `
         "/resource:$stringsPath,ControlCenter.strings.json" "/resource:$icon,ControlCenter.ico" `
+        (Join-Path $projectDirectory 'installer\WindowsLanguage.cs') `
         (Join-Path $projectDirectory 'installer\ControlCenterBootstrap.cs') `
         (Join-Path $projectDirectory 'installer\ControlCenterWindow.cs') `
         (Join-Path $projectDirectory 'installer\ControlCenterServices.cs')

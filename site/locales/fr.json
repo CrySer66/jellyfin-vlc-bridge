@@ -36,7 +36,7 @@
   "steps": [
     [
       "Installez l’application Windows",
-      "{setup}, puis ouvrez le fichier dont le nom se termine par <strong>Setup.exe</strong>. L’assistant installe le Bridge sur votre PC sans droits administrateur."
+      "{setup}, puis lancez le fichier qui se termine par <strong>Setup.exe</strong>. Aucun droit administrateur n’est requis. L’application Windows est disponible en français, en anglais et en espagnol."
     ],
     [
       "Connectez votre serveur",
@@ -62,6 +62,10 @@
     [
       "Faut-il installer l’application et l’extension ?",
       "Oui. L’extension ajoute le bouton <strong>Lire avec VLC</strong> dans Chrome. L’application Windows reçoit votre choix et ouvre VLC sur ce PC. Le serveur Jellyfin peut se trouver sur une autre machine."
+    ],
+    [
+      "Comment changer la langue de l’application Windows ?",
+      "Depuis la version 1.24.1, ouvrez le menu <strong>Langue</strong> en bas à gauche du centre de contrôle. Choisissez <strong>Français</strong>, <strong>English</strong> ou <strong>Español</strong>. Le changement est immédiat et votre choix est mémorisé. Le mode <strong>Automatique</strong> suit la langue de Windows et utilise l’anglais pour les autres langues."
     ],
     [
       "Comment lancer un film en un clic ?",
@@ -123,5 +127,5 @@
   "back": "Retour",
   "finish": "Voir l’installation",
   "checkTitle": "Vérifiez votre installation",
-  "checkBody": "Dans le Bridge 1.24.0, cliquez sur <strong>Tester la lecture</strong>. VLC lit une vidéo muette de six secondes sans modifier votre historique Jellyfin."
+  "checkBody": "Dans le centre de contrôle, cliquez sur <strong>Tester la lecture</strong>. VLC lit une vidéo muette de six secondes sans modifier votre historique Jellyfin."
 }

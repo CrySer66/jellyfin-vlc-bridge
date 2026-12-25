@@ -15,6 +15,7 @@ New-Item -ItemType Directory -Path $testDirectory -Force | Out-Null
 try {
     $executable = Join-Path $testDirectory 'DesktopControlTests.exe'
     & $compiler /nologo /target:exe /langversion:5 /reference:System.Web.Extensions.dll "/out:$executable" `
+        (Join-Path $projectDirectory 'installer\WindowsLanguage.cs') `
         (Join-Path $projectDirectory 'installer\ControlCenterServices.cs') `
         (Join-Path $projectDirectory 'tests\DesktopControlTests.cs')
     if ($LASTEXITCODE -ne 0) { throw 'Desktop service tests did not compile.' }

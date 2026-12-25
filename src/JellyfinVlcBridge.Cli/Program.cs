@@ -1,6 +1,13 @@
 using JellyfinVlcBridge.Core;
 using Microsoft.Win32;
 
+// A Windows GUI process can default to the legacy ANSI code page when piped.
+// Use UTF-8 without a BOM for text pipes only. Chrome uses the raw binary stream.
+if (Console.IsOutputRedirected)
+    Console.SetOut(new StreamWriter(Console.OpenStandardOutput(), new System.Text.UTF8Encoding(false)) { AutoFlush = true });
+if (Console.IsErrorRedirected)
+    Console.SetError(new StreamWriter(Console.OpenStandardError(), new System.Text.UTF8Encoding(false)) { AutoFlush = true });
+
 return await MainAsync(args);
 
 static async Task<int> MainAsync(string[] args)
@@ -36,18 +43,27 @@ static async Task<int> MainAsync(string[] args)
     catch (Exception exception)
     {
         BridgeLog.Error(exception.ToString());
-        Console.Error.WriteLine($"Erreur : {exception.Message}");
+        Console.Error.WriteLine(UiLanguage.Text(
+            $"Error: {exception.Message}",
+            $"Erreur : {exception.Message}",
+            $"Error: {exception.Message}"));
         return 1;
     }
 }
 
 static async Task<int> QuickSetupAsync(string[] args)
 {
-    Console.WriteLine("Configuration Quick Connect de Jellyfin VLC Bridge");
+    Console.WriteLine(UiLanguage.Text(
+        "Set up Jellyfin VLC Bridge with Quick Connect",
+        "Configuration Quick Connect de Jellyfin VLC Bridge",
+        "Configura Jellyfin VLC Bridge con Quick Connect"));
     var server = Optional(args, "--server")?.Trim().TrimEnd('/');
     if (string.IsNullOrWhiteSpace(server))
     {
-        Console.Write("Adresse du serveur Jellyfin (ex. http://192.168.1.25:8096) : ");
+        Console.Write(UiLanguage.Text(
+            "Jellyfin server address (e.g. http://192.168.1.25:8096): ",
+            "Adresse du serveur Jellyfin (ex. http://192.168.1.25:8096) : ",
+            "Dirección del servidor Jellyfin (p. ej. http://192.168.1.25:8096): "));
         server = (Console.ReadLine() ?? "").Trim().TrimEnd('/');
     }
     server = ServerAddress.Normalize(server);
@@ -74,10 +90,19 @@ static async Task<int> QuickSetupAsync(string[] args)
     }
 
     Console.WriteLine();
-    Console.WriteLine($"CODE QUICK CONNECT : {state.Code}");
+    Console.WriteLine(UiLanguage.Text(
+        $"QUICK CONNECT CODE: {state.Code}",
+        $"CODE QUICK CONNECT : {state.Code}",
+        $"CÓDIGO DE QUICK CONNECT: {state.Code}"));
     Console.WriteLine();
-    Console.WriteLine("Dans Jellyfin déjà connecté : Profil/Paramètres → Quick Connect → saisissez ce code.");
-    Console.Write("Attente de l'autorisation");
+    Console.WriteLine(UiLanguage.Text(
+        "In Jellyfin, enter this code under Settings → Quick Connect.",
+        "Dans Jellyfin déjà connecté : Profil/Paramètres → Quick Connect → saisissez ce code.",
+        "En Jellyfin, ve a Ajustes → Quick Connect e introduce este código."));
+    Console.Write(UiLanguage.Text(
+        "Waiting for authorization",
+        "Attente de l'autorisation",
+        "Esperando autorización"));
 
     using var timeout = new CancellationTokenSource(TimeSpan.FromMinutes(3));
     while (!state.Authenticated)
@@ -90,7 +115,10 @@ static async Task<int> QuickSetupAsync(string[] args)
 
     var authentication = await client.AuthenticateWithQuickConnectAsync(deviceId, state.Secret, timeout.Token);
     if (string.IsNullOrWhiteSpace(authentication.AccessToken) || authentication.User is null)
-        throw new InvalidDataException("Jellyfin n'a pas retourné le jeton ou l'utilisateur attendu.");
+        throw new InvalidDataException(UiLanguage.Text(
+            "Jellyfin did not return the expected token or user.",
+            "Jellyfin n'a pas retourné le jeton ou l'utilisateur attendu.",
+            "Jellyfin no devolvió el token o el usuario esperado."));
 
     var updatedConfig = new BridgeConfig
     {
@@ -124,35 +152,65 @@ static async Task<int> QuickSetupAsync(string[] args)
             }
         }
     }
-    Console.WriteLine($"Appareil autorisé pour l'utilisateur « {authentication.User.Name} ».");
-    Console.WriteLine("Configuration terminée.");
+    Console.WriteLine(UiLanguage.Text(
+        $"Device authorized for {authentication.User.Name}.",
+        $"Appareil autorisé pour l'utilisateur « {authentication.User.Name} ».",
+        $"Dispositivo autorizado para «{authentication.User.Name}»."));
+    Console.WriteLine(UiLanguage.Text(
+        "Setup complete.",
+        "Configuration terminée.",
+        "Configuración completada."));
     return 0;
 }
 
 static async Task<int> SetupApiAsync()
 {
-    Console.WriteLine("Configuration guidée de Jellyfin VLC Bridge");
-    Console.Write("Adresse du serveur Jellyfin (ex. http://192.168.1.25:8096) : ");
+    Console.WriteLine(UiLanguage.Text(
+        "Jellyfin VLC Bridge setup",
+        "Configuration guidée de Jellyfin VLC Bridge",
+        "Configuración guiada de Jellyfin VLC Bridge"));
+    Console.Write(UiLanguage.Text(
+        "Jellyfin server address (e.g. http://192.168.1.25:8096): ",
+        "Adresse du serveur Jellyfin (ex. http://192.168.1.25:8096) : ",
+        "Dirección del servidor Jellyfin (p. ej. http://192.168.1.25:8096): "));
     var server = (Console.ReadLine() ?? "").Trim().TrimEnd('/');
     server = ServerAddress.Normalize(server);
 
-    Console.Write("Nom de l'utilisateur Jellyfin (ex. Admin) : ");
+    Console.Write(UiLanguage.Text(
+        "Jellyfin username (e.g. Admin): ",
+        "Nom de l'utilisateur Jellyfin (ex. Admin) : ",
+        "Nombre de usuario de Jellyfin (p. ej. Admin): "));
     var userName = (Console.ReadLine() ?? "").Trim();
-    if (string.IsNullOrWhiteSpace(userName)) throw new ArgumentException("Le nom utilisateur est obligatoire.");
+    if (string.IsNullOrWhiteSpace(userName)) throw new ArgumentException(UiLanguage.Text(
+        "Enter a username.",
+        "Le nom utilisateur est obligatoire.",
+        "Introduce un nombre de usuario."));
 
-    Console.Write("Clé API Jellyfin (saisie masquée) : ");
+    Console.Write(UiLanguage.Text(
+        "Jellyfin API key (hidden): ",
+        "Clé API Jellyfin (saisie masquée) : ",
+        "Clave API de Jellyfin (oculta): "));
     var token = ReadSecret();
-    if (string.IsNullOrWhiteSpace(token)) throw new ArgumentException("La clé API est obligatoire.");
+    if (string.IsNullOrWhiteSpace(token)) throw new ArgumentException(UiLanguage.Text(
+        "An API key is required.",
+        "La clé API est obligatoire.",
+        "La clave API es obligatoria."));
 
     using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(10) };
     IReadOnlyList<UserInfo> users;
     try { users = await new JellyfinClient(http, server, token).GetUsersAsync(); }
     catch (HttpRequestException exception)
     {
-        throw new InvalidOperationException("Connexion refusée par Jellyfin. Vérifiez l'adresse et la clé API.", exception);
+        throw new InvalidOperationException(UiLanguage.Text(
+            "Jellyfin refused the connection. Check the address and API key.",
+            "Connexion refusée par Jellyfin. Vérifiez l'adresse et la clé API.",
+            "Jellyfin rechazó la conexión. Comprueba la dirección y la clave API."), exception);
     }
     var user = users.FirstOrDefault(x => x.Name.Equals(userName, StringComparison.OrdinalIgnoreCase))
-        ?? throw new InvalidOperationException($"Utilisateur « {userName} » introuvable. Utilisateurs visibles : {string.Join(", ", users.Select(x => x.Name))}");
+        ?? throw new InvalidOperationException(UiLanguage.Text(
+            $"User “{userName}” not found. Visible users: {string.Join(", ", users.Select(x => x.Name))}",
+            $"Utilisateur « {userName} » introuvable. Utilisateurs visibles : {string.Join(", ", users.Select(x => x.Name))}",
+            $"No se encontró al usuario «{userName}». Usuarios visibles: {string.Join(", ", users.Select(x => x.Name))}"));
 
     var updatedConfig = new BridgeConfig
     {
@@ -161,13 +219,19 @@ static async Task<int> SetupApiAsync()
         PlaybackMode = "http"
     };
     ConnectionSettingsStore.Save(updatedConfig, token, new EnvironmentOrWindowsCredentialStore(useEnvironment: false));
-    Console.WriteLine($"Serveur validé et utilisateur « {user.Name} » reconnu.");
+    Console.WriteLine(UiLanguage.Text(
+        $"Server verified and user “{user.Name}” recognized.",
+        $"Serveur validé et utilisateur « {user.Name} » reconnu.",
+        $"Servidor verificado y usuario «{user.Name}» reconocido."));
     if (OperatingSystem.IsWindows())
     {
         InstallProtocol();
         InstallNativeHost();
     }
-    Console.WriteLine("Configuration terminée. Lancez maintenant la commande doctor.");
+    Console.WriteLine(UiLanguage.Text(
+        "Setup complete. Run doctor now.",
+        "Configuration terminée. Lancez maintenant la commande doctor.",
+        "Configuración completada. Ejecuta el comando doctor."));
     return 0;
 }
 
@@ -176,7 +240,10 @@ static int Configure(string[] args)
     var server = ServerAddress.Normalize(Required(args, "--server"));
     var userId = Required(args, "--user-id");
     var mode = Optional(args, "--mode") ?? "http";
-    if (mode is not ("http" or "smb")) throw new ArgumentException("--mode doit valoir http ou smb.");
+    if (mode is not ("http" or "smb")) throw new ArgumentException(UiLanguage.Text(
+        "--mode must be http or smb.",
+        "--mode doit valoir http ou smb.",
+        "El valor de --mode debe ser http o smb."));
     var mappings = Values(args, "--map").Select(ParseMapping).ToList();
     var config = new BridgeConfig
     {
@@ -189,29 +256,41 @@ static int Configure(string[] args)
     };
     config.Validate();
 
-    Console.Write("Jeton API Jellyfin (saisie masquée, Entrée pour utiliser JELLYFIN_VLC_TOKEN) : ");
+    Console.Write(UiLanguage.Text(
+        "Jellyfin API token (hidden, press Enter to use JELLYFIN_VLC_TOKEN): ",
+        "Jeton API Jellyfin (saisie masquée, Entrée pour utiliser JELLYFIN_VLC_TOKEN) : ",
+        "Token de Jellyfin (oculto, pulsa Intro para usar JELLYFIN_VLC_TOKEN): "));
     var token = ReadSecret();
     if (!string.IsNullOrWhiteSpace(token))
         ConnectionSettingsStore.Save(config, token, new EnvironmentOrWindowsCredentialStore(useEnvironment: false));
     else config.Save();
-    Console.WriteLine($"Configuration enregistrée dans {BridgeConfig.DefaultPath}");
+    Console.WriteLine(UiLanguage.Text(
+        $"Settings saved to {BridgeConfig.DefaultPath}",
+        $"Configuration enregistrée dans {BridgeConfig.DefaultPath}",
+        $"Configuración guardada en {BridgeConfig.DefaultPath}"));
     return 0;
 }
 
 static async Task<int> HandleUriAsync(string[] args)
 {
-    if (args.Length != 1) throw new ArgumentException("URI jellyfin-vlc manquante.");
+    if (args.Length != 1) throw new ArgumentException(UiLanguage.Text(
+        "Missing jellyfin-vlc URI.", "URI jellyfin-vlc manquante.",
+        "Falta la URI jellyfin-vlc."));
     var uri = new Uri(args[0]);
     if (!uri.Scheme.Equals("jellyfin-vlc", StringComparison.OrdinalIgnoreCase) || uri.Host != "play")
-        throw new ArgumentException("URI Jellyfin VLC invalide.");
+        throw new ArgumentException(UiLanguage.Text(
+            "Invalid Jellyfin VLC URI.", "URI Jellyfin VLC invalide.",
+            "La URI de Jellyfin VLC no es válida."));
     var query = ParseQuery(uri.Query);
     if (!query.TryGetValue("itemId", out var itemId) || string.IsNullOrWhiteSpace(itemId))
-        throw new ArgumentException("itemId manque dans l'URI.");
+        throw new ArgumentException(UiLanguage.Text(
+            "Missing itemId in URI.", "itemId manque dans l'URI.",
+            "Falta itemId en la URI."));
     var playArgs = new List<string> { "--item", itemId };
     if (query.TryGetValue("scope", out var scope)) playArgs.AddRange(["--scope", scope]);
     if (query.TryGetValue("start", out var start)) playArgs.AddRange(["--start", start]);
     if (query.TryGetValue("mediaSourceId", out var mediaSourceId))
-        playArgs.AddRange(["--media-source", ValidateOptionalIdentifier(mediaSourceId, "version de média")!]);
+        playArgs.AddRange(["--media-source", ValidateOptionalIdentifier(mediaSourceId)!]);
     return await PlayAsync([.. playArgs]);
 }
 
@@ -220,7 +299,7 @@ static async Task<int> PlayAsync(string[] args, Func<Task>? onStarted = null)
     var itemId = ValidateItemId(Required(args, "--item"));
     var scope = PlaybackQueueResolver.ParseScope(Optional(args, "--scope"));
     var restartFirst = ParseStartMode(Optional(args, "--start"));
-    var selectedMediaSourceId = ValidateOptionalIdentifier(Optional(args, "--media-source"), "version de média");
+    var selectedMediaSourceId = ValidateOptionalIdentifier(Optional(args, "--media-source"));
     var dryRun = args.Contains("--dry-run");
     var (config, token) = PlaybackCheck.Connection();
     var vlc = dryRun ? VlcLauncher.Resolve(config.VlcPath) : PlaybackCheck.Player(config);
@@ -230,14 +309,19 @@ static async Task<int> PlayAsync(string[] args, Func<Task>? onStarted = null)
     var selected = await jellyfin.GetItemAsync(config.UserId, itemId);
     var queue = await PlaybackQueueResolver.ResolveAsync(jellyfin, config.UserId, selected, scope);
     if (queue.Count == 0)
-        throw new PlaybackException("empty_queue", "Cet élément ne contient aucun média lisible.");
+        throw new PlaybackException("empty_queue", UiLanguage.Text(
+            "This item has no playable media.", "Cet élément ne contient aucun média lisible.",
+            "Este elemento no contiene vídeos que se puedan reproducir."));
 
     if (queue.Count > 1)
     {
         var groupName = selected.Type?.Equals("BoxSet", StringComparison.OrdinalIgnoreCase) == true
-            ? "collection"
-            : "série";
-        Console.WriteLine($"Lecture de la {groupName} : {queue.Count} médias à partir de {EpisodeLabel(queue[0])}.");
+            ? UiLanguage.Text("collection", "collection", "colección")
+            : UiLanguage.Text("series", "série", "serie");
+        Console.WriteLine(UiLanguage.Text(
+            $"Playing {groupName} from {EpisodeLabel(queue[0])} ({queue.Count} items).",
+            $"Lecture de la {groupName} : {queue.Count} médias à partir de {EpisodeLabel(queue[0])}.",
+            $"Reproduciendo la {groupName} desde {EpisodeLabel(queue[0])} ({queue.Count} elementos)."));
     }
 
     if (queue.Count == 1)
@@ -327,7 +411,9 @@ static async Task PlayQueueAsync(
             if (config.PlaybackMode == "smb")
             {
                 var sourcePath = item.Path ?? item.MediaSources?.FirstOrDefault()?.Path
-                    ?? throw new InvalidDataException($"Aucun chemin disponible pour {EpisodeLabel(item)}.");
+                    ?? throw new InvalidDataException(UiLanguage.Text(
+                        $"No available path for {EpisodeLabel(item)}.", $"Aucun chemin disponible pour {EpisodeLabel(item)}.",
+                        $"No se encontró una ruta para {EpisodeLabel(item)}."));
                 media = MapShare(sourcePath, config.PathMappings);
             }
             else
@@ -345,7 +431,10 @@ static async Task PlayQueueAsync(
             playlist.Add(new PlaybackMedia(item, mediaSourceId, media, resumeAt));
         }
 
-        Console.WriteLine("Liste de lecture VLC préparée ; les médias s'enchaîneront dans la même fenêtre.");
+        Console.WriteLine(UiLanguage.Text(
+            "VLC playlist ready. Playback continues in the same window.",
+            "Liste de lecture VLC préparée ; les médias s'enchaîneront dans la même fenêtre.",
+            "Lista de VLC preparada. Los vídeos se reproducirán en la misma ventana."));
         if (config.ProgressSyncEnabled)
             await RunVlcPlaylistWithSyncAsync(vlc, playlist, jellyfin, onStarted);
         else
@@ -374,7 +463,9 @@ static async Task<PlaybackRunResult> PlayResolvedItemAsync(
     try { mediaSource = MediaSourceSelector.Select(item, selectedMediaSourceId); }
     catch (InvalidDataException) when (!string.IsNullOrEmpty(selectedMediaSourceId))
     {
-        throw new PlaybackException("source_changed", "Choisissez à nouveau la version du média.");
+        throw new PlaybackException("source_changed", UiLanguage.Text(
+            "Choose the file version again.", "Choisissez à nouveau la version du média.",
+            "Vuelve a elegir la versión del archivo."));
     }
     var mediaSourceId = mediaSource?.Id;
     var resumeTicks = restart ? 0 : item.UserData?.PlaybackPositionTicks ?? 0;
@@ -393,9 +484,14 @@ static async Task<PlaybackRunResult> PlayResolvedItemAsync(
     {
         var sourcePath = mediaSource?.Path ??
             (string.IsNullOrWhiteSpace(selectedMediaSourceId) ? item.Path : null)
-            ?? throw new InvalidDataException("Jellyfin n'a retourné aucun chemin pour ce média.");
+            ?? throw new InvalidDataException(UiLanguage.Text(
+                "Jellyfin returned no path for this item.", "Jellyfin n'a retourné aucun chemin pour ce média.",
+                "Jellyfin no devolvió ninguna ruta para este elemento."));
         var media = MapShare(sourcePath, config.PathMappings);
-        Console.WriteLine($"VLC ouvrira le partage : {media}");
+        Console.WriteLine(UiLanguage.Text(
+            $"VLC will open the share: {media}",
+            $"VLC ouvrira le partage : {media}",
+            $"VLC abrirá la carpeta compartida: {media}"));
         return await LaunchAsync(media);
     }
 
@@ -403,7 +499,10 @@ static async Task<PlaybackRunResult> PlayResolvedItemAsync(
     var upstream = $"{config.ServerUrl}/Videos/{Uri.EscapeDataString(itemId)}/stream?static=true{mediaSourceQuery}";
     await using var proxy = new AuthenticatedStreamProxy(http, upstream, token);
     var localUrl = proxy.Start();
-    Console.WriteLine("VLC ouvrira un relais local authentifié (le jeton ne figure pas dans l'URL ni la ligne de commande). ");
+    Console.WriteLine(UiLanguage.Text(
+        "VLC will use a local relay. The token stays out of the URL and command line.",
+        "VLC ouvrira un relais local authentifié (le jeton ne figure pas dans l'URL ni la ligne de commande). ",
+        "VLC usará un servicio local. El token no aparece en la URL ni en la línea de comandos."));
     return await LaunchAsync(localUrl);
 }
 
@@ -412,7 +511,9 @@ static string MapShare(string path, IEnumerable<PathMapping> mappings)
     try { return PathMapper.Map(path, mappings); }
     catch (InvalidOperationException)
     {
-        throw new PlaybackException("share_missing", "Vérifiez les correspondances SMB dans les réglages de lecture.");
+        throw new PlaybackException("share_missing", UiLanguage.Text(
+            "Check SMB folder mappings in playback settings.", "Vérifiez les correspondances SMB dans les réglages de lecture.",
+            "Comprueba las rutas SMB en los ajustes de reproducción."));
     }
 }
 
@@ -451,10 +552,19 @@ static async Task<PlaybackRunResult> RunVlcWithSyncAsync(
         reportingStarted = await TryReportPlaybackStartedAsync(
             jellyfin, itemId, mediaSourceId, playSessionId, lastPositionTicks);
         Console.WriteLine(resumeAt is { TotalSeconds: > 0 }
-            ? $"Reprise Jellyfin à {resumeAt.Value:hh\\:mm\\:ss} ; synchronisation active."
-            : "Synchronisation de progression Jellyfin active.");
+            ? UiLanguage.Text(
+                $"Resuming at {resumeAt.Value:hh\\:mm\\:ss}. Sync is on.",
+                $"Reprise Jellyfin à {resumeAt.Value:hh\\:mm\\:ss} ; synchronisation active.",
+                $"Reanudando en {resumeAt.Value:hh\\:mm\\:ss}. Sincronización activada.")
+            : UiLanguage.Text(
+                "Jellyfin progress sync is on.",
+                "Synchronisation de progression Jellyfin active.",
+                "Sincronización del progreso con Jellyfin activada."));
         if (!reportingStarted)
-            Console.WriteLine("Jellyfin est momentanément indisponible ; la synchronisation réessaiera pendant la lecture.");
+            Console.WriteLine(UiLanguage.Text(
+                "Jellyfin is temporarily unavailable. Sync will retry during playback.",
+                "Jellyfin est momentanément indisponible ; la synchronisation réessaiera pendant la lecture.",
+                "Jellyfin no está disponible. Se volverá a intentar la sincronización durante la reproducción."));
 
         // VLC is local. Keep a recent stop position even on a short viewing,
         // without increasing Jellyfin's ten-second progress reporting rate.
@@ -495,7 +605,10 @@ static async Task<PlaybackRunResult> RunVlcWithSyncAsync(
     catch (Exception exception) when (exception is not PlaybackException)
     {
         failed = process.HasExited && process.ExitCode != 0;
-        Console.Error.WriteLine($"Avertissement : suivi de progression indisponible ({exception.Message}). La lecture VLC continue.");
+        Console.Error.WriteLine(UiLanguage.Text(
+            $"Progress tracking unavailable ({exception.Message}). VLC will keep playing.",
+            $"Avertissement : suivi de progression indisponible ({exception.Message}). La lecture VLC continue.",
+            $"Seguimiento del progreso no disponible ({exception.Message}). VLC seguirá reproduciendo el vídeo."));
         BridgeLog.Warning($"Suivi indisponible item={itemId}: {exception.Message}");
         if (!process.HasExited) await process.WaitForExitAsync();
     }
@@ -567,7 +680,10 @@ static async Task RunVlcPlaylistWithSyncAsync(
             lastPositionTicks = status.PositionTicks > 0
                 ? status.PositionTicks : playlist[currentIndex].ResumeAt?.Ticks ?? 0;
             nextProgressReport = DateTime.MinValue;
-            Console.WriteLine($"Lecture : {EpisodeLabel(playlist[currentIndex].Item)}");
+            Console.WriteLine(UiLanguage.Text(
+                $"Playing: {EpisodeLabel(playlist[currentIndex].Item)}",
+                $"Lecture : {EpisodeLabel(playlist[currentIndex].Item)}",
+                $"Reproduciendo: {EpisodeLabel(playlist[currentIndex].Item)}"));
             BridgeLog.Info($"Média VLC identifié item={playlist[currentIndex].Item.Id} session={playSessionId}");
         }
 
@@ -606,7 +722,10 @@ static async Task RunVlcPlaylistWithSyncAsync(
     catch (Exception exception) when (exception is not PlaybackException)
     {
         failed = process.HasExited && process.ExitCode != 0;
-        Console.Error.WriteLine($"Avertissement : suivi de la liste indisponible ({exception.Message}). La liste VLC continue.");
+        Console.Error.WriteLine(UiLanguage.Text(
+            $"Playlist tracking unavailable ({exception.Message}). Playback continues.",
+            $"Avertissement : suivi de la liste indisponible ({exception.Message}). La liste VLC continue.",
+            $"Seguimiento de la lista no disponible ({exception.Message}). La reproducción continuará."));
         BridgeLog.Warning($"Suivi de liste indisponible index={currentIndex}: {exception.Message}");
         if (!process.HasExited) await process.WaitForExitAsync();
     }
@@ -710,11 +829,15 @@ static async Task<VlcStatus> WaitForActiveMediaAsync(
         await Task.Delay(300);
     }
     if (process.HasExited)
-        throw new PlaybackException("vlc_exited", "VLC s’est fermé avant de confirmer la lecture.");
+        throw new PlaybackException("vlc_exited", UiLanguage.Text(
+            "VLC closed before confirming playback.", "VLC s’est fermé avant de confirmer la lecture.",
+            "VLC se cerró antes de confirmar la reproducción."));
     // With the control endpoint unavailable the process may still be playing.
     // Preserve playback and acknowledge it once, without offering a second launch.
     if (onStarted is not null) await onStarted();
-    throw new TimeoutException("VLC n'a pas chargé le premier média de la liste.", lastError);
+    throw new TimeoutException(UiLanguage.Text(
+        "VLC could not load the first playlist item.", "VLC n'a pas chargé le premier média de la liste.",
+        "VLC no cargó el primer elemento de la lista."), lastError);
 }
 
 static string EpisodeLabel(ItemInfo item)
@@ -736,13 +859,18 @@ static string PreviewText(string value, int maximumLength = 240)
 static int InstallProtocol()
 {
     if (!OperatingSystem.IsWindows()) throw new PlatformNotSupportedException("Installation automatique disponible sur Windows uniquement.");
-    var executable = Environment.ProcessPath ?? throw new InvalidOperationException("Chemin de l'exécutable introuvable.");
+    var executable = Environment.ProcessPath ?? throw new InvalidOperationException(UiLanguage.Text(
+        "Executable path not found.", "Chemin de l'exécutable introuvable.",
+        "No se encontró la ruta del ejecutable."));
     using var key = Registry.CurrentUser.CreateSubKey(@"Software\Classes\jellyfin-vlc");
     key.SetValue(null, "URL:Jellyfin VLC Bridge Protocol");
     key.SetValue("URL Protocol", "");
     using var command = key.CreateSubKey(@"shell\open\command");
     command.SetValue(null, $"\"{executable}\" handle-uri \"%1\"");
-    Console.WriteLine("Protocole jellyfin-vlc:// enregistré pour l'utilisateur actuel.");
+    Console.WriteLine(UiLanguage.Text(
+        "The jellyfin-vlc:// protocol is registered for this user.",
+        "Protocole jellyfin-vlc:// enregistré pour l'utilisateur actuel.",
+        "Protocolo jellyfin-vlc:// registrado para el usuario actual."));
     return 0;
 }
 
@@ -750,7 +878,9 @@ static int InstallNativeHost()
 {
     if (!OperatingSystem.IsWindows()) throw new PlatformNotSupportedException("Messagerie native automatique disponible sur Windows uniquement.");
     const string hostName = "local.jellyfin_vlc_bridge";
-    var executable = Environment.ProcessPath ?? throw new InvalidOperationException("Chemin de l'exécutable introuvable.");
+    var executable = Environment.ProcessPath ?? throw new InvalidOperationException(UiLanguage.Text(
+        "Executable path not found.", "Chemin de l'exécutable introuvable.",
+        "No se encontró la ruta del ejecutable."));
     var directory = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "JellyfinVlcBridge");
     Directory.CreateDirectory(directory);
     var manifestPath = Path.Combine(directory, "native-messaging-host.json");
@@ -773,7 +903,10 @@ static int InstallNativeHost()
         using var key = Registry.CurrentUser.CreateSubKey(registryPath);
         key.SetValue(null, manifestPath);
     }
-    Console.WriteLine("Communication directe avec Chrome/Edge enregistrée.");
+    Console.WriteLine(UiLanguage.Text(
+        "Chrome and Edge connection registered.",
+        "Communication directe avec Chrome/Edge enregistrée.",
+        "Conexión con Chrome y Edge registrada."));
     return 0;
 }
 
@@ -794,7 +927,7 @@ static void OpenWebPage(string url) => System.Diagnostics.Process.Start(
 
 static async Task<int> CheckUpdateAsync(string[] args)
 {
-    if (!args.Contains("--json")) throw new ArgumentException("Utilisez check-update --json.");
+    if (!args.Contains("--json")) throw new ArgumentException(UiLanguage.Text("Use check-update --json.", "Utilisez check-update --json.", "Usa check-update --json."));
     using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(12) };
     var update = await new GitHubUpdateService(http).CheckAsync();
     Console.WriteLine(System.Text.Json.JsonSerializer.Serialize(update,
@@ -804,7 +937,7 @@ static async Task<int> CheckUpdateAsync(string[] args)
 
 static async Task<int> DownloadUpdateAsync(string[] args)
 {
-    if (!args.Contains("--json")) throw new ArgumentException("Utilisez download-update --json.");
+    if (!args.Contains("--json")) throw new ArgumentException(UiLanguage.Text("Use download-update --json.", "Utilisez download-update --json.", "Usa download-update --json."));
     var directory = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
         "JellyfinVlcBridge", "Updates");
@@ -865,9 +998,15 @@ static int UninstallCleanup(string[] args)
         var preferencesPath = Path.Combine(root, "playback-preferences.json");
         if (File.Exists(configPath)) File.Delete(configPath);
         if (File.Exists(preferencesPath)) File.Delete(preferencesPath);
-        Console.WriteLine($"Associations, configuration et secrets supprimés ({deletedSecrets} secret(s)).");
+        Console.WriteLine(UiLanguage.Text(
+            $"Associations, settings and credentials removed ({deletedSecrets} credentials).",
+            $"Associations, configuration et secrets supprimés ({deletedSecrets} secret(s)).",
+            $"Asociaciones, configuración y credenciales eliminadas ({deletedSecrets} credenciales)."));
     }
-    else Console.WriteLine("Application retirée ; configuration et jeton conservés pour une réinstallation.");
+    else Console.WriteLine(UiLanguage.Text(
+        "Application removed. Settings and token kept for reinstallation.",
+        "Application retirée ; configuration et jeton conservés pour une réinstallation.",
+        "Aplicación eliminada. Se conservan la configuración y el token para una futura instalación."));
     return 0;
 }
 
@@ -892,12 +1031,24 @@ static async Task<int> NativeMessageAsync(string[] args)
         var errorCode = PlaybackException.Classify(exception);
         var error = errorCode switch
         {
-            "authentication_required" => "Reconnectez le compte Jellyfin.",
-            "access_denied" => "Accès au média refusé par Jellyfin.",
-            "item_not_found" => "Média introuvable sur Jellyfin.",
-            "vlc_missing" or "vlc_launch" => "Vérifiez VLC dans les réglages de lecture.",
-            "server_timeout" or "server_unreachable" => "Vérifiez le réseau et l’adresse du serveur.",
-            _ => "Vérifiez le diagnostic dans le centre de contrôle du Bridge."
+            "authentication_required" => UiLanguage.Text(
+                "Reconnect your Jellyfin account.", "Reconnectez le compte Jellyfin.",
+                "Vuelve a conectar tu cuenta de Jellyfin."),
+            "access_denied" => UiLanguage.Text(
+                "Jellyfin denied access to the media.", "Accès au média refusé par Jellyfin.",
+                "Jellyfin denegó el acceso al archivo."),
+            "item_not_found" => UiLanguage.Text(
+                "Media not found in Jellyfin.", "Média introuvable sur Jellyfin.",
+                "No se encontró el archivo en Jellyfin."),
+            "vlc_missing" or "vlc_launch" => UiLanguage.Text(
+                "Check VLC in playback settings.", "Vérifiez VLC dans les réglages de lecture.",
+                "Comprueba VLC en los ajustes de reproducción."),
+            "server_timeout" or "server_unreachable" => UiLanguage.Text(
+                "Check the network and server address.", "Vérifiez le réseau et l’adresse du serveur.",
+                "Comprueba la red y la dirección del servidor."),
+            _ => UiLanguage.Text(
+                "Check Diagnostics in the Bridge Control Center.", "Vérifiez le diagnostic dans le centre de contrôle du Bridge.",
+                "Consulta Diagnóstico en el panel de control del Bridge.")
         };
         await WriteNativeResponseAsync(new { accepted = false, errorCode, error, bridgeVersion = BridgeVersion.Current });
         return 1;
@@ -1007,7 +1158,7 @@ static async Task<int> HandleNativeMessageAsync(string[] args, Func<Task> onStar
         : null;
     ParseStartMode(startMode);
     var selectedMediaSourceId = document.RootElement.TryGetProperty("mediaSourceId", out var sourceProperty)
-        ? ValidateOptionalIdentifier(sourceProperty.GetString(), "version de média")
+        ? ValidateOptionalIdentifier(sourceProperty.GetString())
         : null;
 
     // Keep stdout reserved for the framed response, including while resolving
@@ -1057,27 +1208,33 @@ static async Task ReadExactlyAsync(Stream stream, byte[] buffer)
 static async Task<int> DoctorAsync()
 {
     var status = await BridgeDiagnostics.CheckAsync();
-    Console.WriteLine($"Version : {status.Version}");
-    Console.WriteLine($"Configuration : {(status.Configured ? "OK" : "ABSENTE")} ({status.ConfigPath})");
-    Console.WriteLine($"Jellyfin : {(status.JellyfinConnected ? "OK" : "ERREUR")} - {status.JellyfinMessage}");
-    Console.WriteLine($"VLC : {(status.VlcReady ? "OK" : "ABSENT")} - {status.VlcPath ?? "non détecté"}");
-    Console.WriteLine($"Version VLC : {status.VlcVersion ?? "inconnue"}");
-    Console.WriteLine($"Secret : {(status.SecretReady ? "OK" : "ABSENT")}");
-    Console.WriteLine($"Chrome : {(status.NativeMessagingReady ? "OK" : "A REPARER")}");
-    Console.WriteLine($"Extension : {(status.ExtensionActive ? $"ACTIVE ({status.ExtensionVersion})" : "INACTIVE OU SANS CONTACT")}");
-    Console.WriteLine($"Mode : {status.PlaybackMode}");
-    Console.WriteLine($"Journal : {status.LogPath}");
+    var language = UiLanguage.GetEffectiveLanguage();
+    string Label(string en, string fr, string es) => UiLanguage.Text(en, fr, es, language);
+    var missing = Label("MISSING", "ABSENT", "NO DISPONIBLE");
+    var unknown = Label("unknown", "inconnue", "desconocida");
+    Console.WriteLine($"{Label("Version", "Version", "Versión")}: {status.Version}");
+    Console.WriteLine($"{Label("Settings", "Configuration", "Configuración")}: {(status.Configured ? "OK" : missing)} ({status.ConfigPath})");
+    Console.WriteLine($"Jellyfin: {(status.JellyfinConnected ? "OK" : Label("ERROR", "ERREUR", "ERROR"))} - {status.JellyfinMessage}");
+    Console.WriteLine($"VLC: {(status.VlcReady ? "OK" : missing)} - {status.VlcPath ?? Label("not detected", "non détecté", "no detectado")}");
+    Console.WriteLine($"{Label("VLC version", "Version VLC", "Versión de VLC")}: {status.VlcVersion ?? unknown}");
+    Console.WriteLine($"{Label("Credential", "Secret", "Credencial")}: {(status.SecretReady ? "OK" : missing)}");
+    Console.WriteLine($"Chrome: {(status.NativeMessagingReady ? "OK" : Label("REPAIR NEEDED", "À RÉPARER", "REQUIERE REPARACIÓN"))}");
+    var extension = status.ExtensionActive ? $"{Label("ACTIVE", "ACTIVE", "ACTIVA")} ({status.ExtensionVersion})"
+        : Label("INACTIVE OR NOT CONNECTED", "INACTIVE OU SANS CONTACT", "INACTIVA O SIN CONEXIÓN");
+    Console.WriteLine($"{Label("Extension", "Extension", "Extensión")}: {extension}");
+    Console.WriteLine($"{Label("Mode", "Mode", "Modo")}: {status.PlaybackMode}");
+    Console.WriteLine($"{Label("Log", "Journal", "Registro")}: {status.LogPath}");
     foreach (var finding in status.Findings)
     {
         Console.WriteLine($"[{finding.Severity.ToUpperInvariant()}] {finding.Code} - {finding.Message}");
-        Console.WriteLine($"  Action : {finding.Action}");
+        Console.WriteLine($"  {Label("Action", "Action", "Acción")}: {finding.Action}");
     }
     return status.Ready ? 0 : 1;
 }
 
 static async Task<int> TestPlaybackAsync(string[] args)
 {
-    if (!args.Contains("--json")) throw new ArgumentException("Utilisez playback-test --json.");
+    if (!args.Contains("--json")) throw new ArgumentException(UiLanguage.Text("Use playback-test --json.", "Utilisez playback-test --json.", "Usa playback-test --json."));
     var check = await PlaybackCheck.RunAsync(args.Contains("--headless"));
     Console.WriteLine(System.Text.Json.JsonSerializer.Serialize(new
     {
@@ -1088,7 +1245,7 @@ static async Task<int> TestPlaybackAsync(string[] args)
 
 static async Task<int> StatusAsync(string[] args)
 {
-    if (!args.Contains("--json")) throw new ArgumentException("Utilisez status --json.");
+    if (!args.Contains("--json")) throw new ArgumentException(UiLanguage.Text("Use status --json.", "Utilisez status --json.", "Usa status --json."));
     var status = await BridgeDiagnostics.CheckAsync();
     Console.WriteLine(System.Text.Json.JsonSerializer.Serialize(status,
         new System.Text.Json.JsonSerializerOptions { PropertyNamingPolicy = System.Text.Json.JsonNamingPolicy.CamelCase }));
@@ -1107,7 +1264,10 @@ static async Task<int> SupportBundleAsync(string[] args)
                 PropertyNamingPolicy = System.Text.Json.JsonNamingPolicy.CamelCase
             }));
     }
-    else Console.WriteLine($"Paquet d’assistance créé : {result.Path}");
+    else Console.WriteLine(UiLanguage.Text(
+        $"Support package created at {result.Path}",
+        $"Paquet d’assistance créé : {result.Path}",
+        $"Paquete de soporte creado en {result.Path}"));
     return 0;
 }
 
@@ -1115,7 +1275,10 @@ static int Repair()
 {
     InstallProtocol();
     InstallNativeHost();
-    Console.WriteLine("Intégration navigateur réparée.");
+    Console.WriteLine(UiLanguage.Text(
+        "Browser connection repaired.",
+        "Intégration navigateur réparée.",
+        "Conexión con el navegador reparada."));
     return 0;
 }
 
@@ -1127,24 +1290,26 @@ static int ShowVersion()
 
 static int Help()
 {
-    Console.WriteLine("""
+    var language = UiLanguage.GetEffectiveLanguage();
+    string Label(string en, string fr, string es) => UiLanguage.Text(en, fr, es, language);
+    Console.WriteLine($"""
 Jellyfin VLC Bridge
-  version                       Affiche la version installée
-  setup                         Configuration Quick Connect recommandée
-  setup-api                     Ancienne configuration par clé API
-  configure --server URL --user-id ID [--vlc CHEMIN] [--mode http|smb] [--map SERVEUR=CLIENT]
+  version                       {Label("Show installed version", "Affiche la version installée", "Muestra la versión instalada")}
+  setup                         {Label("Set up with Quick Connect (recommended)", "Configuration Quick Connect recommandée", "Configura Quick Connect (recomendado)")}
+  setup-api                     {Label("Legacy API key setup", "Ancienne configuration par clé API", "Configuración anterior con clave API")}
+  configure --server URL --user-id ID [--vlc {Label("PATH", "CHEMIN", "RUTA")}] [--mode http|smb] [--map {Label("SERVER=CLIENT", "SERVEUR=CLIENT", "SERVIDOR=CLIENTE")}]
   install-protocol
-  install-native-host            Supprime la confirmation répétée du navigateur
-  open-extension                Ouvre la fiche officielle Chrome Web Store
-  open-help                     Ouvre l'assistance GitHub officielle
-  check-update --json           Vérifie la dernière Release GitHub officielle
-  download-update --json        Télécharge le nouvel installateur officiel
-  playback-test --json          Vérifie Jellyfin et décode la vidéo intégrée avec VLC
-  status --json                 État complet lisible par le centre de contrôle
+  install-native-host            {Label("Connect the browser directly", "Supprime la confirmation répétée du navigateur", "Conecta el navegador directamente")}
+  open-extension                {Label("Open the Chrome Web Store listing", "Ouvre la fiche officielle Chrome Web Store", "Abre la ficha de Chrome Web Store")}
+  open-help                     {Label("Open GitHub support", "Ouvre l'assistance GitHub officielle", "Abre el soporte en GitHub")}
+  check-update --json           {Label("Check the latest GitHub release", "Vérifie la dernière Release GitHub officielle", "Busca la última versión de GitHub")}
+  download-update --json        {Label("Download the official installer", "Télécharge le nouvel installateur officiel", "Descarga el instalador oficial")}
+  playback-test --json          {Label("Test Jellyfin and play the sample in VLC", "Vérifie Jellyfin et décode la vidéo intégrée avec VLC", "Comprueba Jellyfin y reproduce la prueba en VLC")}
+  status --json                 {Label("Report status for the control center", "État complet lisible par le centre de contrôle", "Muestra el estado para el panel de control")}
   support-bundle --output ZIP [--json]
-                                Crée un paquet d’assistance expurgé
-  repair                        Répare le protocole et la connexion Chrome/Edge
-  uninstall-cleanup [--purge]    Nettoyage Windows utilisé par le désinstallateur
+                                {Label("Create a redacted support package", "Crée un paquet d’assistance expurgé", "Crea un paquete de soporte sin datos sensibles")}
+  repair                        {Label("Repair the protocol and Chrome/Edge connection", "Répare le protocole et la connexion Chrome/Edge", "Repara el protocolo y la conexión con Chrome y Edge")}
+  uninstall-cleanup [--purge]    {Label("Windows cleanup for the uninstaller", "Nettoyage Windows utilisé par le désinstallateur", "Limpieza de Windows para el desinstalador")}
   play --item ID [--scope auto|single|following|all] [--start resume|restart] [--media-source ID] [--dry-run]
   doctor
 """);
@@ -1152,7 +1317,9 @@ Jellyfin VLC Bridge
 }
 
 static string Required(string[] args, string name) => Optional(args, name)
-    ?? throw new ArgumentException($"Option requise : {name}");
+    ?? throw new ArgumentException(UiLanguage.Text(
+        $"Required option: {name}", $"Option requise : {name}",
+        $"Opción obligatoria: {name}"));
 static string? Optional(string[] args, string name)
 {
     var index = Array.IndexOf(args, name);
@@ -1162,7 +1329,9 @@ static bool ParseStartMode(string? value) => value?.Trim().ToLowerInvariant() sw
 {
     null or "" or "resume" => false,
     "restart" => true,
-    _ => throw new ArgumentException("Mode de démarrage inconnu.", nameof(value))
+    _ => throw new ArgumentException(UiLanguage.Text(
+        "Unknown start mode.", "Mode de démarrage inconnu.",
+        "Modo de inicio desconocido."), nameof(value))
 };
 static string ScopeValue(PlaybackScope scope) => scope switch
 {
@@ -1178,22 +1347,28 @@ static IEnumerable<string> Values(string[] args, string name)
 static PathMapping ParseMapping(string value)
 {
     var index = value.IndexOf('=');
-    if (index < 1) throw new ArgumentException("Mapping attendu : CHEMIN_SERVEUR=CHEMIN_CLIENT");
+    if (index < 1) throw new ArgumentException(UiLanguage.Text(
+        "Expected mapping: SERVER_PATH=CLIENT_PATH", "Mapping attendu : CHEMIN_SERVEUR=CHEMIN_CLIENT",
+        "Se esperaba la correspondencia RUTA_SERVIDOR=RUTA_CLIENTE"));
     return new PathMapping(value[..index], value[(index + 1)..]);
 }
 static string ValidateItemId(string? value)
 {
     var itemId = value?.Trim();
     if (string.IsNullOrWhiteSpace(itemId) || itemId.Length > 256 || itemId.Any(char.IsControl))
-        throw new InvalidDataException("Identifiant de média Jellyfin invalide.");
+        throw new InvalidDataException(UiLanguage.Text(
+            "Invalid Jellyfin media ID.", "Identifiant de média Jellyfin invalide.",
+            "El identificador del archivo de Jellyfin no es válido."));
     return itemId;
 }
-static string? ValidateOptionalIdentifier(string? value, string label)
+static string? ValidateOptionalIdentifier(string? value)
 {
     if (string.IsNullOrWhiteSpace(value)) return null;
     var identifier = value.Trim();
     if (identifier.Length > 256 || identifier.Any(char.IsControl))
-        throw new InvalidDataException($"Identifiant de {label} invalide.");
+        throw new InvalidDataException(UiLanguage.Text(
+            "Invalid media version identifier.", "Identifiant de version de média invalide.",
+            "El identificador de la versión del archivo no es válido."));
     return identifier;
 }
 static Dictionary<string, string> ParseQuery(string query) => query.TrimStart('?').Split('&', StringSplitOptions.RemoveEmptyEntries)

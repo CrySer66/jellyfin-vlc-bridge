@@ -36,7 +36,7 @@
   "steps": [
     [
       "Install the Windows app",
-      "{setup}, then run the file ending in <strong>Setup.exe</strong>. You don’t need administrator rights to install the Bridge."
+      "{setup} and run the file ending in <strong>Setup.exe</strong>. No administrator rights are needed. The Windows app is available in English, French and Spanish."
     ],
     [
       "Connect your server",
@@ -62,6 +62,10 @@
     [
       "Do I need both the app and the extension?",
       "Yes. The extension adds a <strong>Play with VLC</strong> button in Chrome. The Windows app receives your selection and opens VLC on this PC. Your Jellyfin server can run on a different device."
+    ],
+    [
+      "How do I change the language of the Windows app?",
+      "Starting with version 1.24.1, open the <strong>Language</strong> menu in the lower-left corner of the Control Center. Choose <strong>English</strong>, <strong>Français</strong> or <strong>Español</strong>. The change is immediate and the app remembers your choice. <strong>Automatic</strong> follows Windows and defaults to English for other languages."
     ],
     [
       "How do I start a movie with one click?",
@@ -123,5 +127,5 @@
   "back": "Back",
   "finish": "See installation steps",
   "checkTitle": "Check your setup",
-  "checkBody": "In Bridge 1.24.0, select <strong>Test playback</strong>. VLC plays a silent six-second clip without changing your Jellyfin viewing history."
+  "checkBody": "In the Control Center, select <strong>Test playback</strong>. VLC plays a silent six-second clip without changing your Jellyfin viewing history."
 }

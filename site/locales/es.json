@@ -36,7 +36,7 @@
   "steps": [
     [
       "Instala la aplicación para Windows",
-      "{setup} y abre el archivo que termina en <strong>Setup.exe</strong>. No necesitas permisos de administrador para instalar el Bridge."
+      "{setup} y abre el archivo que termina en <strong>Setup.exe</strong>. No necesitas permisos de administrador. La aplicación de Windows está disponible en español, francés e inglés."
     ],
     [
       "Conecta tu servidor",
@@ -49,8 +49,8 @@
   ],
   "setup": "Descarga el instalador",
   "store": "Instala la extensión",
-  "capture": "Panel de control de Windows en inglés",
-  "alt": "Vista del Bridge para Windows con el botón Test playback y el estado de Jellyfin, VLC y Chrome.",
+  "capture": "Panel de control de Windows",
+  "alt": "Panel de control del Bridge en español con el botón Probar reproducción y el estado de Jellyfin, VLC y Chrome.",
   "enlarge": "Ampliar captura",
   "guide": "Guía completa en inglés",
   "verify": "Verificar la descarga",
@@ -62,6 +62,10 @@
     [
       "¿Necesito tanto la aplicación como la extensión?",
       "Sí. La extensión añade el botón <strong>Reproducir con VLC</strong> en Chrome. La aplicación de Windows recibe tu selección y abre VLC en este PC. El servidor Jellyfin puede estar en otro equipo."
+    ],
+    [
+      "¿Cómo cambio el idioma de la aplicación de Windows?",
+      "A partir de la versión 1.24.1, abre el menú <strong>Idioma</strong> en la esquina inferior izquierda del panel de control. Elige <strong>Español</strong>, <strong>Français</strong> o <strong>English</strong>. El cambio es inmediato y la aplicación recuerda tu elección. El modo <strong>Automático</strong> sigue el idioma de Windows y usa el inglés si ese idioma no está disponible."
     ],
     [
       "¿Cómo inicio una película con un clic?",
@@ -91,7 +95,7 @@
     ],
     [
       "Veo el botón, pero VLC no se abre",
-      "Abre <strong>Jellyfin VLC Bridge</strong> desde el menú Inicio y pulsa <strong>Test playback</strong>. Si ves el vídeo de prueba, comprueba que la película se reproduce en Jellyfin. Si Chrome no se conecta, selecciona <strong>Diagnostics → Repair browser</strong> y vuelve a cargar Jellyfin."
+      "Abre <strong>Jellyfin VLC Bridge</strong> desde el menú Inicio y pulsa <strong>Probar reproducción</strong>. Si ves el vídeo de prueba, comprueba que la película se reproduce en Jellyfin. Si Chrome no se conecta, selecciona <strong>Diagnóstico → Reparar navegador</strong> y vuelve a cargar Jellyfin."
     ],
     [
       "Quick Connect no funciona",
@@ -123,5 +127,5 @@
   "back": "Atrás",
   "finish": "Ver la instalación",
   "checkTitle": "Comprueba tu instalación",
-  "checkBody": "En el Bridge 1.24.0, pulsa <strong>Test playback</strong>. VLC reproduce un vídeo de seis segundos sin sonido y sin modificar tu historial de Jellyfin."
+  "checkBody": "En el panel de control, pulsa <strong>Probar reproducción</strong>. VLC reproduce un vídeo de seis segundos sin sonido y sin modificar tu historial de Jellyfin."
 }

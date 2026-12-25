@@ -71,11 +71,15 @@ public sealed record PlaybackCheck(bool Passed, string Code, long DecodedFrames 
         try { config = BridgeConfig.Load(); }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or JsonException or InvalidDataException or ArgumentException)
         {
-            throw new PlaybackException("configuration_required", "Vérifiez la configuration du Bridge.");
+            throw new PlaybackException("configuration_required", UiLanguage.Text(
+                "Check the Bridge settings.", "Vérifiez la configuration du Bridge.",
+                "Comprueba la configuración del Bridge."));
         }
         var token = new EnvironmentOrWindowsCredentialStore().Read(SecretKeys.ForServer(config.ServerUrl));
         if (string.IsNullOrWhiteSpace(token))
-            throw new PlaybackException("authentication_required", "Connectez Jellyfin avec Quick Connect.");
+            throw new PlaybackException("authentication_required", UiLanguage.Text(
+                "Connect Jellyfin using Quick Connect.", "Connectez Jellyfin avec Quick Connect.",
+                "Conecta Jellyfin mediante Quick Connect."));
         return (config, token);
     }
 
@@ -83,7 +87,9 @@ public sealed record PlaybackCheck(bool Passed, string Code, long DecodedFrames 
     {
         var path = VlcLauncher.Resolve(config.VlcPath);
         if (OperatingSystem.IsWindows() && !File.Exists(path))
-            throw new PlaybackException("vlc_missing", "Vérifiez le chemin de VLC.");
+            throw new PlaybackException("vlc_missing", UiLanguage.Text(
+                "Check the VLC path.", "Vérifiez le chemin de VLC.",
+                "Comprueba la ruta de VLC."));
         return path;
     }
 
@@ -154,7 +160,9 @@ public sealed record PlaybackCheck(bool Passed, string Code, long DecodedFrames 
         private static byte[] ReadSample()
         {
             using var data = typeof(PlaybackCheck).Assembly.GetManifestResourceStream("JellyfinVlcBridge.Core.PlaybackSample.mp4")
-                ?? throw new InvalidDataException("Vidéo de test absente.");
+                ?? throw new InvalidDataException(UiLanguage.Text(
+                    "The test video is missing.", "Vidéo de test absente.",
+                    "Falta el vídeo de prueba."));
             var bytes = new byte[checked((int)data.Length)];
             data.ReadExactly(bytes);
             return bytes;
