@@ -10,6 +10,13 @@ Les [instructions d’installation](../../INSTALLATION.md#installer-avec-winget-
 3. Le workflow conserve les cinq manifestes dans l’archive **winget-stable** pendant 30 jours. Ses droits GitHub sont limités à la lecture du dépôt. Une erreur WinGet ne modifie ni le tag ni les téléchargements Windows.
 4. Sur Windows, la tâche du mainteneur vérifie le catalogue et les demandes GitHub avant de régénérer et valider les fichiers. La branche de soumission est créée dans `CrySer66/winget-pkgs`. L’ouverture de la demande chez Microsoft requiert une session GitHub du mainteneur. Le planificateur et cette session sont locaux au poste de publication.
 
+## Notes de version
+
+Le générateur lit la même section de `CHANGELOG.md` que la publication Windows.
+Il prend la première nouveauté en français et les paragraphes commençant par
+`**English** —` et `**Español** —`. Si une traduction manque, la fiche concernée
+renvoie vers les notes de cette version sur GitHub.
+
 ## Relancer une étape sous PowerShell 7.2 ou ultérieur
 
 Depuis la racine du projet, commencer par la vérification en lecture seule.

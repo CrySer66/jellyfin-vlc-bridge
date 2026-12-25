@@ -12,5 +12,7 @@ Tags:
   - jellyfin
   - multimedia
   - vlc
+ReleaseNotes: |-
+  {{RELEASE_NOTES}}
 ManifestType: locale
 ManifestVersion: 1.28.0

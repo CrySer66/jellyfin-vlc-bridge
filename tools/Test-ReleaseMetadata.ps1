@@ -262,6 +262,9 @@ try {
             throw "Manifeste WinGet incomplet : $requiredText"
         }
     }
+    if ([regex]::Matches($manifestText, '(?m)^ReleaseNotes: \|-\r?\n  \S').Count -ne 3) {
+        throw 'Les trois langues WinGet doivent comporter des notes de version.'
+    }
     if ($manifestText -match '\{\{[^}]+\}\}') {
         throw 'Un marqueur non remplace subsiste dans les manifestes WinGet generes.'
     }

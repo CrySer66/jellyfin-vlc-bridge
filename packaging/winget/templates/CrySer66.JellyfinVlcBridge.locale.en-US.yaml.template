@@ -19,6 +19,8 @@ Tags:
   - jellyfin
   - media
   - vlc
+ReleaseNotes: |-
+  {{RELEASE_NOTES}}
 ReleaseNotesUrl: https://github.com/CrySer66/jellyfin-vlc-bridge/releases/tag/v{{VERSION}}
 ManifestType: defaultLocale
 ManifestVersion: 1.28.0
