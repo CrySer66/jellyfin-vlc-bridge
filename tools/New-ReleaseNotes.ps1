@@ -1,6 +1,7 @@
 param(
     [string]$Version = '',
-    [string]$OutputPath = ''
+    [string]$OutputPath = '',
+    [switch]$SectionOnly
 )
 
 $ErrorActionPreference = 'Stop'
@@ -38,6 +39,8 @@ $section = $changeLog.Substring($sectionStart, $sectionLength).Trim()
 if ([string]::IsNullOrWhiteSpace($section) -or $section -notmatch '(?m)^-\s+') {
     throw "La section $Version de CHANGELOG.md ne contient aucune nouveaute."
 }
+
+if ($SectionOnly) { return $section }
 
 # Les outils sont aussi executes par Windows PowerShell 5.1, qui peut lire un
 # script UTF-8 sans BOM comme de l'ANSI. Construire les rares accents evite que

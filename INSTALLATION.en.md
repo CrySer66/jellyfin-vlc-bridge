@@ -172,7 +172,7 @@ Chrome manages the extension separately. Remove it from `chrome://extensions`.
 
 ## Install with WinGet (optional)
 
-Version 1.18.0 was [accepted into the WinGet community repository on August 31, 2026](https://github.com/microsoft/winget-pkgs/pull/413912). During our check that day, the refreshed catalog did not offer it yet. There is no need to uninstall the Bridge or change your configuration.
+The Bridge is available through WinGet as **CrySer66.JellyfinVlcBridge**. Microsoft reviews each update. For the latest version on release day, use the GitHub installer above.
 
 In PowerShell or Windows Terminal, check availability first without installing anything:
 

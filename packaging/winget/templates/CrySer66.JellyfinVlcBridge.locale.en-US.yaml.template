@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.12.0.schema.json
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
 
 PackageIdentifier: CrySer66.JellyfinVlcBridge
 PackageVersion: "{{VERSION}}"
@@ -9,16 +9,18 @@ PublisherSupportUrl: https://github.com/CrySer66/jellyfin-vlc-bridge/issues
 PrivacyUrl: https://github.com/CrySer66/jellyfin-vlc-bridge/blob/main/PRIVACY.md
 Author: CrySer66
 PackageName: Jellyfin VLC Bridge
-PackageUrl: https://github.com/CrySer66/jellyfin-vlc-bridge
 License: MIT
 LicenseUrl: https://github.com/CrySer66/jellyfin-vlc-bridge/blob/main/LICENSE
-ShortDescription: Play Jellyfin movies, episodes, series and collections in VLC.
-Description: Jellyfin VLC Bridge connects the Jellyfin Web interface to VLC on the same Windows computer, with Direct Play or SMB playback, resume support and progress synchronization.
+PackageUrl: https://cryser66.github.io/jellyfin-vlc-bridge/en/
+ShortDescription: Play Jellyfin movies and episodes in VLC on Windows.
+Description: Use the Chrome extension and VLC on the same PC to start playback from Jellyfin Web, resume an episode and sync watch progress with Jellyfin. Supports Direct Play and SMB shares.
 Moniker: jellyfin-vlc-bridge
 Tags:
   - jellyfin
   - media
   - vlc
+ReleaseNotes: |-
+  {{RELEASE_NOTES}}
 ReleaseNotesUrl: https://github.com/CrySer66/jellyfin-vlc-bridge/releases/tag/v{{VERSION}}
 ManifestType: defaultLocale
-ManifestVersion: 1.12.0
+ManifestVersion: 1.28.0
