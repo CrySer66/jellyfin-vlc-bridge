@@ -47,8 +47,36 @@ internal static class DesktopControlTests
         return 0;
     }
 
+    private static void TestLanguage(string root)
+    {
+        var path = Path.Combine(root, "ui-language.json");
+        var previous = Thread.CurrentThread.CurrentUICulture;
+        try
+        {
+            Equal("auto", WindowsLanguage.ReadPreference(path));
+            Thread.CurrentThread.CurrentUICulture = new System.Globalization.CultureInfo("es-MX");
+            Equal("es", WindowsLanguage.Resolve("auto"));
+            foreach (string value in new[] { "es", "en", "fr", "auto" })
+            {
+                DesktopBridge.WriteJson(path, new Dictionary<string, object> { { "language", value } });
+                Equal(value, WindowsLanguage.ReadPreference(path));
+                Equal(value == "auto" ? "es" : value, WindowsLanguage.Resolve(WindowsLanguage.ReadPreference(path)));
+            }
+            File.WriteAllText(path, "{\"language\":\"unknown\"}");
+            Equal("auto", WindowsLanguage.ReadPreference(path));
+            File.WriteAllText(path, "{");
+            Equal("auto", WindowsLanguage.ReadPreference(path));
+            Thread.CurrentThread.CurrentUICulture = new System.Globalization.CultureInfo("de-DE");
+            Equal("en", WindowsLanguage.Resolve("auto"));
+            Equal("es", WindowsLanguage.Resolve("es"));
+        }
+        finally { Thread.CurrentThread.CurrentUICulture = previous; }
+        Console.WriteLine("OK  Desktop and Setup language selection, persistence and fallback");
+    }
+
     private static async Task Run(string root)
     {
+        TestLanguage(root);
         using (var bridge = new DesktopBridge())
         {
             string[] values = { "", "plain", "two words", @"C:\folder with space\", "a\"b", @"a\\\""b\", "é 日本語", "line\tvalue", "& | $() %PATH%" };

@@ -75,6 +75,23 @@ var tests = new (string Name, Func<Task> Run)[]
     {
         Equal("fr", UiLanguage.GetEffectiveLanguage("fr"));
         Equal("en", UiLanguage.GetEffectiveLanguage("en"));
+        Equal("es", UiLanguage.GetEffectiveLanguage("es"));
+        Equal("Probar", UiLanguage.Text("Test", "Tester", "Probar", "es"));
+        var original = System.Globalization.CultureInfo.CurrentUICulture;
+        try
+        {
+            foreach (var culture in new[] { "es-ES", "es-MX", "es-AR", "fr-CA", "de-DE" })
+            {
+                System.Globalization.CultureInfo.CurrentUICulture = new(culture);
+                var expected = culture.StartsWith("es") ? "es" : culture == "fr-CA" ? "fr" : "en";
+                Equal(expected, UiLanguage.GetEffectiveLanguage("auto"));
+                Equal(expected, UiLanguage.GetEffectiveLanguage("invalid"));
+                Equal("es", UiLanguage.GetEffectiveLanguage("es"));
+                Equal("fr", UiLanguage.GetEffectiveLanguage("fr"));
+                Equal("en", UiLanguage.GetEffectiveLanguage("en"));
+            }
+        }
+        finally { System.Globalization.CultureInfo.CurrentUICulture = original; }
     })),
     ("Version de média Jellyfin sélectionnée explicitement", () => Completed(() =>
     {

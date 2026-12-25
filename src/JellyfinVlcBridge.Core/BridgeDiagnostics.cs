@@ -48,7 +48,7 @@ public static class BridgeDiagnostics
         {
             return Empty(UiLanguage.Text(
                 "Missing or invalid configuration: ",
-                "Configuration absente ou invalide : ") + exception.Message);
+                "Configuration absente ou invalide : ", "Falta la configuración o no es válida: ") + exception.Message);
         }
 
         var token = new EnvironmentOrWindowsCredentialStore().Read(SecretKeys.ForServer(config.ServerUrl));
@@ -61,8 +61,8 @@ public static class BridgeDiagnostics
         string? jellyfinUser = null;
         var jellyfinCode = secretReady ? "jellyfin.unreachable" : "jellyfin.connection-missing";
         var jellyfinMessage = secretReady
-            ? UiLanguage.Text("Server unreachable.", "Serveur non joignable.")
-            : UiLanguage.Text("Jellyfin connection missing.", "Connexion Jellyfin absente.");
+            ? UiLanguage.Text("Server unreachable.", "Serveur non joignable.", "No se puede acceder al servidor.")
+            : UiLanguage.Text("Jellyfin connection missing.", "Connexion Jellyfin absente.", "Falta la conexión con Jellyfin.");
 
         if (secretReady)
         {
@@ -83,22 +83,28 @@ public static class BridgeDiagnostics
                 "jellyfin", "jellyfin.connection-missing", "error",
                 "The saved Jellyfin connection is missing.",
                 "La connexion Jellyfin enregistrée est absente.",
+                "No hay ninguna conexión guardada de Jellyfin.",
                 "Run the installer and authorize a new Quick Connect code.",
-                "Relancez l’installateur et autorisez un nouveau code Quick Connect."));
+                "Relancez l’installateur et autorisez un nouveau code Quick Connect.",
+                "Abre el instalador y autoriza un nuevo código de Quick Connect."));
         else if (jellyfinCode == "jellyfin.authentication-required")
             findings.Add(Finding(
                 "jellyfin", jellyfinCode, "error",
                 "Jellyfin no longer accepts the saved connection.",
                 "Jellyfin n’accepte plus la connexion enregistrée.",
+                "Jellyfin ya no acepta la conexión guardada.",
                 "Connect to Jellyfin again and authorize a new Quick Connect code.",
-                "Reconnectez-vous à Jellyfin et autorisez un nouveau code Quick Connect."));
+                "Reconnectez-vous à Jellyfin et autorisez un nouveau code Quick Connect.",
+                "Vuelve a conectarte a Jellyfin y autoriza un nuevo código de Quick Connect."));
         else if (!jellyfinConnected)
             findings.Add(Finding(
                 "jellyfin", jellyfinCode, "error",
                 "Jellyfin could not be contacted with the saved connection.",
                 "Jellyfin ne répond pas avec la connexion enregistrée.",
+                "No se pudo acceder a Jellyfin con la conexión guardada.",
                 "Check the server address and network, then try again. Change server only if the address is wrong.",
-                "Vérifiez l’adresse et le réseau, puis réessayez. Changez de serveur uniquement si l’adresse est incorrecte."));
+                "Vérifiez l’adresse et le réseau, puis réessayez. Changez de serveur uniquement si l’adresse est incorrecte.",
+                "Comprueba la red y la dirección del servidor. Vuelve a intentarlo y cambia de servidor solo si la dirección es incorrecta."));
 
         if (!vlcReady)
         {
@@ -109,8 +115,10 @@ public static class BridgeDiagnostics
                 "error",
                 configuredPathMissing ? "The configured VLC path no longer exists." : "VLC was not found on this PC.",
                 configuredPathMissing ? "Le chemin VLC enregistré n’existe plus." : "VLC est introuvable sur ce PC.",
+                configuredPathMissing ? "La ruta guardada de VLC ya no existe." : "No se encontró VLC en este PC.",
                 "Select the installed vlc.exe in Playback settings.",
-                "Sélectionnez le fichier vlc.exe installé dans les réglages de lecture."));
+                "Sélectionnez le fichier vlc.exe installé dans les réglages de lecture.",
+                "Selecciona el archivo vlc.exe en los ajustes de reproducción."));
         }
 
         if (!protocolReady || !nativeMessagingReady)
@@ -118,15 +126,19 @@ public static class BridgeDiagnostics
                 "browser", "browser.integration-missing", "error",
                 "The Windows connection with the browser is incomplete.",
                 "La connexion Windows avec le navigateur est incomplète.",
+                "La conexión de Windows con el navegador está incompleta.",
                 "Select Repair, then fully reload Jellyfin.",
-                "Cliquez sur Réparer, puis rechargez complètement Jellyfin."));
+                "Cliquez sur Réparer, puis rechargez complètement Jellyfin.",
+                "Pulsa Reparar navegador y recarga Jellyfin."));
         else if (!extensionActive && heartbeat is null)
             findings.Add(Finding(
                 "browser", "browser.extension-inactive", "warning",
                 "The extension has not contacted the Bridge recently.",
                 "L’extension n’a pas contacté le Bridge récemment.",
+                "La extensión no se ha comunicado con el Bridge recientemente.",
                 "Open a Jellyfin page and reload it, then refresh this diagnostic.",
-                "Ouvrez une page Jellyfin et rechargez-la, puis actualisez ce diagnostic."));
+                "Ouvrez une page Jellyfin et rechargez-la, puis actualisez ce diagnostic.",
+                "Abre una página de Jellyfin, recárgala y actualiza el diagnóstico."));
 
         var ready = jellyfinConnected && vlcReady && protocolReady &&
             nativeMessagingReady && (extensionActive || heartbeat is not null);
@@ -169,28 +181,29 @@ public static class BridgeDiagnostics
         {
             var user = await client.GetCurrentUserAsync(cancellationToken);
             return (true, user.Name, "jellyfin.ready", UiLanguage.Text(
-                $"Connected as {user.Name}.", $"Connecté en tant que {user.Name}."));
+                $"Connected as {user.Name}.", $"Connecté en tant que {user.Name}.", $"Sesión iniciada como {user.Name}."));
         }
         catch (HttpRequestException exception) when (exception.StatusCode == System.Net.HttpStatusCode.Unauthorized)
         {
             return (false, null, "jellyfin.authentication-required", UiLanguage.Text(
                 "Jellyfin no longer accepts the saved connection. Connect again using Quick Connect.",
-                "Jellyfin n’accepte plus la connexion enregistrée. Reconnectez-vous avec Quick Connect."));
+                "Jellyfin n’accepte plus la connexion enregistrée. Reconnectez-vous avec Quick Connect.",
+                "Jellyfin ya no acepta la conexión guardada. Vuelve a conectarte con Quick Connect."));
         }
         catch (TaskCanceledException exception)
         {
             return (false, null, "jellyfin.timeout", UiLanguage.Text(
-                "Server response timed out: ", "Délai de réponse du serveur dépassé : ") + exception.Message);
+                "Server response timed out: ", "Délai de réponse du serveur dépassé : ", "El servidor no respondió a tiempo: ") + exception.Message);
         }
         catch (HttpRequestException exception)
         {
             return (false, null, "jellyfin.unreachable", UiLanguage.Text(
-                "Server unreachable: ", "Serveur injoignable : ") + exception.Message);
+                "Server unreachable: ", "Serveur injoignable : ", "No se puede acceder al servidor: ") + exception.Message);
         }
         catch (Exception exception)
         {
             return (false, null, "jellyfin.connection-refused", UiLanguage.Text(
-                "Connection refused: ", "Connexion refusée : ") + exception.Message);
+                "Connection refused: ", "Connexion refusée : ", "Conexión rechazada: ") + exception.Message);
         }
     }
 
@@ -227,13 +240,15 @@ public static class BridgeDiagnostics
         string severity,
         string englishMessage,
         string frenchMessage,
+        string spanishMessage,
         string englishAction,
-        string frenchAction) => new(
+        string frenchAction,
+        string spanishAction) => new(
             component,
             code,
             severity,
-            UiLanguage.Text(englishMessage, frenchMessage),
-            UiLanguage.Text(englishAction, frenchAction));
+            UiLanguage.Text(englishMessage, frenchMessage, spanishMessage),
+            UiLanguage.Text(englishAction, frenchAction, spanishAction));
 
     private static (bool Protocol, bool Native) BrowserIntegration()
     {
@@ -267,8 +282,10 @@ public static class BridgeDiagnostics
                     "configuration", "configuration.invalid", "error",
                     "The local configuration is missing or invalid.",
                     "La configuration locale est absente ou invalide.",
+                    "Falta la configuración local o no es válida.",
                     "Open the Bridge and connect Jellyfin with Quick Connect.",
-                    "Ouvrez le Bridge et connectez Jellyfin avec Quick Connect.")
+                    "Ouvrez le Bridge et connectez Jellyfin avec Quick Connect.",
+                    "Abre el Bridge y conecta Jellyfin con Quick Connect.")
             ]);
     }
 }

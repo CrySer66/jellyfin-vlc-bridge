@@ -1,5 +1,17 @@
 # Historique des versions
 
+## 1.24.1 — L’application Windows en trois langues
+
+- **Français, anglais et espagnol.** Le centre de contrôle, l’installateur et le désinstallateur Windows sont désormais disponibles dans les trois langues.
+- **Choisissez votre langue.** Dans le menu **Langue**, en bas à gauche du centre de contrôle, choisissez **Français**, **English** ou **Español**. Le changement est immédiat et votre choix est mémorisé. Le mode **Automatique** suit la langue de Windows et utilise l’anglais si elle n’est pas prise en charge.
+- **Accents corrigés.** Les messages de diagnostic et d’erreur transmis par le Bridge conservent les caractères accentués.
+
+Installez la mise à jour par-dessus la version précédente pour conserver votre connexion Jellyfin et vos réglages. Aucune mise à jour de l’extension Chrome n’est nécessaire.
+
+**English** — The Windows app, installer and uninstaller now support English, French and Spanish. Use **Language** in the lower-left corner of the Control Center to switch instantly.
+
+**Español** — La aplicación de Windows, el instalador y el desinstalador ya están disponibles en español, francés e inglés. Para cambiar el idioma al instante, abre el menú **Idioma** en la esquina inferior izquierda del panel de control.
+
 ## 1.24.0 — Tester la lecture et mieux reprendre un film
 
 - **Testez votre installation.** Dans le centre de contrôle Windows, cliquez sur **Tester la lecture**. Le Bridge vérifie votre connexion à Jellyfin et fait lire à VLC une vidéo muette de six secondes, sans modifier votre historique.

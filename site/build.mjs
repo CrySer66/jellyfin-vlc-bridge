@@ -46,7 +46,7 @@ const localized = (lang, base) => {
       <article><span>${icon(['resume','queue','quality'][index])}</span><div><h3>${heading}</h3><p>${body}</p></div></article>`).join(''),
     stepRows: t.steps.map(([heading, body]) => `
       <li><h3>${heading}</h3><p>${enrich(body)}</p></li>`).join(''),
-    screenshot: `${base}assets/bridge-${lang === 'fr' ? 'fr' : 'en'}.png`,
+    screenshot: `${base}assets/bridge-${lang}.png`,
     faqRows: accordion(t.questions), problemRows: accordion(t.problems)
   };
 };

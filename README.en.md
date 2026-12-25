@@ -44,7 +44,7 @@ You need both the application and the extension. Installing the Bridge does not 
 - Play the next episodes in a season or movies in a collection.
 - Choose a media version, such as 1080p or 4K, when available.
 
-The Windows app supports English and French. The extension adds Spanish starting with 1.10.0. Select audio and subtitle tracks in VLC.
+The Windows app and extension support English, French and Spanish. The **Language** menu in the Control Center follows Windows by default. Choose **Español** to switch to Spanish immediately. Select audio and subtitle tracks in VLC.
 
 ## Need help?
 

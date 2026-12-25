@@ -33,7 +33,14 @@ for (const path of ['', ...langs]) {
       assert.ok(file.startsWith(resolve(root) + sep) && statSync(file).isFile(), href);
     }
   }
-  assert.equal((html.match(/<details>/g) ?? []).length, 10);
+  assert.equal((html.match(/<details>/g) ?? []).length, data.questions.length + data.problems.length);
+  const image = `assets/bridge-${lang}.png`;
+  assert.equal(links.filter(url => url.endsWith('/' + image)).length, 3, image);
+  const png = readFileSync(join(root, image));
+  assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [1100, 740], image);
+  const languageAnswer = data.questions.find(([, body]) =>
+    langs.every(code => body.includes(`<strong>${locale(code).lang}</strong>`)));
+  assert.ok(languageAnswer && html.includes(languageAnswer[1]), `Windows language selector: ${lang}`);
   assert.ok(html.includes(data.checkBody) && html.includes(data.checkTitle));
   const strings = JSON.parse(read(new URL(`../browser-extension/_locales/${lang}/messages.json`, import.meta.url)));
   assert.ok(html.includes(strings.quickPlayLabel.message), lang);

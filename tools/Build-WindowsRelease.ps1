@@ -1,5 +1,5 @@
 ﻿param(
-    [string]$Version = '1.24.0'
+    [string]$Version = '1.24.1'
 )
 
 $ErrorActionPreference = 'Stop'
@@ -108,7 +108,7 @@ try {
     & $compiler /nologo /target:winexe /codepage:65001 "/out:$stagedSetup" `
         "/win32icon:$appIcon" `
         "/win32manifest:$(Join-Path $projectDirectory 'installer\ControlCenter.manifest')" `
-        /reference:System.dll /reference:System.Core.dll /reference:System.Xaml.dll `
+        /reference:System.dll /reference:System.Core.dll /reference:System.Xaml.dll /reference:System.Web.Extensions.dll `
         "/reference:$(Join-Path $framework 'WPF\WindowsBase.dll')" `
         "/reference:$(Join-Path $framework 'WPF\PresentationCore.dll')" `
         "/reference:$(Join-Path $framework 'WPF\PresentationFramework.dll')" `
@@ -116,6 +116,7 @@ try {
         /reference:System.IO.Compression.FileSystem.dll `
         "/resource:$payload,payload.zip" `
         "/resource:$(Join-Path $projectDirectory 'installer\DesktopTheme.xaml'),DesktopTheme.xaml" `
+        (Join-Path $projectDirectory 'installer\WindowsLanguage.cs') `
         (Join-Path $projectDirectory 'installer\SetupBootstrap.cs')
     if ($LASTEXITCODE -ne 0) { throw "La création de l’installateur EXE a échoué." }
 

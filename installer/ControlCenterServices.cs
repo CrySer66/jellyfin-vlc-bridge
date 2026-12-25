@@ -22,6 +22,11 @@ internal sealed class DesktopBridge : IDisposable
     private bool disposed;
     private bool lifetimeDisposed;
 
+    // The WPF caller resolves messages in its current language, even after a live switch.
+    internal delegate string Translator(string key, params object[] arguments);
+    private readonly Translator translate;
+    internal DesktopBridge(Translator translator = null) { translate = translator; }
+
     internal static Dictionary<string, object> Parse(string value)
     {
         Dictionary<string, object> parsed;
@@ -154,7 +159,8 @@ internal sealed class DesktopBridge : IDisposable
                 if (disposed) throw new ObjectDisposedException("DesktopBridge");
                 linked = CancellationTokenSource.CreateLinkedTokenSource(cancellation, lifetime.Token);
                 linked.Token.ThrowIfCancellationRequested();
-                if (!child.Start()) throw new InvalidOperationException("The Bridge process could not start.");
+                if (!child.Start()) throw new InvalidOperationException(translate == null
+                    ? "The Bridge process could not start." : translate("ProgramStartFailed"));
                 children.Add(child);
             }
             // Drain both pipes immediately: a full stderr pipe must not block stdout or process exit.
@@ -171,7 +177,9 @@ internal sealed class DesktopBridge : IDisposable
                 {
                     StopChild(child);
                     linked.Token.ThrowIfCancellationRequested();
-                    throw new TimeoutException("The Bridge did not respond within " + timeoutSeconds + " seconds.");
+                    throw new TimeoutException(translate == null
+                        ? "The Bridge did not respond within " + timeoutSeconds + " seconds."
+                        : translate("ServiceTimeout", timeoutSeconds));
                 }
                 await completion.ConfigureAwait(false);
                 linked.Token.ThrowIfCancellationRequested();
@@ -180,7 +188,10 @@ internal sealed class DesktopBridge : IDisposable
                     string details = String.IsNullOrWhiteSpace(stderr.Result) ? stdout.Result : stderr.Result;
                     details = details.Trim();
                     if (details.Length > 4096) details = details.Substring(details.Length - 4096);
-                    throw new InvalidOperationException(String.IsNullOrWhiteSpace(details)
+                    if (translate != null)
+                    throw new InvalidOperationException(translate("ServiceFailed", exited.Task.Result),
+                        new InvalidOperationException(details));
+                throw new InvalidOperationException(String.IsNullOrWhiteSpace(details)
                         ? "The Bridge command failed (exit " + exited.Task.Result + ")." : details);
                 }
                 return stdout.Result;
@@ -306,7 +317,7 @@ internal sealed class DesktopBridge : IDisposable
     }
 
     internal static void SavePlaybackSettings(string path, string expectedServer, string mode, string vlc,
-        string serverPrefix, string clientPrefix)
+        string serverPrefix, string clientPrefix, Translator translate = null)
     {
         mode = (mode ?? String.Empty).Trim().ToLowerInvariant();
         if (mode != "http" && mode != "smb") throw new InvalidDataException("The playback mode must be HTTP or SMB.");
@@ -318,7 +329,8 @@ internal sealed class DesktopBridge : IDisposable
             Dictionary<string, object> config = Parse(original);
             if (String.IsNullOrWhiteSpace(expectedServer) ||
                 !String.Equals(Text(config, "serverUrl").TrimEnd('/'), expectedServer.Trim().TrimEnd('/'), StringComparison.Ordinal))
-                throw new InvalidOperationException("The Jellyfin server changed. Refresh the settings before saving.");
+                throw new InvalidOperationException(translate == null
+                    ? "The Jellyfin server changed. Refresh the settings before saving." : translate("SettingsChanged"));
             SetValue(config, "playbackMode", mode);
             SetValue(config, "vlcPath", String.IsNullOrWhiteSpace(vlc) ? null : vlc.Trim());
             if (mode == "smb")
@@ -329,7 +341,8 @@ internal sealed class DesktopBridge : IDisposable
                 {
                     IEnumerable sequence = savedMappings as IEnumerable;
                     if (sequence == null || savedMappings is string || savedMappings is IDictionary)
-                        throw new InvalidDataException("The saved SMB folder mappings are invalid.");
+                        throw new InvalidDataException(translate == null
+                        ? "The saved SMB folder mappings are invalid." : translate("InvalidFolderMappings"));
                     foreach (object mapping in sequence) mappings.Add(mapping);
                 }
                 var first = mappings.Count == 0 ? null : mappings[0] as IDictionary<string, object>;
@@ -341,7 +354,8 @@ internal sealed class DesktopBridge : IDisposable
                 SetValue(config, "pathMappings", mappings);
             }
             if (!String.Equals(original, File.ReadAllText(path), StringComparison.Ordinal))
-                throw new InvalidOperationException("The configuration changed. Refresh the settings before saving.");
+                throw new InvalidOperationException(translate == null
+                    ? "The configuration changed. Refresh the settings before saving." : translate("SettingsChanged"));
             WriteJson(path, config);
         }
     }

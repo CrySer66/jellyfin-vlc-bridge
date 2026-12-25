@@ -23,7 +23,7 @@ internal sealed class ControlCenterWindow : IDisposable
     public Window Window { get; private set; }
     public bool AllowExit { get; set; }
     private readonly bool preview;
-    private readonly DesktopBridge bridge = new DesktopBridge();
+    private readonly DesktopBridge bridge;
     private readonly Dictionary<string, object> translations;
     private Dictionary<string, object> health;
     private Forms.NotifyIcon tray;
@@ -41,16 +41,11 @@ internal sealed class ControlCenterWindow : IDisposable
     public ControlCenterWindow(bool preview, string languageOverride)
     {
         this.preview = preview;
+        bridge = new DesktopBridge(T);
         translations = DesktopBridge.Parse(ReadResource("ControlCenter.strings.json"));
-        preference = "auto";
-        if (!preview)
-        {
-            try { preference = DesktopBridge.Text(DesktopBridge.Parse(File.ReadAllText(System.IO.Path.Combine(DesktopBridge.DataPath, "ui-language.json"))), "language"); }
-            catch (IOException) { }
-            catch (ArgumentException) { }
-            catch (InvalidOperationException) { }
-        }
-        if (languageOverride == "en" || languageOverride == "fr") preference = languageOverride;
+        preference = preview ? "auto" : WindowsLanguage.ReadPreference();
+        if (languageOverride == "auto" || (languageOverride != null && translations.ContainsKey(languageOverride)))
+            preference = languageOverride;
         Application.Current.Resources.MergedDictionaries.Add(
             (ResourceDictionary)XamlReader.Parse(ReadResource("DesktopTheme.xaml")));
         using (var stream = Assembly.GetExecutingAssembly().GetManifestResourceStream("Horizon.jpg"))
@@ -127,12 +122,12 @@ internal sealed class ControlCenterWindow : IDisposable
 
     private void ApplyLanguage()
     {
-        language = preference == "fr" || preference == "en" ? preference :
-            (CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "fr" ? "fr" : "en");
+        language = WindowsLanguage.Resolve(preference);
+        Window.Language = XmlLanguage.GetLanguage(language);
         foreach (var entry in (Dictionary<string, object>)translations["en"]) Window.Resources[entry.Key] = entry.Value;
         foreach (var entry in (Dictionary<string, object>)translations[language]) Window.Resources[entry.Key] = entry.Value;
         binding = true;
-        Get<ComboBox>("LanguageBox").SelectedIndex = preference == "fr" ? 1 : preference == "en" ? 2 : 0;
+        Get<ComboBox>("LanguageBox").SelectedValue = preference;
         binding = false;
         Text("VersionLabel", T("Version", version));
         Window.Title = T("ControlCenterTitle") + (preview ? " — " + T("DesktopPreview") : "");
@@ -179,7 +174,7 @@ internal sealed class ControlCenterWindow : IDisposable
             catch (Exception exception) { Error(exception); }
         });
         Click("BrowseButton", delegate {
-            var dialog = new Microsoft.Win32.OpenFileDialog { Filter = "VLC (vlc.exe)|vlc.exe|Programmes (*.exe)|*.exe", CheckFileExists = true };
+            var dialog = new Microsoft.Win32.OpenFileDialog { Filter = T("VlcFileFilter"), CheckFileExists = true };
             if (dialog.ShowDialog(Window) == true) Get<TextBox>("VlcBox").Text = dialog.FileName;
         });
         AsyncClick("SaveButton", Save);
@@ -213,13 +208,22 @@ internal sealed class ControlCenterWindow : IDisposable
             if (binding) return;
             try
             {
-                int selected = Get<ComboBox>("LanguageBox").SelectedIndex;
-                preference = selected == 1 ? "fr" : selected == 2 ? "en" : "auto";
-                if (!preview) DesktopBridge.WriteJson(System.IO.Path.Combine(DesktopBridge.DataPath, "ui-language.json"),
-                    new Dictionary<string, object> { { "language", preference } });
+                string selected = Get<ComboBox>("LanguageBox").SelectedValue as string;
+                if (selected == null || selected == preference) return;
+                if (!preview) DesktopBridge.WriteJson(WindowsLanguage.FilePath,
+                    new Dictionary<string, object> { { "language", selected } });
+                preference = selected;
                 ApplyLanguage();
+                Text("Footer", dirty ? T("DesktopUnsaved") : preview ? T("DesktopPreviewNotice") : "");
+                Get<TextBlock>("Footer").Foreground = Brush("#ADAEC7");
             }
-            catch (Exception exception) { Error(exception); }
+            catch (Exception exception)
+            {
+                binding = true;
+                Get<ComboBox>("LanguageBox").SelectedValue = preference;
+                binding = false;
+                Error(exception);
+            }
         };
         Window.Closing += delegate(object sender, System.ComponentModel.CancelEventArgs args) {
             if (!AllowExit && !preview && tray != null) { args.Cancel = true; Window.Hide(); return; }
@@ -478,7 +482,7 @@ internal sealed class ControlCenterWindow : IDisposable
             throw new InvalidOperationException(T("SmbRequiresMapping"));
         string vlc = Get<TextBox>("VlcBox").Text.Trim();
         if (vlc.Length > 0 && !File.Exists(vlc)) throw new InvalidOperationException(T("VlcMissing"));
-        DesktopBridge.SavePlaybackSettings(path, settingsServer, mode, vlc, serverPrefix, clientPrefix);
+        DesktopBridge.SavePlaybackSettings(path, settingsServer, mode, vlc, serverPrefix, clientPrefix, T);
         dirty = false;
         await Refresh();
         Text("Footer", T("SettingsSaved"));
@@ -534,7 +538,7 @@ internal sealed class ControlCenterWindow : IDisposable
         var dialog = new Window {
             Owner = Window, Title = connectionTitle, Width = 610, Height = 520, MinWidth = 500, MinHeight = 450,
             WindowStartupLocation = WindowStartupLocation.CenterOwner, Background = Brush("#090A11"), Foreground = Window.Foreground, FontFamily = Window.FontFamily,
-            FontSize = 14, ShowInTaskbar = false, UseLayoutRounding = true, Resources = Window.Resources
+            FontSize = 14, ShowInTaskbar = false, UseLayoutRounding = true, Language = Window.Language, Resources = Window.Resources
         };
         StyleTitleBar(dialog);
         var stack = new StackPanel { Margin = new Thickness(30) };
@@ -589,7 +593,12 @@ internal sealed class ControlCenterWindow : IDisposable
             catch (OperationCanceledException) { }
             catch (Exception exception)
             {
-                if (dialog.IsVisible) { status.Text = exception.Message; status.Foreground = Red; address.IsEnabled = true; }
+                if (dialog.IsVisible)
+                {
+                    status.Text = running ? T("ReconnectError") : exception.Message;
+                    status.Foreground = Red;
+                    address.IsEnabled = true;
+                }
             }
             finally
             {
@@ -732,19 +741,33 @@ internal sealed class ControlCenterWindow : IDisposable
             if (Window.TryFindResource(resource.Groups[1].Value) == null)
                 throw new InvalidDataException("Missing resource: " + resource.Groups[1].Value);
         foreach (string name in ActionNames) Get<Button>(name);
-        foreach (string page in new[] { "Overview", "Settings", "Diagnostics" }) { Navigate(page); Window.Measure(new Size(1100, 780)); Window.Arrange(new Rect(0, 0, 1100, 780)); Window.UpdateLayout(); }
-        foreach (string choice in new[] { "en", "fr" }) { preference = choice; ApplyLanguage(); }
-        foreach (string scenario in new[] { "connect", "credential", "revoked", "vlc", "vlc-settings", "offline", "repair", "extension", "ready" })
-        {
-            SelectPreviewScenario(scenario);
-            if (Convert.ToString(Get<Button>("OpenJellyfinButton").Content).StartsWith("DesktopAction", StringComparison.Ordinal))
-                throw new InvalidDataException("Missing next-step translation.");
-        }
-        Get<Expander>("AdvancedSettings").IsExpanded = true;
-        Navigate("Settings"); Window.UpdateLayout();
-        Get<Expander>("AdvancedSettings").IsExpanded = false;
-        if (Get<ComboBox>("LanguageBox").Items.Count != 3 || Get<ComboBox>("ModeBox").Items.Count != 2)
+        var selector = Get<ComboBox>("LanguageBox");
+        if (selector.Items.Count != translations.Count + 1 || Get<ComboBox>("ModeBox").Items.Count != 2)
             throw new InvalidDataException("Invalid desktop settings choices.");
+        foreach (string choice in new[] { "en", "fr", "es", "auto" })
+        {
+            selector.SelectedValue = choice;
+            if (preference != choice || (choice != "auto" && language != choice))
+                throw new InvalidDataException("Cannot select language: " + choice);
+            foreach (string page in new[] { "Overview", "Settings", "Diagnostics" })
+            {
+                Navigate(page);
+                Window.Measure(new Size(1100, 780));
+                Window.Arrange(new Rect(0, 0, 1100, 780));
+                Window.UpdateLayout();
+                if (Get<TextBlock>("PageTitle").Text != T("Desktop" + page))
+                    throw new InvalidDataException("Invalid page title: " + page);
+            }
+            foreach (string scenario in new[] { "connect", "credential", "revoked", "vlc", "vlc-settings", "offline", "repair", "extension", "ready" })
+            {
+                SelectPreviewScenario(scenario);
+                if (Convert.ToString(Get<Button>("OpenJellyfinButton").Content).StartsWith("DesktopAction", StringComparison.Ordinal))
+                    throw new InvalidDataException("Missing next-step translation.");
+            }
+            Get<Expander>("AdvancedSettings").IsExpanded = true;
+            Navigate("Settings"); Window.UpdateLayout();
+            Get<Expander>("AdvancedSettings").IsExpanded = false;
+        }
         if (Window.MinHeight > 650 || Window.MinWidth > 850) throw new InvalidDataException("Desktop minimum size is too large.");
     }
     public void RenderPreview(string path, string page, string scaleText)

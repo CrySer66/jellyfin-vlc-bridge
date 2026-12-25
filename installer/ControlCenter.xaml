@@ -41,10 +41,11 @@
           </Button>
           <Border Background="{StaticResource Line}" Height="1" Margin="0,0,0,19" />
           <TextBlock Text="{DynamicResource Language}" Foreground="{StaticResource Muted}" FontSize="12" FontWeight="SemiBold" Margin="0,0,0,8" />
-          <ComboBox x:Name="LanguageBox" SelectedIndex="0" FontSize="13" AutomationProperties.Name="{DynamicResource Language}">
+          <ComboBox x:Name="LanguageBox" SelectedValuePath="Tag" FontSize="13" AutomationProperties.Name="{DynamicResource Language}">
             <ComboBoxItem Tag="auto" Content="{DynamicResource LanguageAuto}" />
             <ComboBoxItem Tag="fr" Content="{DynamicResource LanguageFrench}" />
             <ComboBoxItem Tag="en" Content="{DynamicResource LanguageEnglish}" />
+            <ComboBoxItem Tag="es" Content="{DynamicResource LanguageSpanish}" />
           </ComboBox>
           <TextBlock x:Name="VersionLabel" Foreground="{StaticResource Muted}" FontSize="12" Margin="1,17,0,0" />
         </StackPanel>

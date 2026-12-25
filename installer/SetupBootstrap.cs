@@ -2,7 +2,6 @@ using System;
 using System.Diagnostics;
 using System.IO;
 using System.IO.Compression;
-using System.Globalization;
 using System.Reflection;
 using System.Runtime.Versioning;
 using System.Threading;
@@ -14,14 +13,23 @@ using System.Windows.Markup;
 [assembly: AssemblyDescription("Installateur de Jellyfin VLC Bridge")]
 [assembly: AssemblyCompany("Jellyfin VLC Bridge Project")]
 [assembly: AssemblyProduct("Jellyfin VLC Bridge")]
-[assembly: AssemblyVersion("1.24.0.0")]
-[assembly: AssemblyFileVersion("1.24.0.0")]
+[assembly: AssemblyVersion("1.24.1.0")]
+[assembly: AssemblyFileVersion("1.24.1.0")]
 [assembly: TargetFramework(".NETFramework,Version=v4.8")]
 
 internal static class SetupBootstrap
 {
-    private static bool IsFrench { get { return CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "fr"; } }
-    private static string Localized(string english, string french) { return IsFrench ? french : english; }
+    private static readonly string Language = WindowsLanguage.Resolve(WindowsLanguage.ReadPreference());
+
+    private static string Localized(string english, string french, string spanish)
+    {
+        switch (Language)
+        {
+            case "fr": return french;
+            case "es": return spanish;
+            default: return english;
+        }
+    }
 
     private static Window CreateErrorWindow(string message)
     {
@@ -65,15 +73,16 @@ internal static class SetupBootstrap
   </Grid>
 </Window>";
         var window = (Window)XamlReader.Parse(xaml);
-        window.Title = "Jellyfin VLC Bridge — " + Localized("Installation", "Installation");
-        ((TextBlock)window.FindName("SetupLabel")).Text = Localized("Installation", "Installation");
-        ((TextBlock)window.FindName("FailureHeading")).Text = Localized("Installation interrupted", "Installation interrompue");
+        window.Title = "Jellyfin VLC Bridge — " + Localized("Installation", "Installation", "Instalación");
+        ((TextBlock)window.FindName("SetupLabel")).Text = Localized("Installation", "Installation", "Instalación");
+        ((TextBlock)window.FindName("FailureHeading")).Text = Localized("Installation interrupted", "Installation interrompue", "Instalación interrumpida");
         ((TextBlock)window.FindName("FailureHint")).Text = Localized(
             "The installer could not complete this step. Check the details below before trying again.",
-            "L’installateur n’a pas pu terminer cette étape. Vérifiez les détails ci-dessous avant de réessayer.");
+            "L’installateur n’a pas pu terminer cette étape. Vérifiez les détails ci-dessous avant de réessayer.",
+            "El instalador no pudo completar este paso. Revisa los detalles antes de volver a intentarlo.");
         ((TextBlock)window.FindName("FailureMessage")).Text = message;
         var close = (Button)window.FindName("CloseButton");
-        close.Content = Localized("Close", "Fermer");
+        close.Content = Localized("Close", "Fermer", "Cerrar");
         close.Click += delegate { window.Close(); };
         return window;
     }
@@ -122,7 +131,8 @@ internal static class SetupBootstrap
                 throw new ArgumentException(
                     Localized(
                         "Unknown installer option: " + argument,
-                        "Option d'installation inconnue : " + argument));
+                        "Option d'installation inconnue : " + argument,
+                        "Opción de instalación desconocida: " + argument));
         }
     }
 
@@ -139,7 +149,7 @@ internal static class SetupBootstrap
             {
                 if (payload == null)
                     throw new InvalidDataException(
-                        Localized("The internal installation package is missing.", "Le paquet d’installation interne est absent."));
+                        Localized("The internal installation package is missing.", "Le paquet d’installation interne est absent.", "Falta el paquete de instalación interno."));
                 using (ZipArchive archive = new ZipArchive(payload, ZipArchiveMode.Read))
                 {
                     archive.ExtractToDirectory(temporaryDirectory);
@@ -149,7 +159,7 @@ internal static class SetupBootstrap
             string installer = Path.Combine(temporaryDirectory, "Installer-GUI.ps1");
             if (!File.Exists(installer))
                 throw new InvalidDataException(
-                    Localized("The internal installation package is incomplete.", "Le paquet d’installation interne est incomplet."));
+                    Localized("The internal installation package is incomplete.", "Le paquet d’installation interne est incomplet.", "El paquete de instalación interno está incompleto."));
             string scriptArguments =
                 "-NoProfile -STA -NonInteractive -ExecutionPolicy Bypass -WindowStyle Hidden -File \"" + installer + "\"" +
                 (silent ? " -Silent" : "");
@@ -161,7 +171,7 @@ internal static class SetupBootstrap
             {
                 if (process == null)
                     throw new InvalidOperationException(
-                        Localized("The installer could not start.", "L’installateur n’a pas pu démarrer."));
+                        Localized("The installer could not start.", "L’installateur n’a pas pu démarrer.", "No se pudo iniciar el instalador."));
                 if (silent)
                 {
                     if (!process.WaitForExit(120000))
@@ -172,13 +182,14 @@ internal static class SetupBootstrap
                         throw new TimeoutException(
                             Localized(
                                 "Silent installation exceeded the two-minute limit.",
-                                "L'installation silencieuse a dépassé le délai de deux minutes."));
+                                "L'installation silencieuse a dépassé le délai de deux minutes.",
+                                "La instalación silenciosa superó el límite de dos minutos."));
                     }
                 }
                 else process.WaitForExit();
                 if (process.ExitCode != 0)
                     throw new InvalidOperationException(
-                        Localized("Installation failed with code ", "L’installation a échoué avec le code ") +
+                        Localized("Installation failed with code ", "L’installation a échoué avec le code ", "La instalación falló con el código ") +
                         process.ExitCode + ".");
             }
             return 0;

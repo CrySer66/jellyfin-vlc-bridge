@@ -27,6 +27,8 @@ extension are the only separate components to install.
 5. In Jellyfin, open **Settings → Quick Connect**, enter the code and approve it.
 6. Wait for the **Installation completed successfully** message.
 
+Starting with version 1.24.1, the Windows app, installer and uninstaller support English, French and Spanish. Choose **Language** in the lower-left corner of the Control Center to switch languages. The Bridge remembers your choice. **Automatic** follows Windows and defaults to English for other languages.
+
 Installing a newer version over an existing installation keeps the Jellyfin
 connection and displays the saved server address. To use a different server,
 select **Change Jellyfin server** and approve the new Quick Connect code. The

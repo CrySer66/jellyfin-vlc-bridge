@@ -6,7 +6,7 @@
     [switch]$ValidateOnly,
     [string]$RenderPreview,
     [ValidateSet('choice', 'progress', 'success', 'error')][string]$PreviewState = 'choice',
-    [ValidateSet('auto', 'fr', 'en')][string]$Language = 'auto'
+    [ValidateSet('auto', 'fr', 'en', 'es')][string]$Language = 'auto'
 )
 
 $ErrorActionPreference = 'Stop'
@@ -54,6 +54,23 @@ $uninstallMessages = @{
         UninstallAppRemoved = 'The application was removed.'
         UninstallErrorSubtitle = 'The uninstall could not be completed.'
         UninstallPreviewError = 'A Bridge file is still in use. Close the control center, then run the uninstaller again.'
+    }
+    es = @{
+        UninstallNavigation = 'Desinstalación'
+        UninstallPageTitle = 'Desinstalar el Bridge'
+        UninstallAction = 'Desinstalar'
+        UninstallLocalOnly = 'Esta acción solo afecta al Bridge instalado en este equipo.'
+        UninstallMediaPreserved = 'Tu servidor Jellyfin, tus películas y tus series no se modificarán.'
+        UninstallWorking = 'Desinstalando'
+        UninstallWorkingDetail = 'Preparando la desinstalación…'
+        UninstallRemovingLinks = 'Eliminando las conexiones con Windows y los navegadores…'
+        UninstallRemovingFiles = 'Eliminando los archivos de la aplicación…'
+        UninstallRemovingSettings = 'Eliminando los datos locales seleccionados…'
+        UninstallFinishing = 'Completando las últimas comprobaciones…'
+        UninstallSuccessSubtitle = 'El Bridge se ha eliminado de este equipo.'
+        UninstallAppRemoved = 'Se ha eliminado la aplicación.'
+        UninstallErrorSubtitle = 'No se pudo completar la desinstalación.'
+        UninstallPreviewError = 'Un archivo del Bridge sigue en uso. Cierra el panel de control y vuelve a ejecutar el desinstalador.'
     }
 }
 foreach ($locale in $uninstallMessages.Keys) {
@@ -272,7 +289,7 @@ function Enter-MaintenanceLock {
     try {
         try { $acquired = $mutex.WaitOne(0, $false) }
         catch [System.Threading.AbandonedMutexException] { $acquired = $true }
-        if (-not $acquired) { throw 'Une installation ou désinstallation de Jellyfin VLC Bridge est déjà en cours.' }
+        if (-not $acquired) { throw (T 'MaintenanceBusy') }
         $script:maintenanceMutex = $mutex
         Write-UninstallerLog 'INFO' 'Verrou de maintenance acquis.'
     } catch {
@@ -296,7 +313,7 @@ function Remove-StaleApplicationTransactions {
         $resolved = [IO.Path]::GetFullPath($directory.FullName)
         if (-not $resolved.StartsWith($expectedRoot, [StringComparison]::OrdinalIgnoreCase) -or
             (Split-Path -Parent $resolved) -ne $expectedRoot.TrimEnd('\')) {
-            throw "Chemin de transaction inattendu : $resolved"
+            throw (T 'MaintenancePath' @($resolved))
         }
         for ($attempt = 1; $attempt -le 10 -and (Test-Path -LiteralPath $resolved); $attempt++) {
             try { Remove-Item -LiteralPath $resolved -Recurse -Force -ErrorAction Stop }
@@ -328,6 +345,8 @@ function Invoke-BridgeCleanup([string]$path, [bool]$removeSettings) {
     $processInfo.CreateNoWindow = $true
     $processInfo.RedirectStandardOutput = $true
     $processInfo.RedirectStandardError = $true
+    $processInfo.StandardOutputEncoding = [Text.Encoding]::UTF8
+    $processInfo.StandardErrorEncoding = [Text.Encoding]::UTF8
 
     $process = New-Object System.Diagnostics.Process
     $process.StartInfo = $processInfo
@@ -347,7 +366,7 @@ function Invoke-BridgeCleanup([string]$path, [bool]$removeSettings) {
         if (-not $finished) {
             try { $process.Kill() } catch { }
             [void]$process.WaitForExit(5000)
-            throw 'Le nettoyage du Bridge a dépassé le délai de 30 secondes.'
+            throw (T 'CleanupTimeout')
         }
         $output = $outputTask.GetAwaiter().GetResult().Trim()
         $errorOutput = $errorTask.GetAwaiter().GetResult().Trim()
@@ -404,9 +423,9 @@ function Assert-BridgeRegistrationRemoved {
         'HKCU:\Software\Microsoft\Edge\NativeMessagingHosts\local.jellyfin_vlc_bridge',
         'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\JellyfinVlcBridge'
     )) {
-        if (Test-Path -LiteralPath $registryPath) { throw "Enregistrement Windows encore présent : $registryPath" }
+        if (Test-Path -LiteralPath $registryPath) { throw (T 'CleanupRegistry' @($registryPath)) }
     }
-    if (Test-BridgeRunRegistration) { throw 'Le démarrage automatique du Bridge est encore enregistré.' }
+    if (Test-BridgeRunRegistration) { throw (T 'CleanupStartup') }
 }
 
 try {
@@ -439,7 +458,7 @@ try {
             $cleanupWarnings.Add((T 'CleanupIncomplete' @($_.Exception.Message)))
         }
     } elseif ($purge) {
-        $cleanupWarnings.Add((T 'CleanupIncomplete' @("exécutable absent ; les secrets Windows n’ont pas pu être vérifiés")))
+        $cleanupWarnings.Add((T 'CleanupIncomplete' @((T 'CleanupMissing'))))
     }
     Update-UninstallProgress (T 'UninstallRemovingLinks') 0.3
     try {
@@ -472,7 +491,7 @@ try {
             }
         }
     }
-    if (Test-Path -LiteralPath $actual) { throw "Le dossier application existe encore : $actual" }
+    if (Test-Path -LiteralPath $actual) { throw (T 'CleanupDirectory' @($actual)) }
     Remove-StaleApplicationTransactions
 
     Update-UninstallProgress (T 'UninstallRemovingSettings') 0.8
@@ -480,7 +499,7 @@ try {
         Remove-Item -LiteralPath $rootDirectory -Recurse -Force -ErrorAction Stop
     }
     if ($purge -and (Test-Path -LiteralPath $rootDirectory)) {
-        throw "Les données locales existent encore : $rootDirectory"
+        throw (T 'CleanupData' @($rootDirectory))
     }
     Update-UninstallProgress (T 'UninstallFinishing') 1
     $completionMessage = T 'UninstallComplete'

@@ -16,7 +16,7 @@ Si l'utilisateur active explicitement l'option « Retenir ces choix », l'applic
 
 Le réglage facultatif « Lecture en un clic » est commun aux navigateurs de ce profil Windows. Le Bridge le conserve dans le même fichier local de préférences. « Tester la lecture » vérifie le compte sur le serveur Jellyfin configuré et lit une vidéo muette embarquée via un relais sur ce PC. La démo ne crée aucune session de lecture Jellyfin. L’extension garde temporairement le résultat du test en mémoire pour permettre de le consulter à la réouverture du panneau.
 
-La préférence de langue (`auto`, `fr` ou `en`) est elle aussi conservée uniquement dans le profil Windows local. Elle ne contient aucune donnée personnelle et n’est envoyée à aucun service.
+La préférence de langue (`auto`, `fr`, `en` ou `es`) est elle aussi conservée uniquement dans le profil Windows local. Elle ne contient aucune donnée personnelle et n’est envoyée à aucun service.
 
 Le centre de contrôle peut créer, uniquement à la demande de l’utilisateur, un
 paquet d’assistance ZIP enregistré à l’emplacement choisi. Il contient un état

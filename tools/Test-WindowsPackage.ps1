@@ -1,5 +1,5 @@
 ﻿param(
-    [string]$Version = '1.24.0'
+    [string]$Version = '1.24.1'
 )
 
 $ErrorActionPreference = 'Stop'
@@ -38,13 +38,30 @@ foreach ($packagedScript in $packagedScripts) {
 }
 Write-Host 'OK  Accents UTF-8 compatibles avec Windows PowerShell'
 
-$localizationScript = Get-Content -LiteralPath $localizationPath -Raw -Encoding UTF8
-if ($localizationScript -notmatch 'LanguageAuto' -or
-    $localizationScript -notmatch 'LanguageFrench' -or
-    $localizationScript -notmatch 'LanguageEnglish') {
-    throw 'Les traductions française et anglaise sont incomplètes.'
+# Only exercise a disposable preference file. Never replace the current user's choice.
+& {
+    . $localizationPath -Preview
+    $script:JvbLanguageFile = Join-Path $runtimeTestRoot 'ui-language.json'
+    $originalCulture = [Threading.Thread]::CurrentThread.CurrentUICulture
+    try {
+        foreach ($culture in @('es-ES','es-MX','fr-CA','en-US','de-DE')) {
+            [Threading.Thread]::CurrentThread.CurrentUICulture = [Globalization.CultureInfo]::GetCultureInfo($culture)
+            $expected = switch ($culture.Substring(0, 2)) { 'es' { 'es' } 'fr' { 'fr' } default { 'en' } }
+            foreach ($choice in @('en','fr','es','auto')) {
+                Set-JvbLanguagePreference $choice
+                $effective = if ($choice -eq 'auto') { $expected } else { $choice }
+                if ((Get-JvbLanguagePreference) -ne $choice -or (Get-JvbEffectiveLanguage) -ne $effective) {
+                    throw "Invalid language choice: $culture/$choice"
+                }
+            }
+        }
+        $script:JvbLanguage = 'es'
+        if ((T 'LanguageSpanish') -cne 'Español' -or (T 'Version' @('1.0')) -cne 'Versión 1.0') {
+            throw 'Invalid Spanish strings in the packaged interface.'
+        }
+    } finally { [Threading.Thread]::CurrentThread.CurrentUICulture = $originalCulture }
 }
-Write-Host 'OK  Traductions française et anglaise incluses'
+Write-Host 'OK  Traductions et préférences en français, anglais et espagnol'
 
 $themeScript = Get-Content -LiteralPath $themePath -Raw -Encoding UTF8
 if ($themeScript -notmatch 'SetCurrentProcessExplicitAppUserModelID' -or
@@ -121,7 +138,7 @@ function Test-PackagedMaintenanceInterface([string]$scriptName, [string]$languag
 foreach ($maintenanceScript in @('Installer-GUI.ps1', 'Desinstaller-GUI.ps1')) {
     $scriptPath = Join-Path $packageDirectory $maintenanceScript
     $scriptHash = (Get-FileHash -LiteralPath $scriptPath -Algorithm SHA256).Hash
-    foreach ($language in @('fr', 'en')) {
+    foreach ($language in @('fr', 'en', 'es')) {
         Test-PackagedMaintenanceInterface $maintenanceScript $language
     }
     if (-not (Test-Path -LiteralPath $scriptPath -PathType Leaf) -or
@@ -129,7 +146,7 @@ foreach ($maintenanceScript in @('Installer-GUI.ps1', 'Desinstaller-GUI.ps1')) {
         throw "La validation WPF a modifie ou supprime $maintenanceScript."
     }
 }
-Write-Host 'OK  Assistants WPF du paquet valides sans fenetre ni maintenance, en francais et en anglais'
+Write-Host 'OK  Assistants WPF du paquet valides sans fenetre ni maintenance, en francais, anglais et espagnol'
 
 function New-HiddenProcess([string]$arguments) {
     $startInfo = New-Object Diagnostics.ProcessStartInfo
@@ -162,6 +179,31 @@ if ($versionProcess.ExitCode -ne 0 -or $versionOutput -ne "Jellyfin VLC Bridge $
 }
 Write-Host "OK  Version redirigee : $versionOutput"
 
+# Read raw bytes, just as the Windows client receives them. A WinExe can
+# otherwise emit local ANSI bytes for accented French and Spanish labels.
+$helpProcess = New-HiddenProcess '--help'
+$helpBytes = New-Object IO.MemoryStream
+try {
+    if (-not $helpProcess.Start()) { throw 'Affichage de l''aide impossible.' }
+    $helpProcess.StandardInput.Close()
+    $helpTask = $helpProcess.StandardOutput.BaseStream.CopyToAsync($helpBytes)
+    $errorTask = $helpProcess.StandardError.ReadToEndAsync()
+    if (-not $helpProcess.WaitForExit(15000)) {
+        $helpProcess.Kill()
+        throw 'Délai dépassé pour l''aide.'
+    }
+    [void]$helpTask.GetAwaiter().GetResult()
+    $helpText = [Text.UTF8Encoding]::new($false, $true).GetString($helpBytes.ToArray())
+    if ($helpProcess.ExitCode -ne 2 -or $errorTask.GetAwaiter().GetResult() -or
+        -not $helpText.StartsWith('Jellyfin VLC Bridge') -or $helpText.Contains([char]0xFFFD)) {
+        throw 'Aide du Bridge invalide ou caractères corrompus.'
+    }
+} finally {
+    $helpBytes.Dispose()
+    $helpProcess.Dispose()
+}
+Write-Host 'OK  Aide Windows redirigée en UTF-8 sans BOM'
+
 $controlScript = Get-Content -LiteralPath (Join-Path $packageDirectory 'Centre-Controle.ps1') -Raw
 if ($controlScript -notmatch 'jellyfin-vlc-bridge-control.exe' -or $controlScript -match 'Windows.Forms') {
     throw 'Le raccourci historique doit lancer le centre natif sans dessiner une interface PowerShell.'
@@ -184,7 +226,7 @@ try {
     }
     if ($controlValidation.ExitCode -ne 0) { throw "Centre natif invalide : $($controlValidation.ExitCode)" }
 } finally { $controlValidation.Dispose() }
-Write-Host 'OK  Interface WPF native, ressources FR/EN et vues chargées sans PowerShell'
+Write-Host 'OK  Interface WPF native, ressources FR/EN/ES et vues chargées sans PowerShell'
 & (Join-Path $PSScriptRoot 'Test-DesktopControl.ps1')
 & (Join-Path $PSScriptRoot 'Test-InstallerRecovery.ps1')
 
