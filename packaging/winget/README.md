@@ -1,117 +1,49 @@
-# Maintenance de la distribution WinGet
+# Publier Jellyfin VLC Bridge sur WinGet
 
-L'identifiant **CrySer66.JellyfinVlcBridge** a été accepté dans le dépôt
-communautaire WinGet pour la version **1.18.0** le **31 août 2026** :
-[demande nº 413912](https://github.com/microsoft/winget-pkgs/pull/413912).
+Le [catalogue communautaire](https://github.com/microsoft/winget-pkgs/tree/master/manifests/c/CrySer66/JellyfinVlcBridge) utilise l’identifiant **CrySer66.JellyfinVlcBridge**.
+Les [instructions d’installation](../../INSTALLATION.md#installer-avec-winget-facultatif) sont également [disponibles en anglais](../../INSTALLATION.en.md#install-with-winget-optional).
 
-Ce dossier prépare les prochaines versions. Il ne publie et ne soumet rien
-automatiquement. Pour installer le logiciel, utilisez le
-[guide utilisateur](../../INSTALLATION.md#installer-avec-winget-facultatif)
-ou son [équivalent anglais](../../INSTALLATION.en.md#install-with-winget-optional).
+## Ce qui se passe après une publication
 
-## État vérifié le 31 août 2026
+1. Après une publication Windows réussie, [Préparer WinGet](../../.github/workflows/winget.yml) récupère la dernière version stable publique. Il s’exécute aussi à la demande et lorsque ses outils changent sur la branche principale.
+2. Le script contrôle le tag, la date UTC, les URL, la taille et les empreintes des fichiers publiés. Le SHA-256 du Setup doit également correspondre à la ligne unique de `SHA256SUMS.txt`. Le script ne lance jamais le Setup.
+3. Le workflow conserve les cinq manifestes dans l’archive **winget-stable** pendant 30 jours. Ses droits GitHub sont limités à la lecture du dépôt. Une erreur WinGet ne modifie ni le tag ni les téléchargements Windows.
+4. Sur Windows, la tâche du mainteneur vérifie le catalogue et les demandes GitHub avant de régénérer et valider les fichiers. La branche de soumission est créée dans `CrySer66/winget-pkgs`. L’ouverture de la demande chez Microsoft requiert une session GitHub du mainteneur. Le planificateur et cette session sont locaux au poste de publication.
 
-- Demande fusionnée, validation des manifestes, analyse des installateurs et
-  test d'installation réussis chez Microsoft.
-- Cycle Setup, réinstallation et désinstallation réussi dans notre
-  [CI Windows sur une machine éphémère](https://github.com/CrySer66/jellyfin-vlc-bridge/actions/runs/31224628649).
-- Catalogue WinGet actualisé : le paquet n'est pas encore trouvé. Un test réel
-  avec `winget install --id` depuis ce catalogue reste donc à effectuer.
-- Le Setup téléchargé depuis la Release 1.18.0 correspond à l'empreinte du
-  manifeste Microsoft et au fichier public `SHA256SUMS.txt`.
+## Relancer une étape sous PowerShell 7.2 ou ultérieur
 
-`winget validate` valide la structure avec un avertissement sur les commutateurs
-silencieux des installateurs EXE. Le manifeste fournit `Silent: /quiet`, mais
-pas `SilentWithProgress`, car le Setup ne possède pas ce mode avec progression.
-Le validateur peut retourner un code non nul pour cet avertissement : il faut
-lire son message, et ne pas déclarer un mode non pris en charge pour le masquer.
-Le mode `/quiet` a été testé par notre CI et par Microsoft.
+Depuis la racine du projet, commencer par la vérification en lecture seule.
 
-Une validation du manifeste ou du Setup ne doit pas être présentée comme une
-preuve de disponibilité dans le catalogue. La présence dans WinGet n'est pas
-une signature Authenticode et ne garantit pas l'absence d'avertissement Windows.
+```powershell
+./tools/Sync-WinGet.ps1 -CheckOnly
+```
 
-## Vérifier la disponibilité sans installer
+| Résultat | Suite |
+|---|---|
+| `Published` | Le dépôt Microsoft contient déjà cette version ou une plus récente. Contrôler ensuite le catalogue client. |
+| `Pending` | Suivre la demande existante, y compris si un autre contributeur l’a ouverte. |
+| `Review` | Examiner la demande fermée avant d’aller plus loin. |
+| `Ready` | Préparer la branche si la publication Windows et ses tests sont réussis. |
+
+```powershell
+# Régénérer les YAML seuls dans outputs/winget, sans écriture sur GitHub.
+./tools/Sync-WinGet.ps1
+# Uniquement sur le poste du mainteneur avec WinGet et Git authentifié.
+./tools/Sync-WinGet.ps1 -PushBranch
+```
+
+La deuxième commande revérifie les doublons avant l’envoi et renvoie le lien de comparaison. Si la branche existe, examiner le diff sans l’écraser. Vérifier que la demande cible `microsoft/winget-pkgs:master` et ajoute uniquement les cinq fichiers du dossier de la version. Respecter le modèle Microsoft et indiquer les tests réellement exécutés. En cas d’interruption après l’envoi, réutiliser la branche existante.
+
+## Validation
+
+- Lancer `./tools/Test-WinGetUpdate.ps1` pour tester les refus hors réseau.
+- Sous Windows, `winget validate` peut signaler le commutateur de progression manquant. Seul cet avertissement précis est accepté. Le Setup prend en charge `/quiet`, sans mode silencieux avec progression. Toute autre erreur interrompt l’envoi.
+- Réserver l’essai de `winget install --manifest` et les tests d’installation, mise à niveau et désinstallation à une machine de test. Vérifier VLC, la connexion Quick Connect et la conservation des réglages.
+- Après fusion et publication par Microsoft, contrôler la disponibilité effective sur le poste.
 
 ```powershell
 winget source update --name winget
-winget show --id CrySer66.JellyfinVlcBridge --exact --source winget
+winget show --id CrySer66.JellyfinVlcBridge --exact --source winget --versions
 ```
 
-Si le paquet n'est pas trouvé après actualisation, conserver GitHub Releases
-comme solution de téléchargement. Ne pas ouvrir une deuxième demande pour la
-même version, recréer le tag ou remplacer l'installateur déjà accepté.
-
-## Recette finale sur un PC de test
-
-Utiliser une machine virtuelle, Windows Sandbox si disponible, ou un PC de test
-sans installation personnelle à préserver. Ne pas exécuter
-`tools/Test-WindowsLifecycle.ps1` dans la session Windows habituelle : ce test
-installe et désinstalle réellement le programme.
-
-1. Confirmer que la fiche apparaît avec `winget show`.
-2. Installer avec `winget install --id CrySer66.JellyfinVlcBridge --exact --source winget --silent`.
-3. Vérifier le code de sortie, la présence du Bridge dans les applications Windows,
-   la version installée et la disponibilité de VLC, déclaré comme dépendance.
-4. Ouvrir le centre de contrôle depuis le menu Démarrer ; connecter volontairement
-   un serveur de test avec Quick Connect et ajouter l'extension Chrome officielle.
-5. Tester un film, une reprise et l'enchaînement de deux épisodes.
-6. Lors d'une prochaine version disponible dans WinGet, tester `winget upgrade`
-   avec le même identifiant et vérifier la conservation de la connexion et des réglages.
-   Une réinstallation de la même version ne prouve pas une mise à niveau interversions.
-7. Désinstaller depuis les paramètres Windows, puis vérifier que le programme
-   et ses intégrations ont été retirés. L'extension Chrome et VLC sont séparés.
-
-Après vérification réelle, actualiser les mentions d'attente dans les README,
-les guides d'installation et `docs/DISTRIBUTION.md`, avec la date et la version
-testées. Aucun nouveau numéro de version du logiciel n'est requis pour ces textes.
-
-## Pourquoi les fichiers sont des modèles
-
-Une soumission WinGet doit référencer un installateur déjà public et son
-empreinte SHA-256 exacte. Les modèles conservent donc des marqueurs explicites
-tant que la Release correspondante n’existe pas.
-
-Après publication et validation d’une Release GitHub :
-
-1. récupérer l’empreinte du Setup dans le `SHA256SUMS.txt` public ;
-2. générer les manifestes localement :
-
-   ```powershell
-   .\tools\New-WinGetManifests.ps1 `
-     -Version 1.18.0 `
-     -InstallerSha256 EMPREINTE_SHA256_PUBLIEE `
-     -ReleaseDate AAAA-MM-JJ
-   ```
-
-   La date doit être celle de la Release GitHub, pas la date de génération des
-   manifestes.
-
-3. valider les fichiers produits dans `outputs\winget` avec `winget validate` ;
-4. tester les manifestes dans Windows Sandbox avec le script `SandboxTest.ps1`
-   du dépôt `microsoft/winget-pkgs` ;
-5. vérifier l’installation avec `/quiet`, la première connexion Quick Connect,
-   la mise à niveau et la désinstallation silencieuse ;
-6. seulement ensuite, ouvrir manuellement une Pull Request vers
-   `microsoft/winget-pkgs`.
-
-Le commutateur WinGet retenu est `/quiet`. Il installe les fichiers et
-intégrations sans fenêtre, sans ouvrir Chrome ni démarrer Quick Connect. La
-connexion Jellyfin reste une action volontaire lors de la première ouverture du
-centre de contrôle. La désinstallation silencieuse est fournie par la valeur
-Windows `QuietUninstallString` enregistrée par l’installateur.
-
-Le manifeste déclare `VideoLAN.VLC` comme dépendance. Il propose un mode
-interactif et un mode silencieux réel ; il n’annonce pas de progression visuelle
-pendant `/quiet`.
-
-Conserver l'identifiant `CrySer66.JellyfinVlcBridge` pour toutes les versions.
-Une seule soumission de version doit être ouverte à la fois. Publier une Release
-GitHub ne déclenche pas automatiquement une mise à jour WinGet. Le manifeste
-doit toujours viser le Setup immuable de la version et son empreinte exacte,
-jamais l'adresse mobile `releases/latest`.
-
-Documentation officielle :
-
-- <https://learn.microsoft.com/windows/package-manager/package/manifest>
-- <https://github.com/microsoft/winget-pkgs>
+Les versions peuvent apparaître avec un décalage. Le contrôle de l’empreinte par WinGet ne remplace pas une signature Authenticode. En cas de doute, consulter le [guide de vérification](../../docs/VERIFY_DOWNLOADS.md).

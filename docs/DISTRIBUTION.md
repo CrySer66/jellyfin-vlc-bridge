@@ -13,23 +13,21 @@ Des versions Linux ou macOS ne sont pas prévues tant qu'elles ne peuvent pas
 | Canal | État constaté |
 |---|---|
 | [Application Windows sur GitHub](https://github.com/CrySer66/jellyfin-vlc-bridge/releases/latest) | [Version 1.24.1](https://github.com/CrySer66/jellyfin-vlc-bridge/releases/tag/v1.24.1) publiée avec son installateur, son archive ZIP et ses empreintes SHA-256. |
-| [Extension sur le Chrome Web Store](https://chromewebstore.google.com/detail/hkjbodgdbjhignhlbecchiigcfigpidp) | La 1.11.0 a été publiée. Le ZIP de la 1.12.0 est prêt pour une soumission séparée à Google. |
+| [Extension sur le Chrome Web Store](https://chromewebstore.google.com/detail/hkjbodgdbjhignhlbecchiigcfigpidp) | La version 1.12.0 est publiée. |
 | Versions des sources | Bridge 1.24.1 et extension 1.12.0. |
 
-La publication Windows et la validation de l’extension sont indépendantes. Le Bridge 1.24.1 fonctionne avec l’extension 1.11.0. Consultez les [captures et les descriptions de la 1.11.0](../assets/chrome-web-store/1.11.0/).
+La publication Windows et la validation de l’extension sont indépendantes. Le Bridge 1.24.1 reste compatible avec l’extension 1.11.0.
 
 ## Étapes prévues
 
 1. **GitHub Releases** — publier l'installateur et le ZIP avec
    `SHA256SUMS.txt` et des attestations GitHub. C'est la source officielle du
    programme Windows.
-2. **WinGet** — la version 1.18.0 a été acceptée et fusionnée le 31 août 2026
-   ([demande nº 413912](https://github.com/microsoft/winget-pkgs/pull/413912)).
-   La disponibilité dans le catalogue restait à confirmer lors de notre
-   vérification du même jour. Le [guide WinGet](../INSTALLATION.md#installer-avec-winget-facultatif)
-   distingue la vérification, l'installation et la première connexion.
-   Chaque future version nécessite une nouvelle soumission ; une Release
-   GitHub ne met pas automatiquement WinGet à jour.
+2. **WinGet** — la [demande pour la version 1.24.1](https://github.com/microsoft/winget-pkgs/pull/516819)
+   ajoute les informations en espagnol. GitHub Actions prépare les manifestes
+   des versions stables. La [procédure de soumission](../packaging/winget/README.md)
+   vérifie les doublons avant l’envoi. Le [guide WinGet](../INSTALLATION.md#installer-avec-winget-facultatif)
+   explique comment vérifier la version proposée par le catalogue.
 3. **Microsoft Edge Add-ons** — préparer la fiche de l'extension, puis la
    soumettre une fois l'identifiant Microsoft obtenu. L'extension Chrome reste
    distribuée par le Chrome Web Store.
@@ -58,23 +56,21 @@ Linux and macOS builds are not planned while they cannot be tested properly.
 | Channel | Observed status |
 |---|---|
 | [Windows app on GitHub](https://github.com/CrySer66/jellyfin-vlc-bridge/releases/latest) | [Version 1.24.1](https://github.com/CrySer66/jellyfin-vlc-bridge/releases/tag/v1.24.1) includes the installer, ZIP archive and SHA-256 checksums. |
-| [Chrome Web Store extension](https://chromewebstore.google.com/detail/hkjbodgdbjhignhlbecchiigcfigpidp) | Version 1.11.0 was published. The 1.12.0 package is ready for separate submission to Google. |
+| [Chrome Web Store extension](https://chromewebstore.google.com/detail/hkjbodgdbjhignhlbecchiigcfigpidp) | Version 1.12.0 is published. |
 | Source versions | Bridge 1.24.1 and extension 1.12.0. |
 
-The Windows release and the Chrome Web Store review are independent. Bridge 1.24.1 works with extension 1.11.0. See the [screenshots and descriptions for 1.11.0](../assets/chrome-web-store/1.11.0/).
+Windows and Chrome have independent release cycles. Bridge 1.24.1 remains compatible with extension 1.11.0.
 
 ## Planned steps
 
 1. **GitHub Releases** — publish the installer and ZIP with
    `SHA256SUMS.txt` and GitHub attestations. This is the official source for the
    Windows application.
-2. **WinGet** — version 1.18.0 was accepted and merged on August 31, 2026
-   ([pull request #413912](https://github.com/microsoft/winget-pkgs/pull/413912)).
-   Catalog availability still needed confirmation during our check that day.
-   The [WinGet guide](../INSTALLATION.en.md#install-with-winget-optional)
-   separates availability checks, installation and first connection.
-   Each future version requires a new submission; publishing a GitHub Release
-   does not automatically update WinGet.
+2. **WinGet** — the [1.24.1 submission](https://github.com/microsoft/winget-pkgs/pull/516819)
+   adds Spanish metadata. GitHub Actions prepares manifests for stable releases.
+   The [submission process](../packaging/winget/README.md) checks for duplicates.
+   See the [WinGet guide](../INSTALLATION.en.md#install-with-winget-optional)
+   to check which version the catalog currently offers.
 3. **Microsoft Edge Add-ons** — prepare the extension listing, then submit it
    once a Microsoft extension ID is available. The Chrome extension remains
    distributed through the Chrome Web Store.

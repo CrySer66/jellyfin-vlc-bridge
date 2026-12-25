@@ -25,8 +25,8 @@ if ([string]::IsNullOrWhiteSpace($OutputDirectory)) {
 }
 
 $templates = Get-ChildItem -LiteralPath $templateDirectory -Filter '*.yaml.template' -File
-if ($templates.Count -ne 4) {
-    throw "Quatre modeles WinGet sont attendus dans $templateDirectory."
+if ($templates.Count -ne 5) {
+    throw "Cinq modeles WinGet sont attendus dans $templateDirectory."
 }
 
 New-Item -ItemType Directory -Path $OutputDirectory -Force | Out-Null

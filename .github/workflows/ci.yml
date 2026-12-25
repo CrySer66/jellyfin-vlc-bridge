@@ -49,6 +49,10 @@ jobs:
         shell: pwsh
         run: ./tools/Test-ReleaseWorkflow.ps1
 
+      - name: Tester la préparation WinGet hors réseau
+        shell: pwsh
+        run: ./tools/Test-WinGetUpdate.ps1
+
       - name: Restaurer les dépendances
         shell: pwsh
         run: dotnet restore JellyfinVlcBridge.slnx --configfile NuGet.Config

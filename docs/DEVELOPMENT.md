@@ -237,22 +237,11 @@ L'extension Chrome possède son propre cycle de version et reste publiée sépar
 
 ## Préparer WinGet
 
-Une soumission WinGet nécessite l'URL et l'empreinte du Setup déjà publié. Après
-validation d'une Release publique, générez les quatre manifestes avec :
-
-```powershell
-.\tools\New-WinGetManifests.ps1 `
-  -Version 1.18.1 `
-  -InstallerSha256 EMPREINTE_SHA256_PUBLIEE `
-  -ReleaseDate AAAA-MM-JJ
-```
-
-La date doit correspondre à la publication de la Release GitHub. Validez ensuite
-les manifestes avec `winget validate`, puis l'installation `/quiet`, la première
-connexion Quick Connect, la mise à niveau et la désinstallation dans un
-environnement propre. Le dossier
-[`packaging/winget`](../packaging/winget/README.md) décrit le parcours. Aucun
-script du projet ne soumet automatiquement un paquet à Microsoft.
+GitHub Actions prépare les cinq manifestes à partir du Setup public après la
+publication Windows. Pour vérifier si une soumission est nécessaire, lancez
+`./tools/Sync-WinGet.ps1 -CheckOnly` sous PowerShell 7.2 ou ultérieur.
+Le [guide de maintenance WinGet](../packaging/winget/README.md) décrit le
+contrôle des empreintes, la détection des doublons et la soumission à Microsoft.
 
 ## Tester le vrai cycle Windows
 

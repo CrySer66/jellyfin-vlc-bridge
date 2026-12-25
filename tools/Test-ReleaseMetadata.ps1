@@ -100,6 +100,7 @@ foreach ($workflowSource in @($workflow, $ciWorkflow)) {
 foreach ($workflowSource in @($workflow, $ciWorkflow)) {
     Assert-WorkflowActionPins $workflowSource
 }
+Assert-WorkflowActionPins (Get-Content -LiteralPath (Join-Path $projectDirectory '.github/workflows/winget.yml') -Raw -Encoding UTF8)
 
 foreach ($workflowSource in @($workflow, $ciWorkflow)) {
     $insideRunBlock = $false
@@ -236,18 +237,21 @@ try {
         -ReleaseDate '2026-01-01' `
         -OutputDirectory $wingetOutput | Out-Null
     $manifests = @(Get-ChildItem -LiteralPath $wingetOutput -Filter '*.yaml' -File)
-    if ($manifests.Count -ne 4) { throw 'La preparation WinGet doit produire quatre manifestes.' }
+    if ($manifests.Count -ne 5) { throw 'La preparation WinGet doit produire cinq manifestes.' }
     $manifestText = ($manifests | ForEach-Object {
         Get-Content -LiteralPath $_.FullName -Raw -Encoding UTF8
     }) -join "`n"
     foreach ($requiredText in @(
         'PackageIdentifier: CrySer66.JellyfinVlcBridge',
         "PackageVersion: `"$Version`"",
-        'ManifestVersion: 1.12.0',
-        'https://aka.ms/winget-manifest.installer.1.12.0.schema.json',
-        'https://aka.ms/winget-manifest.defaultLocale.1.12.0.schema.json',
-        'https://aka.ms/winget-manifest.locale.1.12.0.schema.json',
-        'https://aka.ms/winget-manifest.version.1.12.0.schema.json',
+        'ManifestVersion: 1.28.0',
+        'https://aka.ms/winget-manifest.installer.1.28.0.schema.json',
+        'https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json',
+        'https://aka.ms/winget-manifest.locale.1.28.0.schema.json',
+        'https://aka.ms/winget-manifest.version.1.28.0.schema.json',
+        'PackageLocale: en-US',
+        'PackageLocale: fr-FR',
+        'PackageLocale: es-ES',
         '  - interactive',
         'Silent: /quiet',
         'PackageIdentifier: VideoLAN.VLC',
